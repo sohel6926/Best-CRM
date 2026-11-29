@@ -4,7 +4,8 @@ import {
   Calendar, Utensils, ShoppingBag, Calculator, Users, 
   Truck, FileText, Sparkles, Building2, ChevronRight, 
   Printer, CheckCircle2, DollarSign, Clock, Layers,
-  Camera, Moon, Receipt, ShieldCheck, Car, Menu, X, ChevronDown
+  Camera, Moon, Receipt, ShieldCheck, Car, Menu, X, ChevronDown,
+  Flame, BookOpen, AlertCircle, ShoppingCart
 } from 'lucide-react';
 import { CateringEvents } from './CateringEvents';
 import { CateringMenus } from './CateringMenus';
@@ -20,30 +21,43 @@ import { CateringMuhurtham } from './CateringMuhurtham';
 import { CateringExpenses } from './CateringExpenses';
 import { CateringFoodSafety } from './CateringFoodSafety';
 import { CateringVehicles } from './CateringVehicles';
+import { CateringCooking } from './CateringCooking';
+import { CateringDishes } from './CateringDishes';
+import { CateringDispatch } from './CateringDispatch';
+import { CateringQuotes } from './CateringQuotes';
+import { CateringComplaints } from './CateringComplaints';
+import { CateringPurchases } from './CateringPurchases';
 
 export type CateringSubPage = 
   | 'events' 
+  | 'quotes'
   | 'menus' 
   | 'photos'
   | 'muhurtham'
   | 'tasting'
+  | 'complaints'
+  | 'cooking'
+  | 'dishes'
+  | 'grocery' 
+  | 'purchases'
+  | 'vessels' 
+  | 'safety'
+  | 'dispatch'
+  | 'vehicles'
+  | 'staff'
   | 'invoices' 
   | 'costing' 
   | 'expenses'
-  | 'vendors'
-  | 'grocery' 
-  | 'vessels' 
-  | 'safety'
-  | 'vehicles'
-  | 'staff';
+  | 'vendors';
 
 export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: CateringSubPage[] = [
-    'events', 'menus', 'photos', 'muhurtham', 'tasting',
-    'invoices', 'costing', 'expenses', 'vendors',
-    'grocery', 'vessels', 'safety', 'vehicles', 'staff'
+    'events', 'quotes', 'menus', 'photos', 'muhurtham', 'tasting', 'complaints',
+    'cooking', 'dishes', 'grocery', 'purchases', 'vessels', 'safety',
+    'dispatch', 'vehicles', 'staff',
+    'invoices', 'costing', 'expenses', 'vendors'
   ];
   const tabFromUrl = searchParams.get('tab') as CateringSubPage;
   const activeSubPage: CateringSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'events';
@@ -58,10 +72,31 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
       title: 'Sales',
       items: [
         { id: 'events', label: 'Bookings', icon: Calendar, badge: '5 Booked' },
+        { id: 'quotes', label: 'Quotes', icon: FileText, badge: 'Pipelines' },
         { id: 'menus', label: 'Menus', icon: Utensils, badge: '3 Packages' },
         { id: 'photos', label: 'Gallery', icon: Camera, badge: 'Gallery' },
         { id: 'muhurtham', label: 'Calendar', icon: Moon, badge: 'Dates' },
         { id: 'tasting', label: 'Tasting', icon: Sparkles, badge: '3 Sessions' },
+        { id: 'complaints', label: 'Complaints', icon: AlertCircle, badge: 'Service Desk' },
+      ],
+    },
+    {
+      title: 'Kitchen',
+      items: [
+        { id: 'cooking', label: 'Cooking', icon: Flame, badge: 'Live Bhatthi' },
+        { id: 'dishes', label: 'Dishes', icon: BookOpen, badge: 'Recipes' },
+        { id: 'grocery', label: 'Groceries', icon: ShoppingBag, badge: 'Auto Qty' },
+        { id: 'purchases', label: 'Purchases', icon: ShoppingCart, badge: 'Mandi POs' },
+        { id: 'vessels', label: 'Vessels', icon: Layers, badge: 'Loading Sheet' },
+        { id: 'safety', label: 'Safety', icon: ShieldCheck, badge: 'FSSAI Pass' },
+      ],
+    },
+    {
+      title: 'Logistics',
+      items: [
+        { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Gate Pass' },
+        { id: 'vehicles', label: 'Vehicles', icon: Car, badge: '3 Vans' },
+        { id: 'staff', label: 'Staff', icon: Users, badge: '7 Staff' },
       ],
     },
     {
@@ -71,16 +106,6 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
         { id: 'costing', label: 'Costing', icon: Calculator, badge: 'Profit Engine' },
         { id: 'expenses', label: 'Expenses', icon: Receipt, badge: 'Petty Cash' },
         { id: 'vendors', label: 'Vendors', icon: Building2, badge: '5 Mandis' },
-      ],
-    },
-    {
-      title: 'Operations',
-      items: [
-        { id: 'grocery', label: 'Groceries', icon: ShoppingBag, badge: 'Auto Qty' },
-        { id: 'vessels', label: 'Vessels', icon: Truck, badge: 'Loading Sheet' },
-        { id: 'safety', label: 'Safety', icon: ShieldCheck, badge: 'FSSAI Pass' },
-        { id: 'vehicles', label: 'Vehicles', icon: Car, badge: '3 Vans' },
-        { id: 'staff', label: 'Staff', icon: Users, badge: '7 Staff' },
       ],
     },
   ];
@@ -111,7 +136,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 14 Tools ▾
+            All 20 Tools ▾
           </button>
         </div>
 
@@ -231,7 +256,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            14 Tools
+            20 Tools
           </span>
         </div>
 
@@ -335,19 +360,25 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
         {/* Dynamic Sub-Page View */}
         <div className="transition-all">
           {activeSubPage === 'events' && <CateringEvents onNotify={onNotify} />}
+          {activeSubPage === 'quotes' && <CateringQuotes onNotify={onNotify} />}
           {activeSubPage === 'menus' && <CateringMenus onNotify={onNotify} />}
           {activeSubPage === 'photos' && <CateringPhotos onNotify={onNotify} />}
           {activeSubPage === 'muhurtham' && <CateringMuhurtham onNotify={onNotify} />}
           {activeSubPage === 'tasting' && <CateringTasting onNotify={onNotify} />}
+          {activeSubPage === 'complaints' && <CateringComplaints onNotify={onNotify} />}
+          {activeSubPage === 'cooking' && <CateringCooking onNotify={onNotify} />}
+          {activeSubPage === 'dishes' && <CateringDishes onNotify={onNotify} />}
+          {activeSubPage === 'grocery' && <CateringGrocery onNotify={onNotify} />}
+          {activeSubPage === 'purchases' && <CateringPurchases onNotify={onNotify} />}
+          {activeSubPage === 'vessels' && <CateringVessels onNotify={onNotify} />}
+          {activeSubPage === 'safety' && <CateringFoodSafety onNotify={onNotify} />}
+          {activeSubPage === 'dispatch' && <CateringDispatch onNotify={onNotify} />}
+          {activeSubPage === 'vehicles' && <CateringVehicles onNotify={onNotify} />}
+          {activeSubPage === 'staff' && <CateringStaff onNotify={onNotify} />}
           {activeSubPage === 'invoices' && <CateringInvoices onNotify={onNotify} />}
           {activeSubPage === 'costing' && <CateringCosting onNotify={onNotify} />}
           {activeSubPage === 'expenses' && <CateringExpenses onNotify={onNotify} />}
           {activeSubPage === 'vendors' && <CateringVendors onNotify={onNotify} />}
-          {activeSubPage === 'grocery' && <CateringGrocery onNotify={onNotify} />}
-          {activeSubPage === 'vessels' && <CateringVessels onNotify={onNotify} />}
-          {activeSubPage === 'safety' && <CateringFoodSafety onNotify={onNotify} />}
-          {activeSubPage === 'vehicles' && <CateringVehicles onNotify={onNotify} />}
-          {activeSubPage === 'staff' && <CateringStaff onNotify={onNotify} />}
         </div>
       </main>
     </div>

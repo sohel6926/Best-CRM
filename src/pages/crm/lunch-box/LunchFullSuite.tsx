@@ -19,11 +19,16 @@ import { LunchPlans } from './LunchPlans';
 import { LunchWallet } from './LunchWallet';
 import { LunchCustomerPortal } from './LunchCustomerPortal';
 import { LunchReports } from './LunchReports';
+import { LunchCooking } from './LunchCooking';
+import { LunchDispatch } from './LunchDispatch';
+import { Flame } from 'lucide-react';
 
 export type LunchSubPage = 
   | 'manifest' 
   | 'subscribers' 
   | 'calendar' 
+  | 'cooking'
+  | 'dispatch'
   | 'routes' 
   | 'menu' 
   | 'dabba' 
@@ -39,7 +44,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: LunchSubPage[] = [
-    'manifest', 'subscribers', 'calendar', 'routes', 'menu', 
+    'manifest', 'subscribers', 'calendar', 'cooking', 'dispatch', 'routes', 'menu', 
     'dabba', 'corporate', 'feedback', 'inventory',
     'plans', 'wallet', 'portal', 'reports'
   ];
@@ -55,6 +60,8 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'manifest', label: 'Manifest', icon: Utensils, badge: '9:00 AM Lock' },
     { id: 'subscribers', label: 'Subscribers', icon: Users, badge: '112 Active' },
     { id: 'calendar', label: 'Pauses', icon: Calendar, badge: '8:30 AM Cut' },
+    { id: 'cooking', label: 'Cooking', icon: Flame, badge: 'Live Vats' },
+    { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Runsheets' },
     { id: 'routes', label: 'Routes', icon: Truck, badge: '4 Corridors' },
     { id: 'menu', label: 'Menu', icon: Sparkles, badge: 'Week 1 Live' },
     { id: 'dabba', label: 'Returns', icon: RotateCcw, badge: '97% Return' },
@@ -92,7 +99,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 13 Tools ▾
+            All 15 Tools ▾
           </button>
         </div>
 
@@ -204,7 +211,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            13 Modules
+            15 Modules
           </span>
         </div>
 
@@ -307,6 +314,8 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {activeSubPage === 'manifest' && <LunchManifest onNotify={onNotify} />}
         {activeSubPage === 'subscribers' && <LunchSubscribers onNotify={onNotify} />}
         {activeSubPage === 'calendar' && <LunchCalendar onNotify={onNotify} />}
+        {activeSubPage === 'cooking' && <LunchCooking onNotify={onNotify} />}
+        {activeSubPage === 'dispatch' && <LunchDispatch onNotify={onNotify} />}
         {activeSubPage === 'routes' && <LunchRoutes onNotify={onNotify} />}
         {activeSubPage === 'menu' && <LunchMenu onNotify={onNotify} />}
         {activeSubPage === 'dabba' && <LunchDabbaReturn onNotify={onNotify} />}

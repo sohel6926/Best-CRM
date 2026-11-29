@@ -18,10 +18,13 @@ import { HotelInventory } from './HotelInventory';
 import { HotelReservations } from './HotelReservations';
 import { HotelStaffShifts } from './HotelStaffShifts';
 import { HotelReviewsReports } from './HotelReviewsReports';
+import { HotelComplaints } from './HotelComplaints';
+import { AlertCircle } from 'lucide-react';
 
 export type HotelSubPage = 
   | 'tape-chart' 
   | 'check-in' 
+  | 'complaints'
   | 'dining-pos' 
   | 'housekeeping' 
   | 'folio-billing' 
@@ -38,7 +41,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: HotelSubPage[] = [
-    'tape-chart', 'check-in', 'dining-pos', 'housekeeping', 'folio-billing', 
+    'tape-chart', 'check-in', 'complaints', 'dining-pos', 'housekeeping', 'folio-billing', 
     'channel-manager', 'banquets', 'concierge', 'night-audit', 'inventory',
     'reservations', 'shifts', 'reviews'
   ];
@@ -53,6 +56,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const navigationItems = [
     { id: 'tape-chart', label: 'Calendar', icon: Building2, badge: '85% Full' },
     { id: 'check-in', label: 'Check-In', icon: UserCheck, badge: 'Verified' },
+    { id: 'complaints', label: 'Complaints', icon: AlertCircle, badge: 'SLA Desk' },
     { id: 'dining-pos', label: 'Dining', icon: Utensils, badge: 'Live Orders' },
     { id: 'housekeeping', label: 'Housekeeping', icon: Sparkles, badge: 'Clean Desk' },
     { id: 'folio-billing', label: 'Billing', icon: FileText, badge: 'Split Bill' },
@@ -91,7 +95,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 10 Modules ▾
+            All 14 Modules ▾
           </button>
         </div>
 
@@ -214,7 +218,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            13 Modules
+            14 Modules
           </span>
         </div>
 
@@ -310,6 +314,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         <div className="transition-all">
           {activeSubPage === 'tape-chart' && <HotelTapeChart onNotify={onNotify} />}
           {activeSubPage === 'check-in' && <HotelCheckIn onNotify={onNotify} />}
+          {activeSubPage === 'complaints' && <HotelComplaints onNotify={onNotify} />}
           {activeSubPage === 'dining-pos' && <HotelDiningPos onNotify={onNotify} />}
           {activeSubPage === 'housekeeping' && <HotelHousekeeping onNotify={onNotify} />}
           {activeSubPage === 'folio-billing' && <HotelFolioBilling onNotify={onNotify} />}

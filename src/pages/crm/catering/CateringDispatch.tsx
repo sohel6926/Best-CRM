@@ -1,0 +1,406 @@
+import React, { useState } from 'react';
+import { 
+  Truck, Clock, MapPin, CheckCircle2, AlertTriangle, 
+  Phone, Share2, Printer, Search, ArrowRight, Eye, ShieldCheck, Thermometer
+} from 'lucide-react';
+
+interface DispatchOrder {
+  id: string;
+  orderNumber: string;
+  eventName: string;
+  venueName: string;
+  venueAddress: string;
+  mealType: 'Wedding Muhurtham Lunch' | 'Sangeet Dinner' | 'Corporate Lunch' | 'Reception Dinner';
+  totalPax: number;
+  assignedVehicle: string;
+  driverName: string;
+  driverPhone: string;
+  departureTime: string;
+  expectedArrivalTime: string;
+  hotBoxesCount: number;
+  degContainersCount: number;
+  status: 'Loading' | 'Dispatched' | 'Arrived' | 'Handover Done';
+  foodTempChecked: boolean;
+  supervisorName: string;
+}
+
+const INITIAL_DISPATCHES: DispatchOrder[] = [
+  {
+    id: 'DSP-101',
+    orderNumber: 'CAT-2026-01',
+    eventName: 'Srikanth & Deepthi Grand Wedding',
+    venueName: 'N Convention, Main Kohinoor Hall',
+    venueAddress: 'Madhapur, Hitec City, Hyderabad',
+    mealType: 'Wedding Muhurtham Lunch',
+    totalPax: 1600,
+    assignedVehicle: 'Tata Ace Mega (TS 09 UA 4421)',
+    driverName: 'Yadagiri Goud',
+    driverPhone: '+91 98480 32111',
+    departureTime: '10:15 AM',
+    expectedArrivalTime: '11:00 AM',
+    hotBoxesCount: 18,
+    degContainersCount: 6,
+    status: 'Dispatched',
+    foodTempChecked: true,
+    supervisorName: 'Kalyan (Floor Incharge)',
+  },
+  {
+    id: 'DSP-102',
+    orderNumber: 'CAT-2026-02',
+    eventName: 'Dr. Rahul & Sneha Sangeet Night',
+    venueName: 'Fort Grand Shamshabad, Lawn 2',
+    venueAddress: 'Siddanti, Shamshabad Airport Road',
+    mealType: 'Sangeet Dinner',
+    totalPax: 800,
+    assignedVehicle: 'Ashok Leyland Dost (TS 07 EA 9920)',
+    driverName: 'Syed Mansoor',
+    driverPhone: '+91 97001 88992',
+    departureTime: '04:30 PM',
+    expectedArrivalTime: '05:45 PM',
+    hotBoxesCount: 12,
+    degContainersCount: 4,
+    status: 'Loading',
+    foodTempChecked: true,
+    supervisorName: 'Prashanth Reddy',
+  },
+  {
+    id: 'DSP-103',
+    orderNumber: 'CAT-2026-03',
+    eventName: 'Tech Mahindra Quarterly Townhall Lunch',
+    venueName: 'Tech Mahindra Campus 3, Cafeteria Deck',
+    venueAddress: 'Opp. Cyber Gateway, Hitec City',
+    mealType: 'Corporate Lunch',
+    totalPax: 350,
+    assignedVehicle: 'Mahindra Bolero Maxi (TS 08 UB 7712)',
+    driverName: 'Krishna Murthy',
+    driverPhone: '+91 94401 55621',
+    departureTime: '11:15 AM',
+    expectedArrivalTime: '11:45 AM',
+    hotBoxesCount: 8,
+    degContainersCount: 2,
+    status: 'Loading',
+    foodTempChecked: false,
+    supervisorName: 'Sanjay Kumar',
+  },
+  {
+    id: 'DSP-104',
+    orderNumber: 'CAT-2026-04',
+    eventName: 'Ananya 1st Birthday Celebration',
+    venueName: 'Radisson Blu Plaza Hotel, Pearl Hall',
+    venueAddress: 'Banjara Hills Road No. 6',
+    mealType: 'Reception Dinner',
+    totalPax: 250,
+    assignedVehicle: 'Maruti Eeco Cargo (TS 10 EA 3301)',
+    driverName: 'Balu Naik',
+    driverPhone: '+91 99882 12345',
+    departureTime: '06:00 PM',
+    expectedArrivalTime: '06:40 PM',
+    hotBoxesCount: 6,
+    degContainersCount: 1,
+    status: 'Loading',
+    foodTempChecked: false,
+    supervisorName: 'Ravi Teja',
+  },
+];
+
+export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [dispatches, setDispatches] = useState<DispatchOrder[]>(INITIAL_DISPATCHES);
+  const [filterStatus, setFilterStatus] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDispatch, setSelectedDispatch] = useState<DispatchOrder | null>(null);
+
+  const updateStatus = (id: string, newStatus: DispatchOrder['status']) => {
+    setDispatches(prev => prev.map(d => {
+      if (d.id === id) {
+        onNotify?.(`Dispatch for ${d.eventName} moved to ${newStatus}!`);
+        return { ...d, status: newStatus };
+      }
+      return d;
+    }));
+  };
+
+  const toggleTempCheck = (id: string) => {
+    setDispatches(prev => prev.map(d => {
+      if (d.id === id) {
+        const nextState = !d.foodTempChecked;
+        onNotify?.(nextState ? `Temperature inspection verified (&gt;65°C safe threshold)!` : `Temp check cleared.`);
+        return { ...d, foodTempChecked: nextState };
+      }
+      return d;
+    }));
+  };
+
+  const sendWhatsAppGatePass = (d: DispatchOrder) => {
+    const text = `🚚 *CATERING VEHICLE DISPATCH PASS*\n\n*Event:* ${d.eventName}\n*Venue:* ${d.venueName}\n*Vehicle:* ${d.assignedVehicle}\n*Driver:* ${d.driverName} (${d.driverPhone})\n*Insulated Hot Boxes:* ${d.hotBoxesCount}\n*Deg Containers:* ${d.degContainersCount}\n*Dep:* ${d.departureTime} | *ETA:* ${d.expectedArrivalTime}\n*Supervisor on Site:* ${d.supervisorName}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+    onNotify?.("Vehicle Gate Pass & Loading sheet opened in WhatsApp!");
+  };
+
+  const filteredDispatches = dispatches.filter(d => {
+    const matchStatus = filterStatus === 'All' || d.status === filterStatus;
+    const matchSearch = d.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        d.venueName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        d.driverName.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchStatus && matchSearch;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Top Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-900 to-indigo-900 rounded-2xl p-6 text-white shadow-md">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold mb-2">
+            <Truck className="w-3.5 h-3.5 text-amber-400" />
+            Logistics & Site Dispatch
+          </div>
+          <h1 className="text-2xl font-black">Packing & Vehicle Dispatch</h1>
+          <p className="text-xs sm:text-sm text-purple-200 mt-1">
+            Insulated hot-boxes loading, vehicle departure tracking, driver coordination, and venue gate passes.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNotify?.("All daily transit loading manifests printed for security gate!")}
+          className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
+        >
+          <Printer className="w-4 h-4" />
+          Print Security Gate Manifest
+        </button>
+      </div>
+
+      {/* KPI Counters */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Vehicles In Transit</span>
+          <p className="text-2xl font-black text-purple-900 mt-1">
+            {dispatches.filter(d => d.status === 'Dispatched').length}
+          </p>
+          <span className="text-[10px] text-purple-600 font-medium">On-road with GPS tracking</span>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-amber-100 shadow-2xs">
+          <span className="text-[11px] font-bold text-amber-600 uppercase">Loading At Godown</span>
+          <p className="text-2xl font-black text-amber-600 mt-1">
+            {dispatches.filter(d => d.status === 'Loading').length}
+          </p>
+          <span className="text-[10px] text-gray-500 font-medium">Warmers & Degs check</span>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs">
+          <span className="text-[11px] font-bold text-emerald-600 uppercase">Delivered & Handover</span>
+          <p className="text-2xl font-black text-emerald-600 mt-1">
+            {dispatches.filter(d => d.status === 'Handover Done' || d.status === 'Arrived').length}
+          </p>
+          <span className="text-[10px] text-gray-500 font-medium">Venue banquet signed</span>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-2xs">
+          <span className="text-[11px] font-bold text-blue-600 uppercase">Total Insulated Boxes</span>
+          <p className="text-2xl font-black text-blue-600 mt-1">
+            {dispatches.reduce((acc, d) => acc + d.hotBoxesCount, 0)} Boxes
+          </p>
+          <span className="text-[10px] text-gray-500 font-medium">Thermal Heat Retention</span>
+        </div>
+      </div>
+
+      {/* Filter and Search */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-gray-200">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          {['All', 'Loading', 'Dispatched', 'Arrived', 'Handover Done'].map(st => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setFilterStatus(st)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
+                filterStatus === st
+                  ? 'bg-purple-900 text-white shadow-2xs'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative min-w-[240px]">
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search venue or driver..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-hidden focus:border-purple-600"
+          />
+        </div>
+      </div>
+
+      {/* Dispatches List */}
+      <div className="space-y-4">
+        {filteredDispatches.map(order => (
+          <div
+            key={order.id}
+            className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs hover:border-purple-200 transition"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
+                    {order.orderNumber}
+                  </span>
+                  <span className="text-xs font-bold text-gray-500">• {order.mealType}</span>
+                </div>
+                <h3 className="text-base font-black text-gray-900">{order.eventName}</h3>
+                <div className="flex items-center gap-1.5 text-xs text-gray-600">
+                  <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                  <span className="font-semibold text-gray-800">{order.venueName}</span>
+                  <span className="text-gray-400">({order.venueAddress})</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="p-2.5 bg-gray-50 rounded-xl text-xs space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-gray-800">
+                    <Truck className="w-3.5 h-3.5 text-purple-700" />
+                    <span>{order.assignedVehicle}</span>
+                  </div>
+                  <div className="text-[11px] text-gray-500 flex items-center gap-2">
+                    <span>Driver: {order.driverName}</span>
+                    <a
+                      href={`tel:${order.driverPhone}`}
+                      className="text-purple-700 font-bold hover:underline flex items-center gap-0.5"
+                    >
+                      <Phone className="w-3 h-3" />
+                      Call
+                    </a>
+                  </div>
+                </div>
+
+                <div className="p-2.5 bg-purple-50/50 rounded-xl text-xs space-y-1">
+                  <div className="text-[11px] text-gray-500">Departure & ETA:</div>
+                  <div className="font-black text-purple-900 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-purple-600" />
+                    {order.departureTime} → ETA {order.expectedArrivalTime}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleTempCheck(order.id)}
+                      className={`px-2.5 py-1 rounded-xl text-[10px] font-bold flex items-center gap-1 transition ${
+                        order.foodTempChecked
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                      }`}
+                    >
+                      <Thermometer className="w-3 h-3" />
+                      {order.foodTempChecked ? 'Temp Passed (&gt;65°C)' : 'Check Food Temp'}
+                    </button>
+
+                    <select
+                      value={order.status}
+                      onChange={e => updateStatus(order.id, e.target.value as DispatchOrder['status'])}
+                      className="px-2.5 py-1 rounded-xl text-xs font-bold border border-gray-200 bg-white"
+                    >
+                      <option value="Loading">Loading</option>
+                      <option value="Dispatched">Dispatched</option>
+                      <option value="Arrived">Arrived</option>
+                      <option value="Handover Done">Handover Done</option>
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => sendWhatsAppGatePass(order)}
+                      className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-2xs"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      WhatsApp Pass
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDispatch(order)}
+                      className="p-1.5 border border-gray-200 hover:bg-gray-50 rounded-xl text-gray-600"
+                      title="View Full Loading Manifest"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-xs text-gray-600 gap-2">
+              <div className="flex items-center gap-4">
+                <span><strong>Pax:</strong> {order.totalPax}</span>
+                <span><strong>Insulated Boxes:</strong> {order.hotBoxesCount}</span>
+                <span><strong>Brass Degs:</strong> {order.degContainersCount}</span>
+              </div>
+              <div>
+                <span>Site Incharge: <strong className="text-gray-900">{order.supervisorName}</strong></span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Manifest Modal */}
+      {selectedDispatch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-purple-700">{selectedDispatch.orderNumber}</span>
+                <h3 className="font-extrabold text-base text-gray-900">{selectedDispatch.eventName}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDispatch(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-gray-700">
+              <div className="p-3 bg-purple-50 rounded-xl space-y-1">
+                <p><strong>Destination:</strong> {selectedDispatch.venueName}</p>
+                <p><strong>Address:</strong> {selectedDispatch.venueAddress}</p>
+                <p><strong>Assigned Van:</strong> {selectedDispatch.assignedVehicle}</p>
+                <p><strong>Driver:</strong> {selectedDispatch.driverName} ({selectedDispatch.driverPhone})</p>
+              </div>
+
+              <div className="border border-gray-100 p-3 rounded-xl space-y-1.5">
+                <h4 className="font-bold text-gray-900">Cargo Checklist:</h4>
+                <div className="flex justify-between">
+                  <span>Insulated Thermo Warmers:</span>
+                  <span className="font-bold">{selectedDispatch.hotBoxesCount} Units</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Traditional Degs (Sealed):</span>
+                  <span className="font-bold">{selectedDispatch.degContainersCount} Degs</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Temperature QA Verified:</span>
+                  <span className="font-bold text-emerald-700">{selectedDispatch.foodTempChecked ? 'Yes (&gt;65°C)' : 'Pending Inspection'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedDispatch(null)}
+                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold"
+              >
+                Close Manifest
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

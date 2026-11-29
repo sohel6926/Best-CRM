@@ -17,11 +17,14 @@ import { HostelStaff } from './HostelStaff';
 import { HostelNotices } from './HostelNotices';
 import { HostelTenantPortal } from './HostelTenantPortal';
 import { HostelReports } from './HostelReports';
+import { HostelTasks } from './HostelTasks';
+import { CheckSquare } from 'lucide-react';
 
 export type HostelSubPage = 
   | 'rooms' 
   | 'residents' 
   | 'billing' 
+  | 'tasks'
   | 'power' 
   | 'mess' 
   | 'gate-pass' 
@@ -36,7 +39,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: HostelSubPage[] = [
-    'rooms', 'residents', 'billing', 'power', 'mess', 'gate-pass', 'deposits', 'complaints', 'staff', 'notices', 'portal', 'reports'
+    'rooms', 'residents', 'billing', 'tasks', 'power', 'mess', 'gate-pass', 'deposits', 'complaints', 'staff', 'notices', 'portal', 'reports'
   ];
   const tabFromUrl = searchParams.get('tab') as HostelSubPage;
   const activeSubPage: HostelSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'rooms';
@@ -50,6 +53,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
     { id: 'rooms', label: 'Rooms', icon: BedDouble, badge: '91% Full' },
     { id: 'residents', label: 'Residents', icon: Users, badge: '120 Active' },
     { id: 'billing', label: 'Rent', icon: CreditCard, badge: 'Due 5th' },
+    { id: 'tasks', label: 'Tasks', icon: CheckSquare, badge: '6 Duties' },
     { id: 'power', label: 'Electricity', icon: Zap, badge: '₹11/unit' },
     { id: 'mess', label: 'Mess', icon: Utensils, badge: '7 Days' },
     { id: 'gate-pass', label: 'Passes', icon: ShieldAlert, badge: '09:30 PM' },
@@ -86,7 +90,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 12 Tools ▾
+            All 13 Tools ▾
           </button>
         </div>
 
@@ -212,7 +216,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            12 Pages
+            13 Pages
           </span>
         </div>
 
@@ -302,6 +306,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
           {activeSubPage === 'rooms' && <HostelRooms onNotify={onNotify} />}
           {activeSubPage === 'residents' && <HostelResidents onNotify={onNotify} />}
           {activeSubPage === 'billing' && <HostelBilling onNotify={onNotify} />}
+          {activeSubPage === 'tasks' && <HostelTasks onNotify={onNotify} />}
           {activeSubPage === 'power' && <HostelPower onNotify={onNotify} />}
           {activeSubPage === 'mess' && <HostelMess onNotify={onNotify} />}
           {activeSubPage === 'gate-pass' && <HostelGatePass onNotify={onNotify} />}
