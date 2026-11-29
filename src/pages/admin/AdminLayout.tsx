@@ -24,6 +24,15 @@ import {
   Building2,
   FileSpreadsheet,
   History,
+  FileText,
+  Megaphone,
+  Receipt,
+  BookOpen,
+  CheckSquare,
+  Calendar,
+  Package,
+  DollarSign,
+  UserCheck,
 } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo';
 import { useAdmin } from '../../context/AdminContext';
@@ -41,6 +50,16 @@ import { AdminTargets } from './AdminTargets';
 import { AdminBranches } from './AdminBranches';
 import { AdminExcelImport } from './AdminExcelImport';
 import { AdminAuditHistory } from './AdminAuditHistory';
+import { AdminCustomers } from './AdminCustomers';
+import { AdminQuotations } from './AdminQuotations';
+import { AdminMarketing } from './AdminMarketing';
+import { AdminExpenses } from './AdminExpenses';
+import { AdminLedger } from './AdminLedger';
+import { AdminVendors } from './AdminVendors';
+import { AdminTasks } from './AdminTasks';
+import { AdminBookings } from './AdminBookings';
+import { AdminInventory } from './AdminInventory';
+import { AdminPayroll } from './AdminPayroll';
 import { CRM_PRODUCTS } from '../../data/content';
 
 const STANDALONE_CRM_URLS: Record<string, string> = {
@@ -76,13 +95,18 @@ export function AdminLayout() {
         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { id: 'targets', label: 'Targets', icon: Trophy },
         { id: 'leads', label: 'Leads', icon: Target, badge: pendingLeadsCount },
-        { id: 'users', label: 'Users', icon: Users },
+        { id: 'customers', label: 'Customers', icon: UserCheck },
+        { id: 'quotes', label: 'Quotes', icon: FileText },
+        { id: 'marketing', label: 'Marketing', icon: Megaphone },
       ],
     },
     {
       title: 'Financials',
       items: [
         { id: 'sales', label: 'Sales', icon: BarChart3 },
+        { id: 'ledger', label: 'Ledger', icon: BookOpen },
+        { id: 'expenses', label: 'Expenses', icon: Receipt },
+        { id: 'vendors', label: 'Vendors', icon: DollarSign },
         { id: 'plans', label: 'Pricing', icon: CreditCard },
         { id: 'dynamic_pricing', label: 'Rules', icon: Zap },
         { id: 'simulation', label: 'Simulator', icon: TrendingUp },
@@ -91,6 +115,11 @@ export function AdminLayout() {
     {
       title: 'Operations',
       items: [
+        { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+        { id: 'bookings', label: 'Bookings', icon: Calendar },
+        { id: 'inventory', label: 'Inventory', icon: Package },
+        { id: 'payroll', label: 'Payroll', icon: Users },
+        { id: 'users', label: 'Users', icon: Users },
         { id: 'branches', label: 'Branches', icon: Building2 },
         { id: 'excel_import', label: 'Import', icon: FileSpreadsheet },
         { id: 'audit', label: 'History', icon: History },
@@ -360,16 +389,26 @@ export function AdminLayout() {
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
           {currentTab === 'dashboard' && <AdminDashboard onNavigate={setTab} />}
           {currentTab === 'targets' && <AdminTargets />}
-          {currentTab === 'users' && <AdminUsers />}
-          {currentTab === 'sales' && <AdminSalesReports />}
           {currentTab === 'leads' && <AdminLeads />}
-          {currentTab === 'support' && <AdminSupport />}
+          {currentTab === 'customers' && <AdminCustomers />}
+          {currentTab === 'quotes' && <AdminQuotations />}
+          {currentTab === 'marketing' && <AdminMarketing />}
+          {currentTab === 'sales' && <AdminSalesReports />}
+          {currentTab === 'ledger' && <AdminLedger />}
+          {currentTab === 'expenses' && <AdminExpenses />}
+          {currentTab === 'vendors' && <AdminVendors />}
           {currentTab === 'plans' && <AdminPricingPlans />}
           {currentTab === 'dynamic_pricing' && <AdminDynamicPricing />}
           {currentTab === 'simulation' && <AdminPricingSimulation />}
+          {currentTab === 'tasks' && <AdminTasks />}
+          {currentTab === 'bookings' && <AdminBookings />}
+          {currentTab === 'inventory' && <AdminInventory />}
+          {currentTab === 'payroll' && <AdminPayroll />}
+          {currentTab === 'users' && <AdminUsers />}
           {currentTab === 'branches' && <AdminBranches />}
           {currentTab === 'excel_import' && <AdminExcelImport />}
           {currentTab === 'audit' && <AdminAuditHistory />}
+          {currentTab === 'support' && <AdminSupport />}
           {currentTab === 'app_control' && <AdminAppControl />}
           {currentTab === 'settings' && <AdminSettings />}
           {currentTab === 'crm_workspaces' && (
