@@ -3,8 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { 
   Flame, Package, ShoppingCart, Store, ShoppingBag, 
   Coffee, Truck, Plane, BarChart3, ChevronRight, Printer,
-  Menu, X, ChevronDown, Layers, FileText, Send
+  Menu, X, ChevronDown, Layers, FileText, Send,
+  LayoutDashboard, Trophy
 } from 'lucide-react';
+import { KaramDashboard } from './KaramDashboard';
+import { KaramTargets } from './KaramTargets';
 import { KaramBatches } from './KaramBatches';
 import { KaramInventory } from './KaramInventory';
 import { KaramOrders } from './KaramOrders';
@@ -19,6 +22,8 @@ import { KaramBilling } from './KaramBilling';
 import { KaramMarketing } from './KaramMarketing';
 
 export type KaramSubPage = 
+  | 'dashboard'
+  | 'targets'
   | 'batches' 
   | 'inventory' 
   | 'orders' 
@@ -36,12 +41,12 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: KaramSubPage[] = [
-    'batches', 'inventory', 'orders', 'wholesale', 'procurement', 
+    'dashboard', 'targets', 'batches', 'inventory', 'orders', 'wholesale', 'procurement', 
     'tiffin-supply', 'shipping', 'export', 'analytics',
     'catalogue', 'billing', 'marketing'
   ];
   const tabFromUrl = searchParams.get('tab') as KaramSubPage;
-  const activeSubPage: KaramSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'batches';
+  const activeSubPage: KaramSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveSubPage = (tab: KaramSubPage) => {
     setSearchParams({ tab });
@@ -49,8 +54,10 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   };
 
   const navigationItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+    { id: 'targets', label: 'Targets', icon: Trophy, badge: '1,200kg' },
     { id: 'batches', label: 'Batches', icon: Flame, badge: '4 Batches' },
-    { id: 'inventory', label: 'Stock', icon: Package, badge: '8 SKUs' },
+    { id: 'inventory', label: 'Inventory', icon: Package, badge: '8 SKUs' },
     { id: 'orders', label: 'Orders', icon: ShoppingCart, badge: 'Live Orders' },
     { id: 'wholesale', label: 'Wholesale', icon: Store, badge: '4 Chains' },
     { id: 'procurement', label: 'Procurement', icon: ShoppingBag, badge: 'Guntur/Byadgi' },
@@ -88,7 +95,7 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 9 Tools ▾
+            All 14 Modules ▾
           </button>
         </div>
 
@@ -200,7 +207,7 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            9 Modules
+            14 Modules
           </span>
         </div>
 
@@ -294,6 +301,8 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
 
         {/* Dynamic Component Rendering */}
         <div className="transition-all">
+          {activeSubPage === 'dashboard' && <KaramDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'targets' && <KaramTargets onNotify={onNotify} />}
           {activeSubPage === 'batches' && <KaramBatches onNotify={onNotify} />}
           {activeSubPage === 'inventory' && <KaramInventory onNotify={onNotify} />}
           {activeSubPage === 'orders' && <KaramOrders onNotify={onNotify} />}

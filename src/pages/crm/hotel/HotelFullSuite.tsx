@@ -3,8 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { 
   Building2, UserCheck, Utensils, Sparkles, FileText, 
   Globe, Landmark, Car, Moon, Package, ChevronRight, Printer,
-  Menu, X, ChevronDown, BookmarkCheck, Clock, Star
+  Menu, X, ChevronDown, BookmarkCheck, Clock, Star,
+  LayoutDashboard, Trophy, AlertCircle
 } from 'lucide-react';
+import { HotelDashboard } from './HotelDashboard';
+import { HotelTargets } from './HotelTargets';
 import { HotelTapeChart } from './HotelTapeChart';
 import { HotelCheckIn } from './HotelCheckIn';
 import { HotelDiningPos } from './HotelDiningPos';
@@ -19,9 +22,10 @@ import { HotelReservations } from './HotelReservations';
 import { HotelStaffShifts } from './HotelStaffShifts';
 import { HotelReviewsReports } from './HotelReviewsReports';
 import { HotelComplaints } from './HotelComplaints';
-import { AlertCircle } from 'lucide-react';
 
 export type HotelSubPage = 
+  | 'dashboard'
+  | 'targets'
   | 'tape-chart' 
   | 'check-in' 
   | 'complaints'
@@ -41,12 +45,12 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: HotelSubPage[] = [
-    'tape-chart', 'check-in', 'complaints', 'dining-pos', 'housekeeping', 'folio-billing', 
+    'dashboard', 'targets', 'tape-chart', 'check-in', 'complaints', 'dining-pos', 'housekeeping', 'folio-billing', 
     'channel-manager', 'banquets', 'concierge', 'night-audit', 'inventory',
     'reservations', 'shifts', 'reviews'
   ];
   const tabFromUrl = searchParams.get('tab') as HotelSubPage;
-  const activeSubPage: HotelSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'tape-chart';
+  const activeSubPage: HotelSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveSubPage = (tab: HotelSubPage) => {
     setSearchParams({ tab });
@@ -54,6 +58,8 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   };
 
   const navigationItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+    { id: 'targets', label: 'Targets', icon: Trophy, badge: 'RevPAR' },
     { id: 'tape-chart', label: 'Calendar', icon: Building2, badge: '85% Full' },
     { id: 'check-in', label: 'Check-In', icon: UserCheck, badge: 'Verified' },
     { id: 'complaints', label: 'Complaints', icon: AlertCircle, badge: 'SLA Desk' },
@@ -64,7 +70,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'banquets', label: 'Banquets', icon: Landmark, badge: '3 Halls' },
     { id: 'concierge', label: 'Cabs', icon: Car, badge: 'Airport Cabs' },
     { id: 'night-audit', label: 'Closing', icon: Moon, badge: 'Day Summary' },
-    { id: 'inventory', label: 'Linen', icon: Package, badge: 'Stockroom' },
+    { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Stockroom' },
     { id: 'reservations', label: 'Bookings', icon: BookmarkCheck, badge: 'Direct/OTA' },
     { id: 'shifts', label: 'Roster', icon: Clock, badge: '5 Staff' },
     { id: 'reviews', label: 'Reviews', icon: Star, badge: '4.7 ★' },
@@ -95,7 +101,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 14 Modules ▾
+            All 16 Modules ▾
           </button>
         </div>
 
@@ -218,7 +224,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            14 Modules
+            16 Modules
           </span>
         </div>
 
@@ -312,6 +318,8 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
 
         {/* Dynamic Component Rendering */}
         <div className="transition-all">
+          {activeSubPage === 'dashboard' && <HotelDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'targets' && <HotelTargets onNotify={onNotify} />}
           {activeSubPage === 'tape-chart' && <HotelTapeChart onNotify={onNotify} />}
           {activeSubPage === 'check-in' && <HotelCheckIn onNotify={onNotify} />}
           {activeSubPage === 'complaints' && <HotelComplaints onNotify={onNotify} />}

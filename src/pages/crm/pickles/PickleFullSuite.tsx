@@ -3,8 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { 
   Layers, Package, ShoppingCart, Store, ShoppingBag, 
   Flame, Truck, Plane, BarChart3, ChevronRight, Printer,
-  Menu, X, ChevronDown, FileText, Send
+  Menu, X, ChevronDown, FileText, Send,
+  LayoutDashboard, Trophy
 } from 'lucide-react';
+import { PickleDashboard } from './PickleDashboard';
+import { PickleTargets } from './PickleTargets';
 import { PickleCuring } from './PickleCuring';
 import { PickleInventory } from './PickleInventory';
 import { PickleOrders } from './PickleOrders';
@@ -19,6 +22,8 @@ import { PickleBilling } from './PickleBilling';
 import { PickleMarketing } from './PickleMarketing';
 
 export type PickleSubPage = 
+  | 'dashboard'
+  | 'targets'
   | 'curing' 
   | 'inventory' 
   | 'orders' 
@@ -36,12 +41,12 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: PickleSubPage[] = [
-    'curing', 'inventory', 'orders', 'wholesale', 'procurement', 
+    'dashboard', 'targets', 'curing', 'inventory', 'orders', 'wholesale', 'procurement', 
     'non-veg', 'shipping', 'export', 'analytics',
     'catalogue', 'billing', 'marketing'
   ];
   const tabFromUrl = searchParams.get('tab') as PickleSubPage;
-  const activeSubPage: PickleSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'curing';
+  const activeSubPage: PickleSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveSubPage = (tab: PickleSubPage) => {
     setSearchParams({ tab });
@@ -49,12 +54,14 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
   };
 
   const navigationItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+    { id: 'targets', label: 'Targets', icon: Trophy, badge: '2,500 Jars' },
     { id: 'curing', label: 'Curing', icon: Layers, badge: '4 Bharanis' },
-    { id: 'inventory', label: 'Stock', icon: Package, badge: '8 SKUs' },
+    { id: 'inventory', label: 'Inventory', icon: Package, badge: '8 SKUs' },
     { id: 'orders', label: 'Orders', icon: ShoppingCart, badge: 'Live Orders' },
     { id: 'wholesale', label: 'Wholesale', icon: Store, badge: '4 Chains' },
     { id: 'procurement', label: 'Ingredients', icon: ShoppingBag, badge: 'Nuzvid/Tenali' },
-    { id: 'non-veg', label: 'Non-Veg', icon: Flame, badge: 'HACCP Safe' },
+    { id: 'non-veg', label: 'Kitchen', icon: Flame, badge: 'HACCP Safe' },
     { id: 'shipping', label: 'Shipping', icon: Truck, badge: 'Delhivery' },
     { id: 'export', label: 'Exports', icon: Plane, badge: 'USA/UK/UAE' },
     { id: 'analytics', label: 'Margins', icon: BarChart3, badge: '58% Margin' },
@@ -88,7 +95,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 9 Tools ▾
+            All 14 Modules ▾
           </button>
         </div>
 
@@ -200,7 +207,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            9 Modules
+            14 Modules
           </span>
         </div>
 
@@ -294,6 +301,8 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
 
         {/* Dynamic Sub-Page View */}
         <div className="transition-all">
+          {activeSubPage === 'dashboard' && <PickleDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'targets' && <PickleTargets onNotify={onNotify} />}
           {activeSubPage === 'curing' && <PickleCuring onNotify={onNotify} />}
           {activeSubPage === 'inventory' && <PickleInventory onNotify={onNotify} />}
           {activeSubPage === 'orders' && <PickleOrders onNotify={onNotify} />}

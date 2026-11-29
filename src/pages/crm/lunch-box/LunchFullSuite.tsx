@@ -4,8 +4,11 @@ import {
   Utensils, Users, Calendar, Truck, Sparkles, 
   RotateCcw, Building2, MessageSquare, Package, 
   ChevronRight, Printer, Share2, CheckCircle2, ShieldCheck, Clock,
-  Menu, X, ChevronDown, CreditCard, Smartphone, BarChart3
+  Menu, X, ChevronDown, CreditCard, Smartphone, BarChart3,
+  LayoutDashboard, Trophy
 } from 'lucide-react';
+import { LunchDashboard } from './LunchDashboard';
+import { LunchTargets } from './LunchTargets';
 import { LunchManifest } from './LunchManifest';
 import { LunchSubscribers } from './LunchSubscribers';
 import { LunchCalendar } from './LunchCalendar';
@@ -24,6 +27,8 @@ import { LunchDispatch } from './LunchDispatch';
 import { Flame } from 'lucide-react';
 
 export type LunchSubPage = 
+  | 'dashboard'
+  | 'targets'
   | 'manifest' 
   | 'subscribers' 
   | 'calendar' 
@@ -44,12 +49,12 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: LunchSubPage[] = [
-    'manifest', 'subscribers', 'calendar', 'cooking', 'dispatch', 'routes', 'menu', 
+    'dashboard', 'targets', 'manifest', 'subscribers', 'calendar', 'cooking', 'dispatch', 'routes', 'menu', 
     'dabba', 'corporate', 'feedback', 'inventory',
     'plans', 'wallet', 'portal', 'reports'
   ];
   const tabFromUrl = searchParams.get('tab') as LunchSubPage;
-  const activeSubPage: LunchSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'manifest';
+  const activeSubPage: LunchSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveSubPage = (tab: LunchSubPage) => {
     setSearchParams({ tab });
@@ -57,6 +62,8 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   };
 
   const navigationItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+    { id: 'targets', label: 'Targets', icon: Trophy, badge: '300/Day' },
     { id: 'manifest', label: 'Manifest', icon: Utensils, badge: '9:00 AM Lock' },
     { id: 'subscribers', label: 'Subscribers', icon: Users, badge: '112 Active' },
     { id: 'calendar', label: 'Pauses', icon: Calendar, badge: '8:30 AM Cut' },
@@ -67,7 +74,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'dabba', label: 'Returns', icon: RotateCcw, badge: '97% Return' },
     { id: 'corporate', label: 'Corporate', icon: Building2, badge: '4 Tech Hubs' },
     { id: 'feedback', label: 'Ratings', icon: MessageSquare, badge: '4.85 ★' },
-    { id: 'inventory', label: 'Pantry', icon: Package, badge: 'Begum Bazar' },
+    { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Begum Bazar' },
     { id: 'plans', label: 'Plans', icon: Calendar, badge: 'Packages' },
     { id: 'wallet', label: 'Wallet', icon: CreditCard, badge: 'Prepaid' },
     { id: 'portal', label: 'Portal', icon: Smartphone, badge: 'App View' },
@@ -99,7 +106,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 15 Tools ▾
+            All 17 Modules ▾
           </button>
         </div>
 
@@ -211,7 +218,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            15 Modules
+            17 Modules
           </span>
         </div>
 
@@ -311,6 +318,8 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         </div>
 
         {/* Dynamic Sub-Page Content */}
+        {activeSubPage === 'dashboard' && <LunchDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+        {activeSubPage === 'targets' && <LunchTargets onNotify={onNotify} />}
         {activeSubPage === 'manifest' && <LunchManifest onNotify={onNotify} />}
         {activeSubPage === 'subscribers' && <LunchSubscribers onNotify={onNotify} />}
         {activeSubPage === 'calendar' && <LunchCalendar onNotify={onNotify} />}

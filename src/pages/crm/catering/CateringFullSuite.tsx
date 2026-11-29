@@ -5,8 +5,11 @@ import {
   Truck, FileText, Sparkles, Building2, ChevronRight, 
   Printer, CheckCircle2, DollarSign, Clock, Layers,
   Camera, Moon, Receipt, ShieldCheck, Car, Menu, X, ChevronDown,
-  Flame, BookOpen, AlertCircle, ShoppingCart
+  Flame, BookOpen, AlertCircle, ShoppingCart, LayoutDashboard, Trophy, Package
 } from 'lucide-react';
+import { CateringDashboard } from './CateringDashboard';
+import { CateringTargets } from './CateringTargets';
+import { CateringInventory } from './CateringInventory';
 import { CateringEvents } from './CateringEvents';
 import { CateringMenus } from './CateringMenus';
 import { CateringGrocery } from './CateringGrocery';
@@ -29,6 +32,8 @@ import { CateringComplaints } from './CateringComplaints';
 import { CateringPurchases } from './CateringPurchases';
 
 export type CateringSubPage = 
+  | 'dashboard'
+  | 'targets'
   | 'events' 
   | 'quotes'
   | 'menus' 
@@ -38,6 +43,7 @@ export type CateringSubPage =
   | 'complaints'
   | 'cooking'
   | 'dishes'
+  | 'inventory'
   | 'grocery' 
   | 'purchases'
   | 'vessels' 
@@ -54,13 +60,13 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: CateringSubPage[] = [
-    'events', 'quotes', 'menus', 'photos', 'muhurtham', 'tasting', 'complaints',
-    'cooking', 'dishes', 'grocery', 'purchases', 'vessels', 'safety',
+    'dashboard', 'targets', 'events', 'quotes', 'menus', 'photos', 'muhurtham', 'tasting', 'complaints',
+    'cooking', 'dishes', 'inventory', 'grocery', 'purchases', 'vessels', 'safety',
     'dispatch', 'vehicles', 'staff',
     'invoices', 'costing', 'expenses', 'vendors'
   ];
   const tabFromUrl = searchParams.get('tab') as CateringSubPage;
-  const activeSubPage: CateringSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'events';
+  const activeSubPage: CateringSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveSubPage = (tab: CateringSubPage) => {
     setSearchParams({ tab });
@@ -68,6 +74,13 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
   };
 
   const navSections = [
+    {
+      title: 'Overview',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+        { id: 'targets', label: 'Targets', icon: Trophy, badge: 'Target Board' },
+      ],
+    },
     {
       title: 'Sales',
       items: [
@@ -85,6 +98,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
       items: [
         { id: 'cooking', label: 'Cooking', icon: Flame, badge: 'Live Bhatthi' },
         { id: 'dishes', label: 'Dishes', icon: BookOpen, badge: 'Recipes' },
+        { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Stockroom' },
         { id: 'grocery', label: 'Groceries', icon: ShoppingBag, badge: 'Auto Qty' },
         { id: 'purchases', label: 'Purchases', icon: ShoppingCart, badge: 'Mandi POs' },
         { id: 'vessels', label: 'Vessels', icon: Layers, badge: 'Loading Sheet' },
@@ -136,7 +150,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
             onClick={() => setMobileMenuOpen(true)}
             className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
           >
-            All 20 Tools ▾
+            All 23 Tools ▾
           </button>
         </div>
 
@@ -256,7 +270,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
             <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
           </div>
           <span className="px-2 py-0.5 bg-[#EDE9FE] text-[#5B21B6] text-[10px] font-extrabold rounded-full border border-purple-200">
-            20 Tools
+            23 Tools
           </span>
         </div>
 
@@ -359,6 +373,8 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
 
         {/* Dynamic Sub-Page View */}
         <div className="transition-all">
+          {activeSubPage === 'dashboard' && <CateringDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'targets' && <CateringTargets onNotify={onNotify} />}
           {activeSubPage === 'events' && <CateringEvents onNotify={onNotify} />}
           {activeSubPage === 'quotes' && <CateringQuotes onNotify={onNotify} />}
           {activeSubPage === 'menus' && <CateringMenus onNotify={onNotify} />}
@@ -368,6 +384,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
           {activeSubPage === 'complaints' && <CateringComplaints onNotify={onNotify} />}
           {activeSubPage === 'cooking' && <CateringCooking onNotify={onNotify} />}
           {activeSubPage === 'dishes' && <CateringDishes onNotify={onNotify} />}
+          {activeSubPage === 'inventory' && <CateringInventory onNotify={onNotify} />}
           {activeSubPage === 'grocery' && <CateringGrocery onNotify={onNotify} />}
           {activeSubPage === 'purchases' && <CateringPurchases onNotify={onNotify} />}
           {activeSubPage === 'vessels' && <CateringVessels onNotify={onNotify} />}
