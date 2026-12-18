@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { CRM_PRODUCTS } from '../../data/content';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const { users, transactions, leads, tickets, customPlanPrices } = useAdmin();
@@ -304,7 +305,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
           </div>
 
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <PaginatedTable className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#EDE9FE] text-[#64748B]">
                   <th className="pb-2.5 font-semibold">Invoice & Customer</th>
@@ -343,7 +344,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </PaginatedTable>
           </div>
         </div>
 

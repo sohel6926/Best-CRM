@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   BookmarkCheck, Calendar, Search, Plus, Filter, Phone, 
-  CreditCard, CheckCircle2, XCircle, Clock, Globe, ArrowRight, Tag, Download
+  CreditCard, CheckCircle2, XCircle, Clock, Globe, ArrowRight, Tag, Download, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface BookingRecord {
   id: string;
@@ -22,6 +23,23 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
   const [searchTerm, setSearchTerm] = useState('');
   const [sourceFilter, setSourceFilter] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
+  const [editingBooking, setEditingBooking] = useState<BookingRecord | null>(null);
+  const [deleteBookingId, setDeleteBookingId] = useState<string | null>(null);
+
+  const handleUpdateBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBooking) return;
+    setBookings(prev => prev.map(b => b.id === editingBooking.id ? editingBooking : b));
+    setEditingBooking(null);
+    onNotify?.("Reservation updated successfully!");
+  };
+
+  const handleDeleteBooking = () => {
+    if (!deleteBookingId) return;
+    setBookings(prev => prev.filter(b => b.id !== deleteBookingId));
+    setDeleteBookingId(null);
+    onNotify?.("Reservation cancelled and removed!");
+  };
 
   // Initial Bookings Data
   const [bookings, setBookings] = useState<BookingRecord[]>([
@@ -219,7 +237,7 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
       {/* Bookings Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
               <tr>
                 <th className="px-4 py-3">Booking Ref</th>
@@ -275,7 +293,7 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
@@ -390,6 +408,85 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Booking Modal */}
+      {editingBooking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Reservation ({editingBooking.id})</h3>
+              <button onClick={() => setEditingBooking(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdateBooking} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Guest Full Name</label>
+                <input required value={editingBooking.guestName} onChange={e => setEditingBooking({ ...editingBooking, guestName: e.target.value })} className="w-full px-3 py-2 border rounded-xl text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone</label>
+                  <input value={editingBooking.phone} onChange={e => setEditingBooking({ ...editingBooking, phone: e.target.value })} className="w-full px-3 py-2 border rounded-xl text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Status</label>
+                  <select value={editingBooking.status} onChange={e => setEditingBooking({ ...editingBooking, status: e.target.value as any })} className="w-full px-3 py-2 border rounded-xl text-xs">
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Checked In">Checked In</option>
+                    <option value="Pending Deposit">Pending Deposit</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Room Category</label>
+                  <select value={editingBooking.roomType} onChange={e => setEditingBooking({ ...editingBooking, roomType: e.target.value as any })} className="w-full px-3 py-2 border rounded-xl text-xs">
+                    <option value="Deluxe King">Deluxe King</option>
+                    <option value="Executive Suite">Executive Suite</option>
+                    <option value="Standard Queen">Standard Queen</option>
+                    <option value="Family Suite">Family Suite</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Room No</label>
+                  <input value={editingBooking.roomNumber || ''} onChange={e => setEditingBooking({ ...editingBooking, roomNumber: e.target.value })} className="w-full px-3 py-2 border rounded-xl text-xs" placeholder="e.g. Room 402" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Total Bill (₹)</label>
+                  <input type="number" value={editingBooking.totalAmount} onChange={e => setEditingBooking({ ...editingBooking, totalAmount: Number(e.target.value) || 0 })} className="w-full px-3 py-2 border rounded-xl text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Advance Paid (₹)</label>
+                  <input type="number" value={editingBooking.advancePaid} onChange={e => setEditingBooking({ ...editingBooking, advancePaid: Number(e.target.value) || 0 })} className="w-full px-3 py-2 border rounded-xl text-xs" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingBooking(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold">Update</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Booking Modal */}
+      {deleteBookingId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Cancel & Remove Reservation?</h3>
+            <p className="text-xs text-gray-500 mt-1">This booking will be deleted and room inventory released.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteBookingId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Keep</button>
+              <button onClick={handleDeleteBooking} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Cancel Booking</button>
+            </div>
           </div>
         </div>
       )}

@@ -35,7 +35,7 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-white text-[#1E1B4B] hover:bg-purple-50 font-extrabold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <Utensils className="w-3.5 h-3.5 text-[#5B21B6]" />
-              <span>Today's Manifest</span>
+              <span>Manifest</span>
             </button>
             <button
               type="button"
@@ -43,7 +43,7 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Inventory & Pantry</span>
+              <span>Inventory</span>
             </button>
             <button
               type="button"
@@ -51,7 +51,7 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-300" />
-              <span>Targets & Growth</span>
+              <span>Targets</span>
             </button>
           </div>
         </div>
@@ -167,12 +167,12 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
           <h3 className="font-extrabold text-sm text-[#1E1B4B]">Quick Operations</h3>
           <div className="space-y-2">
             {[
-              { id: 'manifest', label: 'Daily Meal Manifest', icon: Utensils, desc: '264 boxes locked for today' },
-              { id: 'subscribers', label: 'Subscriber Directory', icon: Users, desc: '112 customer subscriptions' },
-              { id: 'inventory', label: 'Inventory & Stockroom', icon: Package, desc: 'Atta, rice, oil & bagasse trays' },
-              { id: 'calendar', label: 'Delivery Pauses', icon: Calendar, desc: 'Cutoff at 8:30 AM daily' },
-              { id: 'corporate', label: 'Corporate Accounts', icon: Building2, desc: 'Tech Mahindra & Infosys' },
-              { id: 'dabba', label: 'Box Returns Tracking', icon: RefreshCcw, desc: '97% container return rate' },
+              { id: 'manifest', label: 'Manifest', icon: Utensils, desc: '264 boxes locked for today' },
+              { id: 'subscribers', label: 'Subscribers', icon: Users, desc: '112 customer subscriptions' },
+              { id: 'inventory', label: 'Inventory', icon: Package, desc: 'Atta, rice, oil and trays' },
+              { id: 'calendar', label: 'Pauses', icon: Calendar, desc: 'Cutoff at 8:30 AM daily' },
+              { id: 'corporate', label: 'Corporate', icon: Building2, desc: 'Tech Mahindra and Infosys' },
+              { id: 'dabba', label: 'Returns', icon: RefreshCcw, desc: '97% container return rate' },
             ].map((tool) => {
               const Icon = tool.icon;
               return (

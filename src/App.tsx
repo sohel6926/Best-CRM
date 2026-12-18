@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AdminProvider } from './context/AdminContext';
+import { RbacProvider } from './context/RbacContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { GlobalModals } from './components/Modals';
@@ -34,14 +35,20 @@ const STANDALONE_CRM_ROUTES = [
   '/catering-crm',
   '/hostel-crm',
   '/hotel-crm',
-  '/karampodi-crm',
-  '/karam-podi-crm',
+  // '/karampodi-crm',
+  // '/karam-podi-crm',
   '/picklesales-crm',
   '/pickle-sales-crm',
   '/pickles-sales-crm',
   '/lunchboxes-crm',
   '/lunch-boxes-crm',
   '/lunch-box-crm',
+  '/tiffin-crm',
+  '/cloud-kitchen-crm',
+  '/bakery-canteen-crm',
+  '/bakery-crm',
+  '/canteens-crm',
+  '/canteen-crm',
 ];
 
 function AppContent() {
@@ -67,14 +74,20 @@ function AppContent() {
         <Route path="/catering-crm" element={<CrmWorkspacePage fixedCrmId="catering-crm" />} />
         <Route path="/hostel-crm" element={<CrmWorkspacePage fixedCrmId="hostel-crm" />} />
         <Route path="/hotel-crm" element={<CrmWorkspacePage fixedCrmId="hotel-crm" />} />
-        <Route path="/karampodi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} />
-        <Route path="/karam-podi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} />
+        {/* <Route path="/karampodi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
+        {/* <Route path="/karam-podi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
         <Route path="/picklesales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
         <Route path="/pickle-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
         <Route path="/pickles-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
         <Route path="/lunchboxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
         <Route path="/lunch-boxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
         <Route path="/lunch-box-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+        <Route path="/tiffin-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+        <Route path="/cloud-kitchen-crm" element={<CrmWorkspacePage fixedCrmId="cloud-kitchen-crm" />} />
+        <Route path="/bakery-canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+        <Route path="/bakery-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+        <Route path="/canteens-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+        <Route path="/canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
 
         {/* Generic & Legacy /app routes */}
         <Route path="/app/:crmId" element={<CrmWorkspacePage />} />
@@ -120,9 +133,11 @@ export default function App() {
       <BrowserRouter>
         <AppProvider>
           <AdminProvider>
-            <ScrollToTop />
-            <SeoHead />
-            <AppContent />
+            <RbacProvider>
+              <ScrollToTop />
+              <SeoHead />
+              <AppContent />
+            </RbacProvider>
           </AdminProvider>
         </AppProvider>
       </BrowserRouter>

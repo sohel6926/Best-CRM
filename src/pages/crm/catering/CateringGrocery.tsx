@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   ShoppingBag, Printer, Share2, CheckSquare, Square, 
-  RefreshCw, TrendingUp, Download, Truck, AlertTriangle, Layers
+  RefreshCw, TrendingUp, Download, Truck, AlertTriangle, Layers,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface GroceryItem {
   id: string;
@@ -55,6 +57,60 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
     // Fuel & Gas
     { id: 'f1', category: 'Fuel & Gas', name: 'Commercial 19kg LPG Cylinders', per100PlateRatio: 0.8, unit: 'cylinders', approxUnitRate: 1850 },
   ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<GroceryItem | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [newItem, setNewItem] = useState({
+    name: '',
+    category: 'Grains & Pulses' as GroceryItem['category'],
+    per100PlateRatio: 5,
+    unit: 'kg' as GroceryItem['unit'],
+    approxUnitRate: 100,
+  });
+
+  const handleAddGrocery = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newItem.name.trim()) return;
+
+    const created: GroceryItem = {
+      id: `custom-${Date.now()}`,
+      name: newItem.name,
+      category: newItem.category,
+      per100PlateRatio: Number(newItem.per100PlateRatio) || 1,
+      unit: newItem.unit,
+      approxUnitRate: Number(newItem.approxUnitRate) || 50,
+      isPurchased: false,
+    };
+
+    setIngredients(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewItem({
+      name: '',
+      category: 'Grains & Pulses',
+      per100PlateRatio: 5,
+      unit: 'kg',
+      approxUnitRate: 100,
+    });
+    onNotify?.(`Ration item "${created.name}" added to estimator!`);
+  };
+
+  const handleUpdateGrocery = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+
+    setIngredients(prev => prev.map(it => it.id === editingItem.id ? editingItem : it));
+    setEditingItem(null);
+    onNotify?.(`Ingredient "${editingItem.name}" updated!`);
+  };
+
+  const handleDeleteGrocery = (id: string) => {
+    const it = ingredients.find(i => i.id === id);
+    setIngredients(prev => prev.filter(i => i.id !== id));
+    setDeleteItemId(null);
+    onNotify?.(`Ration item "${it?.name || id}" removed.`);
+  };
 
   const togglePurchased = (id: string) => {
     setIngredients(prev => 
@@ -210,6 +266,13 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
           </div>
 
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-purple-950 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Ration Item
+            </button>
             <button 
               onClick={() => onNotify?.(`Exported Mandi WhatsApp Slip for ${eventGuests} plates`)}
               className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
@@ -227,7 +290,7 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
 
         {/* Grocery Inventory Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-3 w-10 text-center">Done</th>
@@ -237,6 +300,7 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
                 <th className="py-3 px-4 text-right">Calculated Need ({eventGuests}p + buffer)</th>
                 <th className="py-3 px-4 text-right">Avg Mandi Rate</th>
                 <th className="py-3 px-4 text-right">Estimated Line Total</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-50">
@@ -278,6 +342,26 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
                   <td className="py-3 px-4 text-right font-bold text-gray-900">
                     ₹{item.calculatedCost.toLocaleString()}
                   </td>
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingItem(item)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit Ration"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteItemId(item.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Delete Ration"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -285,11 +369,251 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
               <tr className="bg-purple-50 font-bold text-purple-950 text-xs">
                 <td colSpan={6} className="py-3 px-4 text-right">TOTAL ESTIMATED RATION BUDGET:</td>
                 <td className="py-3 px-4 text-right text-base text-purple-900">₹{totalGroceryExpense.toLocaleString()}</td>
+                <td></td>
               </tr>
             </tfoot>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Ration Item Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddGrocery} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Add Ration Item</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Ingredient / Item Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Saffron / Zafran Kesar"
+                  value={newItem.name}
+                  onChange={e => setNewItem({ ...newItem, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={newItem.category}
+                    onChange={e => setNewItem({ ...newItem, category: e.target.value as GroceryItem['category'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Grains & Pulses">Grains & Pulses</option>
+                    <option value="Dairy & Fats">Dairy & Fats</option>
+                    <option value="Vegetables & Mandi">Vegetables & Mandi</option>
+                    <option value="Spices & Condiments">Spices & Condiments</option>
+                    <option value="Fuel & Gas">Fuel & Gas</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Unit</label>
+                  <select
+                    value={newItem.unit}
+                    onChange={e => setNewItem({ ...newItem, unit: e.target.value as GroceryItem['unit'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="kg">kg</option>
+                    <option value="litres">litres</option>
+                    <option value="packets">packets</option>
+                    <option value="cylinders">cylinders</option>
+                    <option value="grams">grams</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Qty per 100 Plates</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    required
+                    value={newItem.per100PlateRatio}
+                    onChange={e => setNewItem({ ...newItem, per100PlateRatio: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Avg Market Rate (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={newItem.approxUnitRate}
+                    onChange={e => setNewItem({ ...newItem, approxUnitRate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Add Ingredient
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Ration Item Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateGrocery} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Ration Item</h3>
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Ingredient Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingItem.name}
+                  onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={editingItem.category}
+                    onChange={e => setEditingItem({ ...editingItem, category: e.target.value as GroceryItem['category'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Grains & Pulses">Grains & Pulses</option>
+                    <option value="Dairy & Fats">Dairy & Fats</option>
+                    <option value="Vegetables & Mandi">Vegetables & Mandi</option>
+                    <option value="Spices & Condiments">Spices & Condiments</option>
+                    <option value="Fuel & Gas">Fuel & Gas</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Unit</label>
+                  <select
+                    value={editingItem.unit}
+                    onChange={e => setEditingItem({ ...editingItem, unit: e.target.value as GroceryItem['unit'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="kg">kg</option>
+                    <option value="litres">litres</option>
+                    <option value="packets">packets</option>
+                    <option value="cylinders">cylinders</option>
+                    <option value="grams">grams</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Qty per 100 Plates</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    required
+                    value={editingItem.per100PlateRatio}
+                    onChange={e => setEditingItem({ ...editingItem, per100PlateRatio: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Rate (₹/{editingItem.unit})</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingItem.approxUnitRate}
+                    onChange={e => setEditingItem({ ...editingItem, approxUnitRate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingItem(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Ration
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteItemId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Delete Ration Item?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove this item from the kirana estimator?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteItemId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteGrocery(deleteItemId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

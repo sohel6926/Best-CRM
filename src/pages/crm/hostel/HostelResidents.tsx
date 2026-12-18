@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Users, UserPlus, Phone, ShieldCheck, FileCheck, 
-  Search, Filter, ExternalLink, Calendar, MapPin, AlertCircle, Share2
+  Search, Filter, ExternalLink, Calendar, MapPin, AlertCircle, Share2,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface Resident {
   id: string;
@@ -108,6 +110,83 @@ export const HostelResidents: React.FC<{ onNotify?: (msg: string) => void }> = (
     }
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingResident, setEditingResident] = useState<Resident | null>(null);
+  const [deleteResidentId, setDeleteResidentId] = useState<string | null>(null);
+
+  const [newResident, setNewResident] = useState({
+    name: '',
+    roomBed: 'Room 101 - Bed C',
+    phone: '',
+    email: '',
+    institution: '',
+    role: 'Student' as Resident['role'],
+    parentName: '',
+    parentPhone: '',
+    bloodGroup: 'B+',
+    joiningDate: 'Today',
+    kycVerified: true,
+    rentStatus: 'Paid' as Resident['rentStatus'],
+    monthlyRent: 10000,
+  });
+
+  const handleAddResident = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newResident.name.trim()) return;
+
+    const created: Resident = {
+      id: `res-${Date.now()}`,
+      name: newResident.name,
+      roomBed: newResident.roomBed || 'Room 101 - Bed A',
+      phone: newResident.phone || '+91 90000 00000',
+      email: newResident.email || 'resident@pg.com',
+      institution: newResident.institution || 'University',
+      role: newResident.role,
+      parentName: newResident.parentName || 'Parent',
+      parentPhone: newResident.parentPhone || '+91 98000 00000',
+      bloodGroup: newResident.bloodGroup,
+      joiningDate: newResident.joiningDate || 'Today',
+      kycVerified: true,
+      rentStatus: newResident.rentStatus,
+      monthlyRent: Number(newResident.monthlyRent) || 10000,
+    };
+
+    setResidents(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewResident({
+      name: '',
+      roomBed: 'Room 101 - Bed C',
+      phone: '',
+      email: '',
+      institution: '',
+      role: 'Student',
+      parentName: '',
+      parentPhone: '',
+      bloodGroup: 'B+',
+      joiningDate: 'Today',
+      kycVerified: true,
+      rentStatus: 'Paid',
+      monthlyRent: 10000,
+    });
+    onNotify?.(`Resident ${created.name} registered and bed allocated!`);
+  };
+
+  const handleUpdateResident = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingResident) return;
+
+    setResidents(prev => prev.map(r => r.id === editingResident.id ? editingResident : r));
+    setEditingResident(null);
+    onNotify?.(`Resident record for ${editingResident.name} updated!`);
+  };
+
+  const handleDeleteResident = (id: string) => {
+    const r = residents.find(res => res.id === id);
+    setResidents(prev => prev.filter(res => res.id !== id));
+    setDeleteResidentId(null);
+    onNotify?.(`Resident ${r?.name || id} checked out & removed.`);
+  };
+
   const filtered = residents.filter(r => {
     const matchesSearch = r.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           r.roomBed.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -131,7 +210,7 @@ export const HostelResidents: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <button 
-          onClick={() => onNotify?.("Opening Resident Admission Form...")}
+          onClick={() => setShowAddModal(true)}
           className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
         >
           <UserPlus className="w-4 h-4" /> Register New Resident
@@ -201,7 +280,7 @@ export const HostelResidents: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Resident Name</th>
@@ -253,21 +332,333 @@ export const HostelResidents: React.FC<{ onNotify?: (msg: string) => void }> = (
                       {res.rentStatus}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button 
-                      onClick={() => onNotify?.(`Sending WhatsApp notice to ${res.name} and parent ${res.parentName}`)}
-                      className="p-1.5 text-gray-400 hover:text-purple-700 rounded-lg"
-                      title="Send WhatsApp Info"
-                    >
-                      <Share2 className="w-4 h-4" />
-                    </button>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button 
+                        onClick={() => onNotify?.(`Sending WhatsApp notice to ${res.name} and parent ${res.parentName}`)}
+                        className="p-1.5 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                        title="Send WhatsApp Info"
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingResident(res)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit Resident"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteResidentId(res.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Check Out / Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Register Resident Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddResident} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Register New Resident</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Rahul Varma"
+                    value={newResident.name}
+                    onChange={e => setNewResident({ ...newResident, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Room & Bed</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Room 204 - Bed B"
+                    value={newResident.roomBed}
+                    onChange={e => setNewResident({ ...newResident, roomBed: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="+91 98480 12345"
+                    value={newResident.phone}
+                    onChange={e => setNewResident({ ...newResident, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={newResident.role}
+                    onChange={e => setNewResident({ ...newResident, role: e.target.value as Resident['role'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Student">Student</option>
+                    <option value="Working Professional">Working Professional</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">College / Company</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. IIT Hyderabad / TCS"
+                    value={newResident.institution}
+                    onChange={e => setNewResident({ ...newResident, institution: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Monthly Rent (₹)</label>
+                  <input
+                    type="number"
+                    value={newResident.monthlyRent}
+                    onChange={e => setNewResident({ ...newResident, monthlyRent: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Parent / Guardian Name</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. V. R. Sharma"
+                    value={newResident.parentName}
+                    onChange={e => setNewResident({ ...newResident, parentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Parent Phone</label>
+                  <input
+                    type="text"
+                    placeholder="+91 94400 54321"
+                    value={newResident.parentPhone}
+                    onChange={e => setNewResident({ ...newResident, parentPhone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold hover:bg-purple-800"
+              >
+                Confirm Admission
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Resident Modal */}
+      {editingResident && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateResident} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Resident Profile</h3>
+              <button
+                type="button"
+                onClick={() => setEditingResident(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingResident.name}
+                    onChange={e => setEditingResident({ ...editingResident, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Room & Bed</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingResident.roomBed}
+                    onChange={e => setEditingResident({ ...editingResident, roomBed: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    value={editingResident.phone}
+                    onChange={e => setEditingResident({ ...editingResident, phone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Rent Status</label>
+                  <select
+                    value={editingResident.rentStatus}
+                    onChange={e => setEditingResident({ ...editingResident, rentStatus: e.target.value as Resident['rentStatus'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Paid">Paid</option>
+                    <option value="Due">Due</option>
+                    <option value="Overdue">Overdue</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">College / Organization</label>
+                  <input
+                    type="text"
+                    value={editingResident.institution}
+                    onChange={e => setEditingResident({ ...editingResident, institution: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Monthly Rent (₹)</label>
+                  <input
+                    type="number"
+                    value={editingResident.monthlyRent}
+                    onChange={e => setEditingResident({ ...editingResident, monthlyRent: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Parent Contact Name</label>
+                  <input
+                    type="text"
+                    value={editingResident.parentName}
+                    onChange={e => setEditingResident({ ...editingResident, parentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Parent Phone</label>
+                  <input
+                    type="text"
+                    value={editingResident.parentPhone}
+                    onChange={e => setEditingResident({ ...editingResident, parentPhone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingResident(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteResidentId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Check Out & Remove Resident?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to check out this resident? The assigned bed will become vacant and marked ready for cleaning.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteResidentId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteResident(deleteResidentId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Check Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

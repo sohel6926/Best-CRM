@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   CreditCard, Send, QrCode, CheckCircle, Clock, 
-  AlertCircle, DollarSign, Share2, Printer, Download, Sparkles
+  AlertCircle, DollarSign, Share2, Printer, Download, Sparkles,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface RentInvoice {
@@ -85,6 +86,90 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   ]);
 
   const [selectedInvoice, setSelectedInvoice] = useState<RentInvoice>(invoices[2]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState<RentInvoice | null>(null);
+  const [deleteInvoiceId, setDeleteInvoiceId] = useState<string | null>(null);
+
+  const [newInvoice, setNewInvoice] = useState({
+    residentName: '',
+    roomBed: 'Room 101 - Bed A',
+    billingMonth: 'December 2026',
+    baseRent: 8500,
+    messCharges: 3000,
+    electricityUnitsCost: 500,
+    wifiAndAmenities: 350,
+    lateFee: 0,
+    status: 'Pending' as RentInvoice['status'],
+    dueDate: '05 Dec 2026',
+  });
+
+  const handleAddInvoice = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newInvoice.residentName.trim()) return;
+
+    const total = Number(newInvoice.baseRent) + Number(newInvoice.messCharges) + Number(newInvoice.electricityUnitsCost) + Number(newInvoice.wifiAndAmenities) + Number(newInvoice.lateFee);
+
+    const created: RentInvoice = {
+      id: `inv-${Date.now()}`,
+      invoiceNumber: `HST-2026-12-0${invoices.length + 1}`,
+      residentName: newInvoice.residentName,
+      roomBed: newInvoice.roomBed || 'Room 101 - Bed A',
+      billingMonth: newInvoice.billingMonth,
+      baseRent: Number(newInvoice.baseRent) || 8000,
+      messCharges: Number(newInvoice.messCharges) || 3000,
+      electricityUnitsCost: Number(newInvoice.electricityUnitsCost) || 500,
+      wifiAndAmenities: Number(newInvoice.wifiAndAmenities) || 350,
+      lateFee: Number(newInvoice.lateFee) || 0,
+      totalPayable: total,
+      status: newInvoice.status,
+      dueDate: newInvoice.dueDate,
+    };
+
+    setInvoices(prev => [created, ...prev]);
+    setSelectedInvoice(created);
+    setShowAddModal(false);
+    setNewInvoice({
+      residentName: '',
+      roomBed: 'Room 101 - Bed A',
+      billingMonth: 'December 2026',
+      baseRent: 8500,
+      messCharges: 3000,
+      electricityUnitsCost: 500,
+      wifiAndAmenities: 350,
+      lateFee: 0,
+      status: 'Pending',
+      dueDate: '05 Dec 2026',
+    });
+    onNotify?.(`Rent bill generated for ${created.residentName} (₹${created.totalPayable})!`);
+  };
+
+  const handleUpdateInvoice = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingInvoice) return;
+
+    const total = Number(editingInvoice.baseRent) + Number(editingInvoice.messCharges) + Number(editingInvoice.electricityUnitsCost) + Number(editingInvoice.wifiAndAmenities) + Number(editingInvoice.lateFee);
+    const updated = { ...editingInvoice, totalPayable: total };
+
+    setInvoices(prev => prev.map(inv => inv.id === updated.id ? updated : inv));
+    if (selectedInvoice.id === updated.id) {
+      setSelectedInvoice(updated);
+    }
+    setEditingInvoice(null);
+    onNotify?.(`Invoice ${updated.invoiceNumber} updated!`);
+  };
+
+  const handleDeleteInvoice = (id: string) => {
+    const inv = invoices.find(i => i.id === id);
+    setInvoices(prev => {
+      const rest = prev.filter(i => i.id !== id);
+      if (selectedInvoice.id === id && rest.length > 0) {
+        setSelectedInvoice(rest[0]);
+      }
+      return rest;
+    });
+    setDeleteInvoiceId(null);
+    onNotify?.(`Invoice ${inv?.invoiceNumber || id} removed.`);
+  };
 
   const markPaid = (id: string) => {
     setInvoices(prev => 
@@ -110,12 +195,22 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
         </div>
 
-        <button 
-          onClick={() => onNotify?.("Generating November Month Batch Rent Invoices for all 120 residents...")}
-          className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
-        >
-          + Generate Monthly Batch Rent
-        </button>
+        <div className="flex items-center gap-2">
+          <button 
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-purple-950 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm"
+          >
+            <Plus className="w-4 h-4" /> Issue Rent Bill
+          </button>
+          <button 
+            type="button"
+            onClick={() => onNotify?.("Generating November Month Batch Rent Invoices for all 120 residents...")}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
+          >
+            + Batch Rent
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -171,9 +266,35 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                       <div className="text-xs text-gray-500">{inv.billingMonth} • Due Date: {inv.dueDate}</div>
                     </div>
 
-                    <div className="text-right">
-                      <div className="text-base font-bold text-purple-950">₹{inv.totalPayable.toLocaleString()}</div>
-                      <div className="text-[11px] text-gray-500">Rent + Mess + Power Meter</div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-base font-bold text-purple-950">₹{inv.totalPayable.toLocaleString()}</div>
+                        <div className="text-[11px] text-gray-500">Rent + Mess + Power Meter</div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingInvoice(inv);
+                          }}
+                          className="p-1.5 border border-purple-200 bg-white hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                          title="Edit Bill"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteInvoiceId(inv.id);
+                          }}
+                          className="p-1.5 border border-red-200 bg-white hover:bg-red-100 rounded-lg text-red-600"
+                          title="Delete Bill"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -260,6 +381,307 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
         </div>
       </div>
+
+      {/* Add Rent Invoice Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddInvoice} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Generate Rent Bill</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Resident Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Rohan Sharma"
+                    value={newInvoice.residentName}
+                    onChange={e => setNewInvoice({ ...newInvoice, residentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Room & Bed</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Room 101 - Bed A"
+                    value={newInvoice.roomBed}
+                    onChange={e => setNewInvoice({ ...newInvoice, roomBed: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Billing Month</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="December 2026"
+                    value={newInvoice.billingMonth}
+                    onChange={e => setNewInvoice({ ...newInvoice, billingMonth: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Due Date</label>
+                  <input
+                    type="text"
+                    placeholder="05 Dec 2026"
+                    value={newInvoice.dueDate}
+                    onChange={e => setNewInvoice({ ...newInvoice, dueDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Base Rent (₹)</label>
+                  <input
+                    type="number"
+                    value={newInvoice.baseRent}
+                    onChange={e => setNewInvoice({ ...newInvoice, baseRent: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Mess Food (₹)</label>
+                  <input
+                    type="number"
+                    value={newInvoice.messCharges}
+                    onChange={e => setNewInvoice({ ...newInvoice, messCharges: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Power Meter (₹)</label>
+                  <input
+                    type="number"
+                    value={newInvoice.electricityUnitsCost}
+                    onChange={e => setNewInvoice({ ...newInvoice, electricityUnitsCost: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">WiFi & Water (₹)</label>
+                  <input
+                    type="number"
+                    value={newInvoice.wifiAndAmenities}
+                    onChange={e => setNewInvoice({ ...newInvoice, wifiAndAmenities: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={newInvoice.status}
+                    onChange={e => setNewInvoice({ ...newInvoice, status: e.target.value as RentInvoice['status'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Overdue">Overdue</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Issue Bill
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Rent Invoice Modal */}
+      {editingInvoice && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateInvoice} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Rent Invoice ({editingInvoice.invoiceNumber})</h3>
+              <button
+                type="button"
+                onClick={() => setEditingInvoice(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Resident Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingInvoice.residentName}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, residentName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Room & Bed</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingInvoice.roomBed}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, roomBed: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Base Rent (₹)</label>
+                  <input
+                    type="number"
+                    value={editingInvoice.baseRent}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, baseRent: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Mess Food (₹)</label>
+                  <input
+                    type="number"
+                    value={editingInvoice.messCharges}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, messCharges: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Power Meter (₹)</label>
+                  <input
+                    type="number"
+                    value={editingInvoice.electricityUnitsCost}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, electricityUnitsCost: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">WiFi & Water (₹)</label>
+                  <input
+                    type="number"
+                    value={editingInvoice.wifiAndAmenities}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, wifiAndAmenities: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Late Fee (₹)</label>
+                  <input
+                    type="number"
+                    value={editingInvoice.lateFee}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, lateFee: Number(e.target.value) })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200 text-red-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingInvoice.status}
+                    onChange={e => setEditingInvoice({ ...editingInvoice, status: e.target.value as RentInvoice['status'] })}
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-gray-200"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Overdue">Overdue</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingInvoice(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Invoice
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteInvoiceId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Delete Rent Bill?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete this invoice? The ledger totals and pending dues will be recalculated.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteInvoiceId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteInvoice(deleteInvoiceId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

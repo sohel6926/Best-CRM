@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Calendar as CalendarIcon, Clock, CheckCircle2, PauseCircle, 
-  ArrowRight, ShieldAlert, Sparkles, Plus, AlertCircle
+  ArrowRight, ShieldAlert, Sparkles, Plus, AlertCircle, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface PauseRecord {
   id: string;
@@ -65,6 +66,65 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     },
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<PauseRecord | null>(null);
+  const [deleteRecordId, setDeleteRecordId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<PauseRecord>>({
+    subscriber: '',
+    company: '',
+    pauseDates: '05 Mar (1 Day)',
+    reason: 'WFH Day',
+    requestedAt: 'Today 08:00 AM',
+    creditedDays: 1,
+    newPlanExpiry: '31 Mar 2026',
+    status: 'Approved & Credited',
+  });
+
+  const handleAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.subscriber || !formData.company) return;
+    const newRec: PauseRecord = {
+      id: `PAUSE-${Math.floor(885 + Math.random() * 500)}`,
+      subscriber: formData.subscriber || '',
+      company: formData.company || '',
+      pauseDates: formData.pauseDates || '05 Mar (1 Day)',
+      reason: formData.reason as any || 'WFH Day',
+      requestedAt: formData.requestedAt || 'Today 08:00 AM',
+      creditedDays: Number(formData.creditedDays) || 1,
+      newPlanExpiry: formData.newPlanExpiry || '31 Mar 2026',
+      status: formData.status as any || 'Approved & Credited',
+    };
+    setPauseList([newRec, ...pauseList]);
+    setShowAddModal(false);
+    onNotify?.(`Pause request for ${newRec.subscriber} registered!`);
+    setFormData({
+      subscriber: '',
+      company: '',
+      pauseDates: '05 Mar (1 Day)',
+      reason: 'WFH Day',
+      requestedAt: 'Today 08:00 AM',
+      creditedDays: 1,
+      newPlanExpiry: '31 Mar 2026',
+      status: 'Approved & Credited',
+    });
+  };
+
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRecord) return;
+    setPauseList(pauseList.map(p => p.id === editingRecord.id ? editingRecord : p));
+    onNotify?.(`Pause request ${editingRecord.id} updated!`);
+    setEditingRecord(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleteRecordId) return;
+    setPauseList(pauseList.filter(p => p.id !== deleteRecordId));
+    onNotify?.(`Pause request ${deleteRecordId} deleted!`);
+    setDeleteRecordId(null);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Banner */}
@@ -84,11 +144,11 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('Self-serve WhatsApp pause link broadcasted to all active members!')}
+            onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Send WhatsApp Pause Link</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Pause Request</span>
           </button>
         </div>
       </div>
@@ -96,23 +156,23 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Lunches Paused Today</span>
-          <p className="text-2xl font-black text-amber-600 mt-1">6 Boxes</p>
+          <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Total Pauses Logged</span>
+          <p className="text-2xl font-black text-amber-600 mt-1">{pauseList.length} Requests</p>
           <span className="text-[11px] text-gray-500 font-medium">Excluded from kitchen cooking</span>
         </div>
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Food Wastage Prevented</span>
-          <p className="text-2xl font-black text-emerald-600 mt-1">₹1,080 Saved</p>
+          <p className="text-2xl font-black text-emerald-600 mt-1">₹{(pauseList.length * 180).toLocaleString('en-IN')} Saved</p>
           <span className="text-[11px] text-gray-500">Zero wastage on unused raw material</span>
         </div>
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Credited Days Added</span>
-          <p className="text-2xl font-black text-[#5B21B6] mt-1">7 Days Total</p>
+          <p className="text-2xl font-black text-[#5B21B6] mt-1">{pauseList.reduce((acc, p) => acc + p.creditedDays, 0)} Days Total</p>
           <span className="text-[11px] text-gray-500">Automatically added to subscription ends</span>
         </div>
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Late Requests (&gt;8:30 AM)</span>
-          <p className="text-2xl font-black text-red-600 mt-1">1 Request</p>
+          <p className="text-2xl font-black text-red-600 mt-1">{pauseList.filter(p => p.status === 'Pending Review').length} Requests</p>
           <span className="text-[11px] text-red-700 font-medium">Requires supervisor approval</span>
         </div>
       </div>
@@ -147,7 +207,7 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
               <tr>
                 <th className="p-3 font-bold">Log ID</th>
@@ -158,6 +218,7 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                 <th className="p-3 font-bold text-center">Credited Days</th>
                 <th className="p-3 font-bold">Extended Expiry</th>
                 <th className="p-3 font-bold text-center">Status</th>
+                <th className="p-3 font-bold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -186,12 +247,261 @@ export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                       {p.status}
                     </span>
                   </td>
+                  <td className="p-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingRecord(p)}
+                        className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
+                        title="Edit Request"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteRecordId(p.id)}
+                        className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                        title="Delete Request"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Add Pause Request</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAddSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Subscriber Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.subscriber}
+                  onChange={(e) => setFormData({ ...formData, subscriber: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Ramesh Kumar"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Company / Branch</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.company}
+                  onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Google HYD, Gachibowli"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Pause Dates</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.pauseDates}
+                    onChange={(e) => setFormData({ ...formData, pauseDates: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                    placeholder="e.g. 05 Mar - 06 Mar"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Credited Days</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.creditedDays}
+                    onChange={(e) => setFormData({ ...formData, creditedDays: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Reason</label>
+                  <select
+                    value={formData.reason}
+                    onChange={(e) => setFormData({ ...formData, reason: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="WFH Day">WFH Day</option>
+                    <option value="Out of Station / Travel">Out of Station / Travel</option>
+                    <option value="Client On-Site">Client On-Site</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="Approved & Credited">Approved & Credited</option>
+                    <option value="Pending Review">Pending Review</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Log Pause Request
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingRecord && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Edit Pause Request ({editingRecord.id})</h3>
+              <button onClick={() => setEditingRecord(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Subscriber Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRecord.subscriber}
+                  onChange={(e) => setEditingRecord({ ...editingRecord, subscriber: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Company</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRecord.company}
+                  onChange={(e) => setEditingRecord({ ...editingRecord, company: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Pause Dates</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingRecord.pauseDates}
+                    onChange={(e) => setEditingRecord({ ...editingRecord, pauseDates: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Credited Days</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingRecord.creditedDays}
+                    onChange={(e) => setEditingRecord({ ...editingRecord, creditedDays: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Reason</label>
+                  <select
+                    value={editingRecord.reason}
+                    onChange={(e) => setEditingRecord({ ...editingRecord, reason: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="WFH Day">WFH Day</option>
+                    <option value="Out of Station / Travel">Out of Station / Travel</option>
+                    <option value="Client On-Site">Client On-Site</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingRecord.status}
+                    onChange={(e) => setEditingRecord({ ...editingRecord, status: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="Approved & Credited">Approved & Credited</option>
+                    <option value="Pending Review">Pending Review</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingRecord(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteRecordId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-black text-lg text-gray-900">Delete Pause Request</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to delete pause request <span className="font-bold text-gray-900">{deleteRecordId}</span>? This will restore the meal delivery.
+            </p>
+            <div className="flex justify-end gap-2 pt-3">
+              <button
+                type="button"
+                onClick={() => setDeleteRecordId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

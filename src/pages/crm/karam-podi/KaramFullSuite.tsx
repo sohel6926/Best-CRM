@@ -20,6 +20,8 @@ import { KaramAnalytics } from './KaramAnalytics';
 import { KaramCatalogue } from './KaramCatalogue';
 import { KaramBilling } from './KaramBilling';
 import { KaramMarketing } from './KaramMarketing';
+import { KaramPayroll } from './KaramPayroll';
+import { UserCheck, DollarSign } from 'lucide-react';
 
 export type KaramSubPage = 
   | 'dashboard'
@@ -35,6 +37,8 @@ export type KaramSubPage =
   | 'analytics'
   | 'catalogue'
   | 'billing'
+  | 'attendance'
+  | 'payroll'
   | 'marketing';
 
 export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
@@ -43,7 +47,7 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const validTabs: KaramSubPage[] = [
     'dashboard', 'targets', 'batches', 'inventory', 'orders', 'wholesale', 'procurement', 
     'tiffin-supply', 'shipping', 'export', 'analytics',
-    'catalogue', 'billing', 'marketing'
+    'catalogue', 'billing', 'attendance', 'payroll', 'marketing'
   ];
   const tabFromUrl = searchParams.get('tab') as KaramSubPage;
   const activeSubPage: KaramSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -314,6 +318,8 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
           {activeSubPage === 'analytics' && <KaramAnalytics onNotify={onNotify} />}
           {activeSubPage === 'catalogue' && <KaramCatalogue onNotify={onNotify} />}
           {activeSubPage === 'billing' && <KaramBilling onNotify={onNotify} />}
+          {activeSubPage === 'attendance' && <KaramPayroll onNotify={onNotify} initialTab="attendance" />}
+          {activeSubPage === 'payroll' && <KaramPayroll onNotify={onNotify} initialTab="salary" />}
           {activeSubPage === 'marketing' && <KaramMarketing onNotify={onNotify} />}
         </div>
       </main>

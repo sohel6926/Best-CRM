@@ -1,12 +1,48 @@
 import React, { useState } from 'react';
 import { 
   Moon, TrendingUp, CheckCircle2, DollarSign, 
-  BarChart3, RefreshCw, Printer, ShieldCheck, ArrowRight
+  BarChart3, RefreshCw, Printer, ShieldCheck, ArrowRight, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 
 export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [auditDate, setAuditDate] = useState('26 Nov 2026 (Day Close)');
   const [auditStatus, setAuditStatus] = useState<'Pending Midnight Run' | 'Audit Completed & Locked'>('Pending Midnight Run');
+  const [checklist, setChecklist] = useState([
+    { id: 'aud-1', title: 'Room Tariff Auto-Posting', desc: 'Post room charges and 12%/18% GST to 34 active guest room folios', status: 'Verified & Ready' },
+    { id: 'aud-2', title: 'In-Room Dining KOT Balancing', desc: 'Match all kitchen orders with room charge slips and restaurant POS drawer', status: 'Balanced (₹32,450)' },
+    { id: 'aud-3', title: 'Front Desk Cashier Drawer Reconciliation', desc: 'Cash in drawer matches UPI & Card swipe settlement receipts', status: 'Zero Variance' },
+    { id: 'aud-4', title: 'No-Show & Cancellation Charge Posting', desc: 'Identify 2 guaranteed OTA no-shows and apply 1-night cancellation tariff', status: 'Executed' },
+    { id: 'aud-5', title: 'Police / CID Form C Guest Submissions', desc: 'Sync international traveler register with government portal for foreign guests', status: 'Submitted & Cleared' },
+  ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [newItem, setNewItem] = useState({ title: '', desc: '', status: 'Pending Verification' });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newItem.title) return;
+    setChecklist([...checklist, { id: `aud-${Date.now()}`, ...newItem }]);
+    setShowAddModal(false);
+    onNotify?.("Audit checklist item added!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+    setChecklist(prev => prev.map(c => c.id === editingItem.id ? editingItem : c));
+    setEditingItem(null);
+    onNotify?.("Audit item updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteItemId) return;
+    setChecklist(prev => prev.filter(c => c.id !== deleteItemId));
+    setDeleteItemId(null);
+    onNotify?.("Audit item removed!");
+  };
 
   // Key hospitality metrics
   const totalRooms = 40;
@@ -54,10 +90,16 @@ export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = (
           )}
 
           <button 
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Audit Step
+          </button>
+          <button 
             onClick={() => onNotify?.("Manager Daily Flash Revenue Summary Printed")}
             className="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 rounded-xl text-xs font-bold flex items-center gap-1.5"
           >
-            <Printer className="w-4 h-4" /> Print Daily Summary
+            <Printer className="w-4 h-4" /> Print Summary
           </button>
         </div>
       </div>
@@ -96,25 +138,114 @@ export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = (
         </h3>
 
         <div className="space-y-3">
-          {[
-            { title: 'Room Tariff Auto-Posting', desc: 'Post room charges and 12%/18% GST to 34 active guest room folios', status: 'Verified & Ready' },
-            { title: 'In-Room Dining KOT Balancing', desc: 'Match all kitchen orders with room charge slips and restaurant POS drawer', status: 'Balanced (₹32,450)' },
-            { title: 'Front Desk Cashier Drawer Reconciliation', desc: 'Cash in drawer matches UPI & Card swipe settlement receipts', status: 'Zero Variance' },
-            { title: 'No-Show & Cancellation Charge Posting', desc: 'Identify 2 guaranteed OTA no-shows and apply 1-night cancellation tariff', status: 'Executed' },
-            { title: 'Police / CID Form C Guest Submissions', desc: 'Sync international traveler register with government portal for foreign guests', status: 'Submitted & Cleared' },
-          ].map((step, idx) => (
-            <div key={idx} className="p-4 rounded-xl border border-purple-100 bg-purple-50/20 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+          {checklist.map((step) => (
+            <div key={step.id} className="p-4 rounded-xl border border-purple-100 bg-purple-50/20 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
               <div>
                 <div className="font-bold text-gray-900 text-xs">{step.title}</div>
                 <div className="text-[11px] text-gray-500">{step.desc}</div>
               </div>
-              <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200">
-                {step.status}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200">
+                  {step.status}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(step)}
+                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                  title="Edit Step"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteItemId(step.id)}
+                  className="p-1 text-red-500 hover:bg-red-50 rounded"
+                  title="Delete Step"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Add Night Audit Step</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Checklist Title</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={newItem.title} onChange={e => setNewItem({ ...newItem, title: e.target.value })} placeholder="e.g. Minibar Consumption Ledger" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Description</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={newItem.desc} onChange={e => setNewItem({ ...newItem, desc: e.target.value })} placeholder="Details on verification..." />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Status</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={newItem.status} onChange={e => setNewItem({ ...newItem, status: e.target.value })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Add Step</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Audit Step</h3>
+              <button onClick={() => setEditingItem(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Title</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.title} onChange={e => setEditingItem({ ...editingItem, title: e.target.value })} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Description</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.desc} onChange={e => setEditingItem({ ...editingItem, desc: e.target.value })} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Status</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.status} onChange={e => setEditingItem({ ...editingItem, status: e.target.value })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingItem(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteItemId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Remove Checklist Item?</h3>
+            <p className="text-xs text-gray-500 mt-1">This item will be removed from the daily audit sheet.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteItemId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Remove</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Star, MessageSquare, TrendingUp, BarChart3, Globe, 
-  CheckCircle2, AlertTriangle, Reply, Send, Download
+  CheckCircle2, AlertTriangle, Reply, Send, Download, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface ReviewItem {
@@ -19,6 +19,51 @@ interface ReviewItem {
 export const HotelReviewsReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [activeTab, setActiveTab] = useState<'reviews' | 'kpis'>('reviews');
   const [replyInput, setReplyInput] = useState<{ [key: string]: string }>({});
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRev, setEditingRev] = useState<ReviewItem | null>(null);
+  const [deleteRevId, setDeleteRevId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState({
+    guestName: '',
+    rating: 5,
+    source: 'Google' as ReviewItem['source'],
+    roomStayed: 'Deluxe King 301',
+    comment: ''
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.guestName || !formData.comment) return;
+    const newR: ReviewItem = {
+      id: `REV-${Date.now()}`,
+      guestName: formData.guestName,
+      rating: Number(formData.rating) || 5,
+      date: new Date().toISOString().split('T')[0],
+      source: formData.source,
+      roomStayed: formData.roomStayed,
+      comment: formData.comment,
+      responseStatus: 'Pending Response'
+    };
+    setReviews([newR, ...reviews]);
+    setShowAddModal(false);
+    onNotify?.("Guest review logged successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRev) return;
+    setReviews(prev => prev.map(r => r.id === editingRev.id ? editingRev : r));
+    setEditingRev(null);
+    onNotify?.("Guest review updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteRevId) return;
+    setReviews(prev => prev.filter(r => r.id !== deleteRevId));
+    setDeleteRevId(null);
+    onNotify?.("Review entry removed!");
+  };
 
   const [reviews, setReviews] = useState<ReviewItem[]>([
     {
@@ -238,6 +283,116 @@ export const HotelReviewsReports: React.FC<{ onNotify?: (msg: string) => void }>
               <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
                 <div className="bg-emerald-600 h-full" style={{ width: '15%' }} />
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Log Guest Review</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.guestName} onChange={e => setFormData({ ...formData, guestName: e.target.value })} placeholder="e.g. Meera Joshi" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Rating (1-5)</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.rating} onChange={e => setFormData({ ...formData, rating: Number(e.target.value) || 5 })}>
+                    <option value={5}>5 Stars</option>
+                    <option value={4}>4 Stars</option>
+                    <option value={3}>3 Stars</option>
+                    <option value={2}>2 Stars</option>
+                    <option value={1}>1 Star</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Source</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.source} onChange={e => setFormData({ ...formData, source: e.target.value as any })}>
+                    <option value="Google">Google</option>
+                    <option value="TripAdvisor">TripAdvisor</option>
+                    <option value="MakeMyTrip">MakeMyTrip</option>
+                    <option value="In-Room QR">In-Room QR</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Room Stayed</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomStayed} onChange={e => setFormData({ ...formData, roomStayed: e.target.value })} />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Review Feedback</label>
+                <textarea rows={2} required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.comment} onChange={e => setFormData({ ...formData, comment: e.target.value })} placeholder="Guest comment..." />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Add Review</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingRev && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Guest Review</h3>
+              <button onClick={() => setEditingRev(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRev.guestName} onChange={e => setEditingRev({ ...editingRev, guestName: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Rating</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRev.rating} onChange={e => setEditingRev({ ...editingRev, rating: Number(e.target.value) || 5 })}>
+                    <option value={5}>5 Stars</option>
+                    <option value={4}>4 Stars</option>
+                    <option value={3}>3 Stars</option>
+                    <option value={2}>2 Stars</option>
+                    <option value={1}>1 Star</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Stayed</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRev.roomStayed} onChange={e => setEditingRev({ ...editingRev, roomStayed: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Feedback</label>
+                <textarea rows={2} required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRev.comment} onChange={e => setEditingRev({ ...editingRev, comment: e.target.value })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingRev(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteRevId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Review?</h3>
+            <p className="text-xs text-gray-500 mt-1">This guest review entry will be removed.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteRevId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
             </div>
           </div>
         </div>

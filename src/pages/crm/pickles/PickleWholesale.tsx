@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Store, Building2, Phone, MapPin, DollarSign, 
-  CheckCircle2, Plus, Search, Share2, ArrowRight
+  CheckCircle2, Plus, Search, Share2, ArrowRight, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface SupermarketStore {
@@ -48,146 +48,289 @@ export const PickleWholesale: React.FC<{ onNotify?: (msg: string) => void }> = (
       phone: '+91 97112 00418',
       creditCycle: '15 Days Credit',
       monthlySupplyJars: 320,
-      outstandingBalance: 38400,
-      lastPaymentDate: '20 Nov 2026'
-    },
-    {
-      id: 'sm-4',
-      chainName: 'Shri Venkateswara Organic Store',
-      storeLocation: 'Vijayawada, AP',
-      contactManager: 'M. Ramesh',
-      phone: '+91 94401 22901',
-      creditCycle: '15 Days Credit',
-      monthlySupplyJars: 200,
-      outstandingBalance: 19800,
-      lastPaymentDate: '22 Nov 2026'
+      outstandingBalance: 32400,
+      lastPaymentDate: '18 Nov 2026'
     }
   ]);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const totalB2bOutstanding = stores.reduce((sum, s) => sum + s.outstandingBalance, 0);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingStore, setEditingStore] = useState<SupermarketStore | null>(null);
+  const [deleteStoreId, setDeleteStoreId] = useState<string | null>(null);
 
-  const settleDues = (id: string) => {
-    setStores(prev => 
-      prev.map(s => s.id === id ? { ...s, outstandingBalance: 0, lastPaymentDate: 'Today' } : s)
-    );
-    onNotify?.("Supermarket wholesale account settled via RTGS/UPI!");
+  const [formData, setFormData] = useState<Omit<SupermarketStore, 'id'>>({
+    chainName: '',
+    storeLocation: '',
+    contactManager: '',
+    phone: '+91 ',
+    creditCycle: '30 Days Credit',
+    monthlySupplyJars: 300,
+    outstandingBalance: 0,
+    lastPaymentDate: 'None'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      chainName: '',
+      storeLocation: 'Hyderabad, Telangana',
+      contactManager: '',
+      phone: '+91 ',
+      creditCycle: '30 Days Credit',
+      monthlySupplyJars: 300,
+      outstandingBalance: 0,
+      lastPaymentDate: 'Pending'
+    });
+    setShowAddModal(true);
   };
 
-  const filtered = stores.filter(s => 
-    s.chainName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.storeLocation.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const handleOpenEdit = (s: SupermarketStore) => {
+    setEditingStore(s);
+    setFormData({
+      chainName: s.chainName,
+      storeLocation: s.storeLocation,
+      contactManager: s.contactManager,
+      phone: s.phone,
+      creditCycle: s.creditCycle,
+      monthlySupplyJars: s.monthlySupplyJars,
+      outstandingBalance: s.outstandingBalance,
+      lastPaymentDate: s.lastPaymentDate
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.chainName.trim()) return;
+    const newS: SupermarketStore = {
+      id: `sm-${Date.now()}`,
+      ...formData
+    };
+    setStores([...stores, newS]);
+    setShowAddModal(false);
+    onNotify?.(`Supermarket account "${newS.chainName}" onboarded!`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStore || !formData.chainName.trim()) return;
+    setStores(stores.map(s => s.id === editingStore.id ? { ...s, ...formData } : s));
+    setEditingStore(null);
+    onNotify?.(`Account "${formData.chainName}" updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteStoreId) return;
+    const s = stores.find(x => x.id === deleteStoreId);
+    setStores(stores.filter(x => x.id !== deleteStoreId));
+    setDeleteStoreId(null);
+    onNotify?.(`Store account "${s?.chainName || deleteStoreId}" removed.`);
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
             <Store className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Supermarket B2B Distribution & Kirana Khata</h2>
-            <p className="text-sm text-gray-500">Retail distributor margins (25-30%), supermarket billing schedules, and automated credit payment tracking</p>
+            <h2 className="text-xl font-bold text-gray-900">B2B Supermarket & Gourmet Retail Shelf Supply</h2>
+            <p className="text-sm text-gray-500">Ratnadeep, Vijetha & regional supermarket chain billing, credit terms & shelf restocking</p>
           </div>
         </div>
 
         <button 
-          onClick={() => onNotify?.("Add Supermarket / Retail Distributor dialog opened")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Add Supermarket Partner
+          <Plus className="w-4 h-4" />
+          <span>New Retail Partner</span>
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">B2B Wholesale Outstanding</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">₹{totalB2bOutstanding.toLocaleString()}</div>
-          <div className="text-[11px] text-amber-600 mt-0.5 font-medium">Across {stores.length} retail chains</div>
-        </div>
+      {/* Stores Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {stores.map((store) => (
+          <div key={store.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                  {store.creditCycle}
+                </span>
+                <h3 className="font-bold text-gray-900 text-sm mt-1">{store.chainName}</h3>
+                <p className="text-xs text-gray-500">{store.storeLocation}</p>
+              </div>
+            </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Monthly B2B Jar Movement</div>
-          <div className="text-2xl font-bold text-[#5B21B6] mt-1">
-            {stores.reduce((sum, s) => sum + s.monthlySupplyJars, 0).toLocaleString()} <span className="text-xs font-normal text-gray-500">jars</span>
+            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Manager:</span>
+                <span className="font-medium text-gray-800">{store.contactManager}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Phone:</span>
+                <span className="font-mono text-gray-800">{store.phone}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Monthly Supply:</span>
+                <span className="font-bold text-gray-900">{store.monthlySupplyJars} Jars</span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
+              <div>
+                <span className="text-gray-500 text-[11px]">Outstanding:</span>
+                <span className="font-bold text-red-600 ml-1">₹{store.outstandingBalance.toLocaleString()}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(store)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => setDeleteStoreId(store.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="text-[11px] text-gray-500 mt-0.5">High repeat grocery velocity</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Retailer Gross Margin Given</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">28.5%</div>
-          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Attractive retail partner margin</div>
-        </div>
+        ))}
       </div>
 
-      {/* Supermarket Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
-          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
-            Retail Chains & Distributor Accounts
-          </h3>
-
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            <input 
-              type="text" 
-              placeholder="Search chain or city..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-3 py-1.5 text-xs border border-purple-200 rounded-xl text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600 w-64"
-            />
+      {/* Add / Edit Modal */}
+      {(showAddModal || editingStore) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingStore ? 'Edit Retail Partner' : 'New Supermarket Partner'}</h3>
+              <button onClick={() => { setShowAddModal(false); setEditingStore(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingStore ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Chain / Store Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.chainName}
+                  onChange={e => setFormData({ ...formData, chainName: e.target.value })}
+                  placeholder="e.g. Ratnadeep Supermarket (Gachibowli)"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Location</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.storeLocation}
+                  onChange={e => setFormData({ ...formData, storeLocation: e.target.value })}
+                  placeholder="e.g. Hyderabad, Telangana"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Manager Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.contactManager}
+                    onChange={e => setFormData({ ...formData, contactManager: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Phone</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.phone}
+                    onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Credit Cycle</label>
+                  <select
+                    value={formData.creditCycle}
+                    onChange={e => setFormData({ ...formData, creditCycle: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="15 Days Credit">15 Days Credit</option>
+                    <option value="30 Days Credit">30 Days Credit</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Monthly Supply (Jars)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.monthlySupplyJars}
+                    onChange={e => setFormData({ ...formData, monthlySupplyJars: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Outstanding Balance (₹)</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.outstandingBalance}
+                  onChange={e => setFormData({ ...formData, outstandingBalance: Number(e.target.value) })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setEditingStore(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Partner
+                </button>
+              </div>
+            </form>
           </div>
         </div>
+      )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Supermarket Chain</th>
-                <th className="py-3 px-4">Location</th>
-                <th className="py-3 px-4">Store Manager</th>
-                <th className="py-3 px-4 text-center">Credit Term</th>
-                <th className="py-3 px-4 text-center">Monthly Volume</th>
-                <th className="py-3 px-4 text-right">Outstanding Dues</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {filtered.map(s => (
-                <tr key={s.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">{s.chainName}</td>
-                  <td className="py-3.5 px-4 text-gray-600">{s.storeLocation}</td>
-                  <td className="py-3.5 px-4 text-gray-700">
-                    <div>{s.contactManager}</div>
-                    <div className="text-[10px] text-gray-400 font-mono">{s.phone}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-center font-medium text-purple-900">{s.creditCycle}</td>
-                  <td className="py-3.5 px-4 text-center font-bold text-gray-900">{s.monthlySupplyJars} jars</td>
-                  <td className="py-3.5 px-4 text-right font-extrabold text-purple-950 text-sm">
-                    ₹{s.outstandingBalance.toLocaleString()}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    {s.outstandingBalance > 0 ? (
-                      <button 
-                        onClick={() => settleDues(s.id)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm"
-                      >
-                        Settle Khata
-                      </button>
-                    ) : (
-                      <span className="text-emerald-700 font-bold text-[11px]">All Settled</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Delete Confirmation */}
+      {deleteStoreId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Partner Account</h3>
+            <p className="text-gray-600">Remove retail partner <span className="font-bold text-gray-900">{stores.find(s => s.id === deleteStoreId)?.chainName}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteStoreId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

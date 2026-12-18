@@ -4,6 +4,7 @@ import {
   CheckCircle2, ArrowDownUp, RefreshCw, ShoppingCart, DollarSign,
   Building2, Printer
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 export interface HostelStockItem {
   id: string;
@@ -221,7 +222,7 @@ export const HostelInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
       {/* Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase text-[10px]">
               <tr>
                 <th className="p-3.5">Item & Location</th>
@@ -318,7 +319,7 @@ export const HostelInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

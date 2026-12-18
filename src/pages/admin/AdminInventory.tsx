@@ -4,6 +4,7 @@ import {
   AlertTriangle, CheckCircle2, Building2, ShoppingCart, 
   ArrowRight, Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 interface GodownStockItem {
   id: string;
@@ -337,7 +338,7 @@ export const AdminInventory: React.FC = () => {
       {/* Stock Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
               <tr>
                 <th className="px-4 py-3">Item Specification</th>
@@ -435,7 +436,7 @@ export const AdminInventory: React.FC = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Building2, Store, Phone, MapPin, DollarSign, 
-  CheckCircle2, Plus, Search, Share2, ArrowRight
+  CheckCircle2, Plus, Search, Share2, ArrowRight, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface RetailStore {
@@ -33,50 +33,103 @@ export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({
     },
     {
       id: 'ret-2',
-      storeName: 'Vijetha Supermarket (Gachibowli)',
-      contactPerson: 'Venkatesh Rao',
-      phone: '+91 98210 55431',
-      cityArea: 'Hyderabad (Near DLF)',
+      storeName: 'Vijetha Supermarket (Kukatpally)',
+      contactPerson: 'Anil Kumar',
+      phone: '+91 97001 44521',
+      cityArea: 'Hyderabad (KPHB Colony)',
       storeType: 'Supermarket Chain',
       creditTerms: '30 Days Credit',
       monthlySupplyPouches: 450,
-      outstandingBalance: 32400,
+      outstandingBalance: 36000,
       lastPaymentDate: '15 Nov 2026'
     },
     {
       id: 'ret-3',
-      storeName: 'Balaji Kirana & General Stores',
-      contactPerson: 'Gopichand Marwadi',
-      phone: '+91 94401 88921',
-      cityArea: 'Vijayawada (Governorpet)',
-      storeType: 'Traditional Kirana',
+      storeName: 'Heritage Fresh (Madhapur)',
+      contactPerson: 'N. Sitaram',
+      phone: '+91 98850 33109',
+      cityArea: 'Hyderabad (Ayyappa Society)',
+      storeType: 'Supermarket Chain',
       creditTerms: '15 Days Credit',
-      monthlySupplyPouches: 250,
-      outstandingBalance: 14200,
-      lastPaymentDate: '18 Nov 2026'
+      monthlySupplyPouches: 300,
+      outstandingBalance: 12500,
+      lastPaymentDate: '22 Nov 2026'
     },
     {
       id: 'ret-4',
-      storeName: 'Organic World & Gourmet Pantry',
-      contactPerson: 'Pooja Hegde',
-      phone: '+91 97112 00418',
-      cityArea: 'Bengaluru (Indiranagar)',
+      storeName: 'Gourmet South Flavors (Indiranagar)',
+      contactPerson: 'P. Mahesh',
+      phone: '+91 98221 66509',
+      cityArea: 'Bengaluru (100ft Road)',
       storeType: 'Gourmet Food Store',
-      creditTerms: '15 Days Credit',
-      monthlySupplyPouches: 300,
-      outstandingBalance: 24800,
-      lastPaymentDate: '20 Nov 2026'
+      creditTerms: 'Cash on Delivery',
+      monthlySupplyPouches: 250,
+      outstandingBalance: 0,
+      lastPaymentDate: '24 Nov 2026'
     }
   ]);
 
   const [searchTerm, setSearchTerm] = useState('');
-  const totalOutstanding = stores.reduce((sum, s) => sum + s.outstandingBalance, 0);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingStore, setEditingStore] = useState<RetailStore | null>(null);
+  const [deleteStoreId, setDeleteStoreId] = useState<string | null>(null);
 
-  const clearKhata = (id: string) => {
-    setStores(prev => 
-      prev.map(s => s.id === id ? { ...s, outstandingBalance: 0, lastPaymentDate: 'Today' } : s)
-    );
-    onNotify?.("Supermarket wholesale payment cleared & receipt dispatched!");
+  const [formData, setFormData] = useState<Partial<RetailStore>>({
+    storeName: '',
+    contactPerson: '',
+    phone: '',
+    cityArea: '',
+    storeType: 'Supermarket Chain',
+    creditTerms: '30 Days Credit',
+    monthlySupplyPouches: 200,
+    outstandingBalance: 0,
+    lastPaymentDate: 'Today',
+  });
+
+  const handleAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.storeName) return;
+    const item: RetailStore = {
+      id: `ret-${stores.length + 1}`,
+      storeName: formData.storeName || '',
+      contactPerson: formData.contactPerson || '',
+      phone: formData.phone || '+91 98000 00000',
+      cityArea: formData.cityArea || 'Hyderabad',
+      storeType: formData.storeType as any || 'Supermarket Chain',
+      creditTerms: formData.creditTerms as any || '30 Days Credit',
+      monthlySupplyPouches: Number(formData.monthlySupplyPouches) || 200,
+      outstandingBalance: Number(formData.outstandingBalance) || 0,
+      lastPaymentDate: formData.lastPaymentDate || 'Today',
+    };
+    setStores([...stores, item]);
+    setShowAddModal(false);
+    onNotify?.(`Store "${item.storeName}" registered!`);
+    setFormData({
+      storeName: '',
+      contactPerson: '',
+      phone: '',
+      cityArea: '',
+      storeType: 'Supermarket Chain',
+      creditTerms: '30 Days Credit',
+      monthlySupplyPouches: 200,
+      outstandingBalance: 0,
+      lastPaymentDate: 'Today',
+    });
+  };
+
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStore) return;
+    setStores(stores.map(s => s.id === editingStore.id ? editingStore : s));
+    onNotify?.(`Store ${editingStore.storeName} updated!`);
+    setEditingStore(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleteStoreId) return;
+    setStores(stores.filter(s => s.id !== deleteStoreId));
+    onNotify?.(`Store deleted!`);
+    setDeleteStoreId(null);
   };
 
   const filtered = stores.filter(s => 
@@ -86,118 +139,270 @@ export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
-            <Store className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">B2B Retail & Kirana Store Ledger (Khata)</h2>
-            <p className="text-sm text-gray-500">Manage supermarket distributor contracts (Ratnadeep, Vijetha), 15/30-day credit cycles & payment dues</p>
-          </div>
+      {/* Top Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+        <div>
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Retail Distribution Network</span>
+          <h2 className="text-xl font-extrabold text-[#1E1B4B] mt-0.5">Supermarket & Kirana Wholesale Accounts</h2>
+          <p className="text-xs text-[#64748B]">
+            Manage retail store racks, monthly pouch consignments, outstanding credit balances and collection visits.
+          </p>
         </div>
-
-        <button 
-          onClick={() => onNotify?.("Add Retail Store partner dialog opened")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
-        >
-          <Plus className="w-4 h-4" /> Add Retail Partner
-        </button>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">B2B Wholesale Receivables</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">₹{totalOutstanding.toLocaleString()}</div>
-          <div className="text-[11px] text-amber-600 mt-0.5 font-medium">Pending credit collections</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Partner Retail Outlets</div>
-          <div className="text-2xl font-bold text-[#5B21B6] mt-1">{stores.length} Supermarkets</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Hyderabad, Bengaluru, Vijayawada</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Monthly B2B Pouch Movement</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">
-            {stores.reduce((sum, s) => sum + s.monthlySupplyPouches, 0).toLocaleString()} <span className="text-xs font-normal text-gray-500">pouches</span>
-          </div>
-          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Steady recurring retail velocity</div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Onboard Retail Store</span>
+          </button>
         </div>
       </div>
 
-      {/* Stores Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
-          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Retail Outlet Directory & Dues</h3>
+      {/* Stores Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {filtered.map((s) => (
+          <div key={s.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                  {s.id} • {s.creditTerms}
+                </span>
+                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{s.storeName}</h3>
+                <p className="text-xs text-gray-500 font-medium">{s.cityArea}</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setEditingStore(s)}
+                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                  title="Edit Store"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteStoreId(s.id)}
+                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                  title="Delete Store"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            <input 
-              type="text" 
-              placeholder="Search supermarket or location..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-3 py-1.5 text-xs border border-purple-200 rounded-xl text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600 w-64"
-            />
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
+              <div className="flex justify-between items-center">
+                <span className="text-gray-500">Contact Person:</span>
+                <span className="font-bold text-gray-800">{s.contactPerson} ({s.phone})</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-500">Monthly Pouches:</span>
+                <span className="font-bold text-[#5B21B6]">{s.monthlySupplyPouches} units / mo</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-500">Outstanding Due:</span>
+                <span className={`font-black ${s.outstandingBalance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                  ₹{s.outstandingBalance.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-gray-500">Last Payment:</span>
+                <span className="font-medium text-gray-700">{s.lastPaymentDate}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Onboard Retail Store</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAddSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Store Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.storeName}
+                  onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Vijetha Supermarket"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Contact Person</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.contactPerson}
+                    onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Phone</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">City / Branch Location</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.cityArea}
+                  onChange={(e) => setFormData({ ...formData, cityArea: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Hyderabad (Gachibowli)"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Monthly Pouches</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.monthlySupplyPouches}
+                    onChange={(e) => setFormData({ ...formData, monthlySupplyPouches: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Credit Terms</label>
+                  <select
+                    value={formData.creditTerms}
+                    onChange={(e) => setFormData({ ...formData, creditTerms: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="15 Days Credit">15 Days Credit</option>
+                    <option value="30 Days Credit">30 Days Credit</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Store
+                </button>
+              </div>
+            </form>
           </div>
         </div>
+      )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Supermarket & Contact</th>
-                <th className="py-3 px-4">Location</th>
-                <th className="py-3 px-4">Store Channel</th>
-                <th className="py-3 px-4 text-center">Credit Terms</th>
-                <th className="py-3 px-4 text-center">Monthly Volume</th>
-                <th className="py-3 px-4 text-right">Outstanding Dues</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {filtered.map(s => (
-                <tr key={s.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">
-                    <div>{s.storeName}</div>
-                    <div className="text-[10px] text-gray-400 font-mono">{s.contactPerson} • {s.phone}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-600 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#5B21B6]" />
-                    <span>{s.cityArea}</span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-100">
-                      {s.storeType}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center text-gray-600 font-medium">{s.creditTerms}</td>
-                  <td className="py-3.5 px-4 text-center font-bold text-gray-900">{s.monthlySupplyPouches} units</td>
-                  <td className="py-3.5 px-4 text-right font-extrabold text-purple-950 text-sm">
-                    ₹{s.outstandingBalance.toLocaleString()}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    {s.outstandingBalance > 0 ? (
-                      <button 
-                        onClick={() => clearKhata(s.id)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm"
-                      >
-                        Settle Dues
-                      </button>
-                    ) : (
-                      <span className="text-emerald-600 font-bold text-[11px]">All Cleared</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Edit Modal */}
+      {editingStore && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Edit Store ({editingStore.storeName})</h3>
+              <button onClick={() => setEditingStore(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Store Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingStore.storeName}
+                  onChange={(e) => setEditingStore({ ...editingStore, storeName: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Monthly Pouches</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingStore.monthlySupplyPouches}
+                    onChange={(e) => setEditingStore({ ...editingStore, monthlySupplyPouches: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Outstanding Balance (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingStore.outstandingBalance}
+                    onChange={(e) => setEditingStore({ ...editingStore, outstandingBalance: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingStore(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteStoreId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-black text-lg text-gray-900">Delete Store</h3>
+            <p className="text-xs text-gray-600">Remove store account <span className="font-bold text-gray-900">{deleteStoreId}</span>?</p>
+            <div className="flex justify-end gap-2 pt-3">
+              <button
+                type="button"
+                onClick={() => setDeleteStoreId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

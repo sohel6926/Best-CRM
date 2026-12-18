@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Trophy, TrendingUp, Target, Calendar, CheckCircle2, 
-  AlertCircle, Edit3, DollarSign, Building2
+  AlertCircle, Edit3, DollarSign, Building2, Plus, Trash2, X
 } from 'lucide-react';
 
 interface HotelMonthlyTarget {
@@ -34,6 +34,35 @@ const INITIAL_HOTEL_TARGETS: HotelMonthlyTarget[] = [
 export const HotelTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [months, setMonths] = useState<HotelMonthlyTarget[]>(INITIAL_HOTEL_TARGETS);
   const [editingTarget, setEditingTarget] = useState<HotelMonthlyTarget | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTargetMonth, setDeleteTargetMonth] = useState<string | null>(null);
+
+  const [newTarget, setNewTarget] = useState<HotelMonthlyTarget>({
+    month: '',
+    seasonTheme: 'Peak Season Target',
+    targetRevenue: 2000000,
+    actualRevenue: 0,
+    targetOccupancy: 85,
+    actualOccupancy: 0,
+    revPar: 3500,
+    banquetRevenue: 400000,
+    status: 'On Track'
+  });
+
+  const handleCreateTarget = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTarget.month) return;
+    setMonths(prev => [...prev, newTarget]);
+    setShowAddModal(false);
+    onNotify?.("Hotel target added for " + newTarget.month + "!");
+  };
+
+  const handleDeleteTarget = () => {
+    if (!deleteTargetMonth) return;
+    setMonths(prev => prev.filter(m => m.month !== deleteTargetMonth));
+    setDeleteTargetMonth(null);
+    onNotify?.("Target removed successfully!");
+  };
 
   const totalTarget = months.reduce((acc, m) => acc + m.targetRevenue, 0);
   const totalActual = months.reduce((acc, m) => acc + m.actualRevenue, 0);
@@ -71,10 +100,19 @@ export const HotelTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/20 text-center">
-          <span className="text-[10px] uppercase font-bold text-purple-200">Annual Target</span>
-          <p className="text-xl font-black text-amber-300">₹{(totalTarget / 10000000).toFixed(2)} Cr</p>
-          <span className="text-[10px] text-white">Achieved: ₹{(totalActual / 10000000).toFixed(2)} Cr ({overallPercentage}%)</span>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Target
+          </button>
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/20 text-center">
+            <span className="text-[10px] uppercase font-bold text-purple-200">Annual Target</span>
+            <p className="text-xl font-black text-amber-300">₹{(totalTarget / 10000000).toFixed(2)} Cr</p>
+            <span className="text-[10px] text-white">Achieved: ₹{(totalActual / 10000000).toFixed(2)} Cr ({overallPercentage}%)</span>
+          </div>
         </div>
       </div>
 
@@ -256,6 +294,69 @@ export const HotelTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Add Target Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleCreateTarget} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Set Monthly Target Quota</h3>
+              <button type="button" onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Month / Fiscal Quarter</label>
+                <input required className="w-full px-3 py-2 rounded-xl border border-gray-200" placeholder="e.g. April 2027" value={newTarget.month} onChange={e => setNewTarget({ ...newTarget, month: e.target.value })} />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Season / Event Theme</label>
+                <input className="w-full px-3 py-2 rounded-xl border border-gray-200" placeholder="e.g. Wedding Season & Tech Expo" value={newTarget.seasonTheme} onChange={e => setNewTarget({ ...newTarget, seasonTheme: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Revenue (₹)</label>
+                  <input type="number" required className="w-full px-3 py-2 rounded-xl border border-gray-200" value={newTarget.targetRevenue} onChange={e => setNewTarget({ ...newTarget, targetRevenue: Number(e.target.value) })} />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Occupancy %</label>
+                  <input type="number" className="w-full px-3 py-2 rounded-xl border border-gray-200" value={newTarget.targetOccupancy} onChange={e => setNewTarget({ ...newTarget, targetOccupancy: Number(e.target.value) })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target RevPAR (₹)</label>
+                  <input type="number" className="w-full px-3 py-2 rounded-xl border border-gray-200" value={newTarget.revPar} onChange={e => setNewTarget({ ...newTarget, revPar: Number(e.target.value) })} />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Banquet Goal (₹)</label>
+                  <input type="number" className="w-full px-3 py-2 rounded-xl border border-gray-200" value={newTarget.banquetRevenue} onChange={e => setNewTarget({ ...newTarget, banquetRevenue: Number(e.target.value) })} />
+                </div>
+              </div>
+            </div>
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800">Add Target</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Target Modal */}
+      {deleteTargetMonth && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Remove Target?</h3>
+            <p className="text-xs text-gray-500 mt-1">This target for {deleteTargetMonth} will be deleted.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteTargetMonth(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteTarget} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

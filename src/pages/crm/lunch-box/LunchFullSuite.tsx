@@ -14,8 +14,8 @@ import { LunchSubscribers } from './LunchSubscribers';
 import { LunchCalendar } from './LunchCalendar';
 import { LunchRoutes } from './LunchRoutes';
 import { LunchMenu } from './LunchMenu';
-import { LunchDabbaReturn } from './LunchDabbaReturn';
-import { LunchCorporate } from './LunchCorporate';
+import { TiffinSlots } from './TiffinSlots';
+import { TiffinCounterPos } from './TiffinCounterPos';
 import { LunchFeedback } from './LunchFeedback';
 import { LunchInventory } from './LunchInventory';
 import { LunchPlans } from './LunchPlans';
@@ -24,6 +24,8 @@ import { LunchCustomerPortal } from './LunchCustomerPortal';
 import { LunchReports } from './LunchReports';
 import { LunchCooking } from './LunchCooking';
 import { LunchDispatch } from './LunchDispatch';
+import { LunchPayroll } from './LunchPayroll';
+import { UserCheck, DollarSign } from 'lucide-react';
 import { Flame } from 'lucide-react';
 
 export type LunchSubPage = 
@@ -36,12 +38,14 @@ export type LunchSubPage =
   | 'dispatch'
   | 'routes' 
   | 'menu' 
-  | 'dabba' 
-  | 'corporate' 
+  | 'slots'
+  | 'counter'
   | 'feedback' 
   | 'inventory'
   | 'plans'
   | 'wallet'
+  | 'attendance'
+  | 'payroll'
   | 'portal'
   | 'reports';
 
@@ -50,8 +54,8 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: LunchSubPage[] = [
     'dashboard', 'targets', 'manifest', 'subscribers', 'calendar', 'cooking', 'dispatch', 'routes', 'menu', 
-    'dabba', 'corporate', 'feedback', 'inventory',
-    'plans', 'wallet', 'portal', 'reports'
+    'slots', 'counter', 'feedback', 'inventory',
+    'plans', 'wallet', 'attendance', 'payroll', 'portal', 'reports'
   ];
   const tabFromUrl = searchParams.get('tab') as LunchSubPage;
   const activeSubPage: LunchSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -71,12 +75,14 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Runsheets' },
     { id: 'routes', label: 'Routes', icon: Truck, badge: '4 Corridors' },
     { id: 'menu', label: 'Menu', icon: Sparkles, badge: 'Week 1 Live' },
-    { id: 'dabba', label: 'Returns', icon: RotateCcw, badge: '97% Return' },
-    { id: 'corporate', label: 'Corporate', icon: Building2, badge: '4 Tech Hubs' },
+    { id: 'slots', label: 'Slots', icon: Clock, badge: '4 Slots' },
+    { id: 'counter', label: 'Counter', icon: CreditCard, badge: 'Walk-in POS' },
     { id: 'feedback', label: 'Ratings', icon: MessageSquare, badge: '4.85 ★' },
     { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Begum Bazar' },
     { id: 'plans', label: 'Plans', icon: Calendar, badge: 'Packages' },
     { id: 'wallet', label: 'Wallet', icon: CreditCard, badge: 'Prepaid' },
+    { id: 'attendance', label: 'Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Payroll', icon: DollarSign, badge: 'Salaries' },
     { id: 'portal', label: 'Portal', icon: Smartphone, badge: 'App View' },
     { id: 'reports', label: 'Reports', icon: BarChart3, badge: 'Analytics' },
   ];
@@ -301,7 +307,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {/* Breadcrumb Header */}
         <div className="bg-white rounded-2xl border border-[#E2E8F0] px-5 py-3 shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-gray-500">Lunch Boxes OS</span>
+            <span className="font-bold text-gray-500">Tiffin CRM</span>
             <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
             <span className="font-extrabold text-[#5B21B6]">{currentNav.label}</span>
           </div>
@@ -327,12 +333,14 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {activeSubPage === 'dispatch' && <LunchDispatch onNotify={onNotify} />}
         {activeSubPage === 'routes' && <LunchRoutes onNotify={onNotify} />}
         {activeSubPage === 'menu' && <LunchMenu onNotify={onNotify} />}
-        {activeSubPage === 'dabba' && <LunchDabbaReturn onNotify={onNotify} />}
-        {activeSubPage === 'corporate' && <LunchCorporate onNotify={onNotify} />}
+        {activeSubPage === 'slots' && <TiffinSlots onNotify={onNotify} />}
+        {activeSubPage === 'counter' && <TiffinCounterPos onNotify={onNotify} />}
         {activeSubPage === 'feedback' && <LunchFeedback onNotify={onNotify} />}
         {activeSubPage === 'inventory' && <LunchInventory onNotify={onNotify} />}
         {activeSubPage === 'plans' && <LunchPlans onNotify={onNotify} />}
         {activeSubPage === 'wallet' && <LunchWallet onNotify={onNotify} />}
+        {activeSubPage === 'attendance' && <LunchPayroll onNotify={onNotify} initialTab="attendance" />}
+        {activeSubPage === 'payroll' && <LunchPayroll onNotify={onNotify} initialTab="salary" />}
         {activeSubPage === 'portal' && <LunchCustomerPortal onNotify={onNotify} />}
         {activeSubPage === 'reports' && <LunchReports onNotify={onNotify} />}
       </main>

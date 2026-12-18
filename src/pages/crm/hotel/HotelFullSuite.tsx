@@ -22,6 +22,8 @@ import { HotelReservations } from './HotelReservations';
 import { HotelStaffShifts } from './HotelStaffShifts';
 import { HotelReviewsReports } from './HotelReviewsReports';
 import { HotelComplaints } from './HotelComplaints';
+import { HotelPayroll } from './HotelPayroll';
+import { DollarSign } from 'lucide-react';
 
 export type HotelSubPage = 
   | 'dashboard'
@@ -39,6 +41,8 @@ export type HotelSubPage =
   | 'inventory'
   | 'reservations'
   | 'shifts'
+  | 'attendance'
+  | 'payroll'
   | 'reviews';
 
 export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
@@ -47,7 +51,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
   const validTabs: HotelSubPage[] = [
     'dashboard', 'targets', 'tape-chart', 'check-in', 'complaints', 'dining-pos', 'housekeeping', 'folio-billing', 
     'channel-manager', 'banquets', 'concierge', 'night-audit', 'inventory',
-    'reservations', 'shifts', 'reviews'
+    'reservations', 'shifts', 'attendance', 'payroll', 'reviews'
   ];
   const tabFromUrl = searchParams.get('tab') as HotelSubPage;
   const activeSubPage: HotelSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -318,7 +322,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
 
         {/* Dynamic Component Rendering */}
         <div className="transition-all">
-          {activeSubPage === 'dashboard' && <HotelDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'dashboard' && <HotelDashboard onNavigate={(t) => setActiveSubPage(t as HotelSubPage)} onNotify={onNotify} />}
           {activeSubPage === 'targets' && <HotelTargets onNotify={onNotify} />}
           {activeSubPage === 'tape-chart' && <HotelTapeChart onNotify={onNotify} />}
           {activeSubPage === 'check-in' && <HotelCheckIn onNotify={onNotify} />}
@@ -333,6 +337,8 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
           {activeSubPage === 'inventory' && <HotelInventory onNotify={onNotify} />}
           {activeSubPage === 'reservations' && <HotelReservations onNotify={onNotify} />}
           {activeSubPage === 'shifts' && <HotelStaffShifts onNotify={onNotify} />}
+          {activeSubPage === 'attendance' && <HotelPayroll onNotify={onNotify} initialTab="attendance" />}
+          {activeSubPage === 'payroll' && <HotelPayroll onNotify={onNotify} initialTab="salary" />}
           {activeSubPage === 'reviews' && <HotelReviewsReports onNotify={onNotify} />}
         </div>
       </main>

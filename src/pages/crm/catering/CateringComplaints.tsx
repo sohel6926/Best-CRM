@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   AlertCircle, CheckCircle2, Clock, MessageSquare, 
-  Search, Plus, User, Phone, Eye, ShieldAlert, Sparkles
+  Search, Plus, User, Phone, Eye, ShieldAlert, Sparkles,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface ComplaintTicket {
@@ -84,6 +85,8 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTicket, setSelectedTicket] = useState<ComplaintTicket | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingTicket, setEditingTicket] = useState<ComplaintTicket | null>(null);
+  const [deleteTicketId, setDeleteTicketId] = useState<string | null>(null);
 
   const [newTicket, setNewTicket] = useState({
     eventName: '',
@@ -117,6 +120,22 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
     setTickets(prev => [tkt, ...prev]);
     setShowAddModal(false);
     onNotify?.(`Ticket ${tkt.ticketNumber} logged and assigned to ${tkt.assignedSupervisor}!`);
+  };
+
+  const handleUpdateTicket = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTicket) return;
+
+    setTickets(prev => prev.map(t => t.id === editingTicket.id ? editingTicket : t));
+    setEditingTicket(null);
+    onNotify?.(`Ticket ${editingTicket.ticketNumber} updated successfully!`);
+  };
+
+  const handleDeleteTicket = (id: string) => {
+    const t = tickets.find(item => item.id === id);
+    setTickets(prev => prev.filter(item => item.id !== id));
+    setDeleteTicketId(null);
+    onNotify?.(`Ticket ${t?.ticketNumber || id} removed from log!`);
   };
 
   const updateTicketStatus = (id: string, newStatus: ComplaintTicket['status']) => {
@@ -295,13 +314,31 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                 </a>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedTicket(ticket)}
-                className="px-3 py-1 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-xs"
-              >
-                View Full Log
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedTicket(ticket)}
+                  className="px-2.5 py-1 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-xs"
+                >
+                  View Log
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTicket(ticket)}
+                  className="p-1 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6]"
+                  title="Edit Complaint"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTicketId(ticket.id)}
+                  className="p-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600"
+                  title="Delete Complaint"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -468,6 +505,171 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Complaint Modal */}
+      {editingTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleUpdateTicket} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-purple-700">{editingTicket.ticketNumber}</span>
+                <h3 className="font-extrabold text-base text-gray-900">Edit Complaint Ticket</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingTicket(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Event Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingTicket.eventName}
+                  onChange={e => setEditingTicket({ ...editingTicket, eventName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Client Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingTicket.clientName}
+                    onChange={e => setEditingTicket({ ...editingTicket, clientName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Client Phone</label>
+                  <input
+                    type="tel"
+                    required
+                    value={editingTicket.clientPhone}
+                    onChange={e => setEditingTicket({ ...editingTicket, clientPhone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={editingTicket.category}
+                    onChange={e => setEditingTicket({ ...editingTicket, category: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Food Quality">Food Quality</option>
+                    <option value="Serving Delay">Serving Delay</option>
+                    <option value="Shortage">Shortage</option>
+                    <option value="Staff Behavior">Staff Behavior</option>
+                    <option value="Equipment / Deg">Equipment / Deg</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Severity</label>
+                  <select
+                    value={editingTicket.severity}
+                    onChange={e => setEditingTicket({ ...editingTicket, severity: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Urgent">Urgent</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingTicket.status}
+                    onChange={e => setEditingTicket({ ...editingTicket, status: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Open">Open</option>
+                    <option value="Investigating">Investigating</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Problem Description</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingTicket.description}
+                  onChange={e => setEditingTicket({ ...editingTicket, description: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Supervisor Resolution Action</label>
+                <textarea
+                  rows={2}
+                  value={editingTicket.resolutionNotes}
+                  onChange={e => setEditingTicket({ ...editingTicket, resolutionNotes: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingTicket(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTicketId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this complaint ticket from the service desk?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTicketId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteTicket(deleteTicketId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Ticket
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

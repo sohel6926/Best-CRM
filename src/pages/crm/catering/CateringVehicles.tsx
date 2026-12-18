@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   Truck, Navigation, Phone, CheckCircle2, 
-  Clock, Shield, Plus, Fuel, AlertCircle 
+  Clock, Shield, Plus, Fuel, AlertCircle,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface VehicleItem {
@@ -17,7 +18,7 @@ interface VehicleItem {
 }
 
 export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [vehicles] = useState<VehicleItem[]>([
+  const [vehicles, setVehicles] = useState<VehicleItem[]>([
     {
       id: 'VEH-01',
       vehicleNumber: 'TS 09 UA 4421',
@@ -53,6 +54,78 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
     },
   ]);
 
+  const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
+  const [editingVeh, setEditingVeh] = useState<VehicleItem | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<VehicleItem, 'id'>>({
+    vehicleNumber: '',
+    model: 'Tata Ace Gold (Closed Container Van)',
+    driverName: '',
+    driverPhone: '',
+    assignedEvent: '',
+    departureTime: '11:00 AM',
+    status: 'Loading at Kitchen',
+    dieselFilledLiters: 20,
+  });
+
+  const openAddModal = () => {
+    setEditingVeh(null);
+    setFormData({
+      vehicleNumber: '',
+      model: 'Tata Ace Gold (Closed Container Van)',
+      driverName: '',
+      driverPhone: '',
+      assignedEvent: '',
+      departureTime: '11:00 AM',
+      status: 'Loading at Kitchen',
+      dieselFilledLiters: 20,
+    });
+    setModalMode('add');
+  };
+
+  const openEditModal = (v: VehicleItem) => {
+    setEditingVeh(v);
+    setFormData({
+      vehicleNumber: v.vehicleNumber,
+      model: v.model,
+      driverName: v.driverName,
+      driverPhone: v.driverPhone,
+      assignedEvent: v.assignedEvent,
+      departureTime: v.departureTime,
+      status: v.status,
+      dieselFilledLiters: v.dieselFilledLiters,
+    });
+    setModalMode('edit');
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.vehicleNumber.trim()) return;
+
+    if (modalMode === 'add') {
+      const newV: VehicleItem = {
+        id: `VEH-${Date.now().toString().slice(-2)}`,
+        ...formData,
+      };
+      setVehicles(prev => [...prev, newV]);
+      onNotify?.(`Vehicle ${newV.vehicleNumber} added to fleet roster!`);
+    } else if (modalMode === 'edit' && editingVeh) {
+      setVehicles(prev => prev.map(v => v.id === editingVeh.id ? { ...v, ...formData } : v));
+      onNotify?.(`Vehicle ${formData.vehicleNumber} updated!`);
+    }
+
+    setModalMode(null);
+    setEditingVeh(null);
+  };
+
+  const handleDelete = (id: string) => {
+    const v = vehicles.find(item => item.id === id);
+    setVehicles(prev => prev.filter(item => item.id !== id));
+    setDeleteId(null);
+    onNotify?.(`Vehicle ${v?.vehicleNumber || id} removed from fleet.`);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -67,11 +140,19 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('Dispatched venue loading pass to all drivers via WhatsApp!')}
+            onClick={openAddModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Vehicle</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNotify?.('Dispatched venue loading pass to all drivers via WhatsApp!')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 text-xs font-bold transition cursor-pointer"
+          >
             <Navigation className="h-3.5 w-3.5" />
-            <span>Dispatch Gate-Pass to Drivers</span>
+            <span>Dispatch Gate-Pass</span>
           </button>
         </div>
       </div>
@@ -79,54 +160,228 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
       {/* Fleet Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {vehicles.map((v) => (
-          <div key={v.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {v.id}
-                </span>
-                <h3 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{v.vehicleNumber}</h3>
-                <p className="text-xs text-gray-500">{v.model}</p>
-              </div>
+          <div key={v.id} className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                v.status === 'At Function Venue' ? 'bg-emerald-100 text-emerald-800' :
                 v.status === 'In Transit to Venue' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
               }`}>
                 {v.status}
               </span>
             </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs">
-              <div>
-                <span className="text-gray-500">Destination Venue:</span>
-                <p className="font-bold text-[#1E1B4B]">{v.assignedEvent}</p>
+            <div>
+              <p className="text-sm font-extrabold text-[#1E1B4B]">{v.model}</p>
+              <p className="text-xs text-[#64748B] mt-0.5">Assigned: {v.assignedEvent}</p>
+            </div>
+
+            <div className="pt-2 border-t border-gray-100 space-y-1 text-xs text-[#475569]">
+              <div className="flex items-center justify-between">
+                <span>Driver:</span>
+                <span className="font-bold text-[#1E1B4B]">{v.driverName}</span>
               </div>
-              <div className="flex justify-between pt-1 border-t border-gray-200/60">
-                <span className="text-gray-500">Driver:</span>
-                <span className="font-bold text-gray-800">{v.driverName} ({v.driverPhone})</span>
+              <div className="flex items-center justify-between">
+                <span>Phone:</span>
+                <span className="font-mono text-xs">{v.driverPhone}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Departure:</span>
-                <span className="font-semibold text-purple-700">{v.departureTime}</span>
+              <div className="flex items-center justify-between">
+                <span>Departure:</span>
+                <span className="font-bold text-[#5B21B6]">{v.departureTime}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Diesel Logged:</span>
-                <span className="font-bold text-emerald-700">{v.dieselFilledLiters} Liters</span>
+              <div className="flex items-center justify-between">
+                <span>Diesel:</span>
+                <span className="font-bold text-amber-600">{v.dieselFilledLiters} Liters</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-1.5">
               <button
                 type="button"
-                onClick={() => onNotify?.(`Initiated phone call to ${v.driverName} (${v.driverPhone})`)}
-                className="flex-1 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                onClick={() => openEditModal(v)}
+                className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
+                title="Edit Vehicle"
               >
-                <Phone className="h-3.5 w-3.5 text-[#5B21B6]" />
-                <span>Call Driver</span>
+                <Edit3 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteId(v.id)}
+                className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
+                title="Delete Vehicle"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Add / Edit Vehicle Modal */}
+      {modalMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleFormSubmit} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                {modalMode === 'add' ? 'Add Delivery Vehicle' : `Edit: ${editingVeh?.vehicleNumber}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Vehicle Plate No</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. TS 09 UA 4421"
+                    value={formData.vehicleNumber}
+                    onChange={e => setFormData({ ...formData, vehicleNumber: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Model / Spec</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Tata Ace Gold"
+                    value={formData.model}
+                    onChange={e => setFormData({ ...formData, model: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Raju Yadav"
+                    value={formData.driverName}
+                    onChange={e => setFormData({ ...formData, driverName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Phone</label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98854 00000"
+                    value={formData.driverPhone}
+                    onChange={e => setFormData({ ...formData, driverPhone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Assigned Event</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Srikanth Wedding (N Convention)"
+                  value={formData.assignedEvent}
+                  onChange={e => setFormData({ ...formData, assignedEvent: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Departure</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="10:30 AM"
+                    value={formData.departureTime}
+                    onChange={e => setFormData({ ...formData, departureTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Diesel (Liters)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.dieselFilledLiters}
+                    onChange={e => setFormData({ ...formData, dieselFilledLiters: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  >
+                    <option value="Loading at Kitchen">Loading at Kitchen</option>
+                    <option value="In Transit to Venue">In Transit to Venue</option>
+                    <option value="At Function Venue">At Function Venue</option>
+                    <option value="Returned to Depot">Returned to Depot</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{modalMode === 'add' ? 'Save Vehicle' : 'Update Vehicle'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this vehicle from the fleet?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(deleteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Vehicle
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

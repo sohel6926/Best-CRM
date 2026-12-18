@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   FileText, Plus, Search, Share2, Printer, 
-  CheckCircle2, Clock, Calculator, ArrowRight, UserCheck, Calendar
+  CheckCircle2, Clock, Calculator, ArrowRight, UserCheck, Calendar,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface CateringQuote {
   id: string;
@@ -98,6 +100,8 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingQuote, setEditingQuote] = useState<CateringQuote | null>(null);
+  const [deleteQuoteId, setDeleteQuoteId] = useState<string | null>(null);
 
   const [newQuote, setNewQuote] = useState({
     clientName: '',
@@ -140,6 +144,34 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
     setQuotes(prev => [quote, ...prev]);
     setShowCreateModal(false);
     onNotify?.(`Quotation ${quote.quoteNumber} created and ready to dispatch!`);
+  };
+
+  const handleUpdateQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuote) return;
+
+    const baseCost = Number(editingQuote.guestCount) * Number(editingQuote.plateRate);
+    const sub = baseCost + Number(editingQuote.liveCountersAddOn);
+    const gst = Math.round(sub * 0.05);
+    const total = sub + gst;
+
+    const updated = {
+      ...editingQuote,
+      subtotal: sub,
+      gstRate: gst,
+      totalAmount: total,
+    };
+
+    setQuotes(prev => prev.map(q => q.id === updated.id ? updated : q));
+    setEditingQuote(null);
+    onNotify?.(`Quotation ${updated.quoteNumber} updated successfully!`);
+  };
+
+  const handleDeleteQuote = (id: string) => {
+    const q = quotes.find(item => item.id === id);
+    setQuotes(prev => prev.filter(item => item.id !== id));
+    setDeleteQuoteId(null);
+    onNotify?.(`Quotation ${q?.quoteNumber || id} removed successfully!`);
   };
 
   const sendWhatsAppQuote = (q: CateringQuote) => {
@@ -246,7 +278,7 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
       {/* Quotes Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase text-[10px]">
               <tr>
                 <th className="p-3.5">Quote Details</th>
@@ -323,12 +355,30 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
                       >
                         <Printer className="w-3.5 h-3.5" />
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setEditingQuote(q)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit Quote"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeleteQuoteId(q.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Delete Quote"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
@@ -462,6 +512,180 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Quote Modal */}
+      {editingQuote && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleUpdateQuote} className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Quote: {editingQuote.quoteNumber}</h3>
+              <button
+                type="button"
+                onClick={() => setEditingQuote(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Client Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingQuote.clientName}
+                    onChange={e => setEditingQuote({ ...editingQuote, clientName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Phone Number</label>
+                  <input
+                    type="tel"
+                    required
+                    value={editingQuote.clientPhone}
+                    onChange={e => setEditingQuote({ ...editingQuote, clientPhone: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Function Occasion</label>
+                  <select
+                    value={editingQuote.functionType}
+                    onChange={e => setEditingQuote({ ...editingQuote, functionType: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Wedding Muhurtham">Wedding Muhurtham</option>
+                    <option value="Reception">Reception</option>
+                    <option value="Sangeet Party">Sangeet Party</option>
+                    <option value="Corporate Gala">Corporate Gala</option>
+                    <option value="Housewarming">Housewarming</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Event Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={editingQuote.eventDate}
+                    onChange={e => setEditingQuote({ ...editingQuote, eventDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Guests</label>
+                  <input
+                    type="number"
+                    min="50"
+                    required
+                    value={editingQuote.guestCount}
+                    onChange={e => setEditingQuote({ ...editingQuote, guestCount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Plate Rate (₹)</label>
+                  <input
+                    type="number"
+                    min="150"
+                    required
+                    value={editingQuote.plateRate}
+                    onChange={e => setEditingQuote({ ...editingQuote, plateRate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Live Stalls (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={editingQuote.liveCountersAddOn}
+                    onChange={e => setEditingQuote({ ...editingQuote, liveCountersAddOn: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Status</label>
+                <select
+                  value={editingQuote.status}
+                  onChange={e => setEditingQuote({ ...editingQuote, status: e.target.value as any })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Negotiating">Negotiating</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Declined">Declined</option>
+                </select>
+              </div>
+
+              <div className="p-3 bg-purple-50 rounded-xl space-y-1">
+                <div className="flex justify-between font-black text-gray-900 text-sm">
+                  <span>Grand Total (Est. 5% GST included):</span>
+                  <span className="text-purple-900">
+                    ₹{Math.round(((editingQuote.guestCount * editingQuote.plateRate) + Number(editingQuote.liveCountersAddOn)) * 1.05).toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingQuote(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteQuoteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this quotation? This cannot be undone.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteQuoteId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteQuote(deleteQuoteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Quote
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

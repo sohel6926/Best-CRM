@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { SaleTransaction, useAdmin } from '../../context/AdminContext';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminSalesReports() {
   const { transactions } = useAdmin();
@@ -185,7 +186,7 @@ export function AdminSalesReports() {
       {/* Transactions Table */}
       <div className="overflow-hidden rounded-2xl border border-[#EDE9FE] bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#EDE9FE] bg-[#FAF8FF] text-[#64748B]">
                 <th className="px-5 py-3 font-bold">Invoice & Date</th>
@@ -236,7 +237,7 @@ export function AdminSalesReports() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
@@ -268,7 +269,7 @@ export function AdminSalesReports() {
 
             {/* Line Items Table */}
             <div className="border border-gray-200 rounded-xl overflow-hidden text-xs">
-              <table className="w-full text-left">
+              <PaginatedTable className="w-full text-left">
                 <thead className="bg-[#F3EEFF] text-[#1E1B4B] font-bold">
                   <tr>
                     <th className="p-3">Description</th>
@@ -298,7 +299,7 @@ export function AdminSalesReports() {
                     <td className="p-3 text-right tabular-nums">₹{selectedInvoice.totalAmount.toFixed(2)}</td>
                   </tr>
                 </tbody>
-              </table>
+              </PaginatedTable>
             </div>
 
             {/* Footer / Print buttons */}

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Truck, CheckSquare, Square, AlertCircle, Plus, 
-  RotateCcw, ShieldCheck, Printer, ClipboardCheck, ArrowRight
+  RotateCcw, ShieldCheck, Printer, ClipboardCheck, ArrowRight,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface VesselItem {
   id: string;
@@ -30,6 +32,75 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
     { id: 'v-8', name: 'Double Wall Juice & Mocktail Dispenser (15L)', type: 'Beverage Dispensers', totalOwned: 8, dispatchedQty: 4, returnedQty: 4, damagedOrMissing: 0, unitReplacementCost: 3200 },
     { id: 'v-9', name: 'Heavy Cast Iron Tandoor Bhatti on Wheels', type: 'Tandoor & Bhatti', totalOwned: 4, dispatchedQty: 2, returnedQty: 2, damagedOrMissing: 0, unitReplacementCost: 18500 },
   ]);
+
+  const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
+  const [editingVessel, setEditingVessel] = useState<VesselItem | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<VesselItem, 'id' | 'damagedOrMissing'>>({
+    name: '',
+    type: 'Heavy Degs / Handis',
+    totalOwned: 10,
+    dispatchedQty: 0,
+    returnedQty: 0,
+    unitReplacementCost: 1000,
+  });
+
+  const openAddModal = () => {
+    setEditingVessel(null);
+    setFormData({
+      name: '',
+      type: 'Heavy Degs / Handis',
+      totalOwned: 10,
+      dispatchedQty: 0,
+      returnedQty: 0,
+      unitReplacementCost: 1000,
+    });
+    setModalMode('add');
+  };
+
+  const openEditModal = (v: VesselItem) => {
+    setEditingVessel(v);
+    setFormData({
+      name: v.name,
+      type: v.type,
+      totalOwned: v.totalOwned,
+      dispatchedQty: v.dispatchedQty,
+      returnedQty: v.returnedQty,
+      unitReplacementCost: v.unitReplacementCost,
+    });
+    setModalMode('edit');
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim()) return;
+
+    const damagedOrMissing = Math.max(0, formData.dispatchedQty - formData.returnedQty);
+
+    if (modalMode === 'add') {
+      const newItem: VesselItem = {
+        id: `v-${Date.now()}`,
+        ...formData,
+        damagedOrMissing,
+      };
+      setVessels(prev => [...prev, newItem]);
+      onNotify?.(`Added "${formData.name}" to vessels inventory!`);
+    } else if (modalMode === 'edit' && editingVessel) {
+      setVessels(prev => prev.map(v => v.id === editingVessel.id ? { ...v, ...formData, damagedOrMissing } : v));
+      onNotify?.(`Updated "${formData.name}" inventory details!`);
+    }
+
+    setModalMode(null);
+    setEditingVessel(null);
+  };
+
+  const handleDelete = (id: string) => {
+    const v = vessels.find(item => item.id === id);
+    setVessels(prev => prev.filter(item => item.id !== id));
+    setDeleteId(null);
+    onNotify?.(`Removed "${v?.name || 'Vessel'}" from list.`);
+  };
 
   const updateReturned = (id: string, delta: number) => {
     setVessels(prev => 
@@ -67,8 +138,14 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
 
         <div className="flex gap-2">
           <button 
+            onClick={openAddModal}
+            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Vessel / Deg
+          </button>
+          <button 
             onClick={() => onNotify?.("Truck Loading Gate-Pass Printed!")}
-            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Printer className="w-4 h-4" /> Print Loading Gate-Pass
           </button>
@@ -78,43 +155,43 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Dispatched Utensils</div>
-          <div className="text-2xl font-bold text-purple-900 mt-1">{totalDispatched} <span className="text-xs font-normal text-gray-500">units</span></div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Loaded on {selectedTruck.split(' - ')[0]}</div>
+          <div className="text-xs text-gray-500 font-medium">Dispatched to Venue</div>
+          <div className="text-2xl font-bold text-purple-950 mt-1">{totalDispatched} <span className="text-xs font-normal text-gray-500">items</span></div>
+          <div className="text-[11px] text-purple-700 mt-0.5">Heavy degs, chafers & warmers</div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Safely Received Back</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">{totalReturned} <span className="text-xs font-normal text-gray-500">units</span></div>
-          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">{Math.round((totalReturned / totalDispatched) * 100)}% verified in godown</div>
+          <div className="text-xs text-gray-500 font-medium">Returned & Checked In</div>
+          <div className="text-2xl font-bold text-emerald-700 mt-1">{totalReturned} <span className="text-xs font-normal text-gray-500">items</span></div>
+          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Cleaned & restored to godown</div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Missing / Broken Items</div>
-          <div className="text-2xl font-bold text-red-600 mt-1">{totalMissing} <span className="text-xs font-normal text-gray-500">units</span></div>
-          <div className="text-[11px] text-red-500 mt-0.5">Plates & roll-top chafers</div>
+          <div className="text-xs text-gray-500 font-medium">Missing / Broken Crockery</div>
+          <div className="text-2xl font-bold text-red-600 mt-1">{totalMissing} <span className="text-xs font-normal text-gray-500">pcs</span></div>
+          <div className="text-[11px] text-red-600 mt-0.5 font-medium">Missing plates, spoons & chafers</div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Damage Deduction Value</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">₹{totalDamageLossValue.toLocaleString()}</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Deductible from security deposit</div>
+          <div className="text-xs text-gray-500 font-medium">Deductible Damage Loss</div>
+          <div className="text-2xl font-bold text-gray-900 mt-1">₹{totalDamageLossValue.toLocaleString()}</div>
+          <div className="text-[11px] text-gray-500 mt-0.5">Chargeable to client final balance</div>
         </div>
       </div>
 
-      {/* Main Table */}
+      {/* Table */}
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
-          <div className="flex flex-wrap gap-2">
-            {['All', 'Heavy Degs / Handis', 'Buffet Chafing Warmers', 'Crockery & Melamine', 'Cutlery & Spoons'].map(cat => (
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {['All', 'Heavy Degs / Handis', 'Buffet Chafing Warmers', 'Crockery & Melamine', 'Cutlery & Spoons', 'Beverage Dispensers', 'Tandoor & Bhatti'].map(tab => (
               <button
-                key={cat}
-                onClick={() => setActiveFilter(cat)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  activeFilter === cat ? 'bg-purple-700 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                key={tab}
+                onClick={() => setActiveFilter(tab)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                  activeFilter === tab ? 'bg-purple-700 text-white shadow-xs' : 'bg-purple-50 text-purple-900 hover:bg-purple-100'
                 }`}
               >
-                {cat}
+                {tab}
               </button>
             ))}
           </div>
@@ -125,7 +202,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Item & Specification</th>
@@ -135,7 +212,8 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                 <th className="py-3 px-4 text-center">Returned Count</th>
                 <th className="py-3 px-4 text-center">Missing / Damaged</th>
                 <th className="py-3 px-4 text-right">Lost Value</th>
-                <th className="py-3 px-4 text-right">Return Audit</th>
+                <th className="py-3 px-4 text-center">Audit</th>
+                <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-50">
@@ -158,28 +236,187 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                   <td className="py-3.5 px-4 text-right font-semibold text-gray-700">
                     {v.damagedOrMissing > 0 ? `₹${(v.damagedOrMissing * v.unitReplacementCost).toLocaleString()}` : '—'}
                   </td>
-                  <td className="py-3.5 px-4 text-right">
+                  <td className="py-3.5 px-4 text-center">
                     <div className="inline-flex items-center gap-1">
                       <button 
                         onClick={() => updateReturned(v.id, -1)}
-                        className="w-6 h-6 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold"
+                        className="w-6 h-6 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold cursor-pointer"
+                        title="Reduce Returned"
                       >
                         -
                       </button>
                       <button 
                         onClick={() => updateReturned(v.id, 1)}
-                        className="w-6 h-6 rounded bg-purple-700 text-white hover:bg-purple-800 font-bold"
+                        className="w-6 h-6 rounded bg-purple-700 text-white hover:bg-purple-800 font-bold cursor-pointer"
+                        title="Increase Returned"
                       >
                         +
+                      </button>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(v)}
+                        className="p-1 rounded-lg text-gray-500 hover:text-purple-700 hover:bg-purple-50 cursor-pointer"
+                        title="Edit Vessel"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteId(v.id)}
+                        className="p-1 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                        title="Delete Vessel"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add / Edit Vessel Modal */}
+      {modalMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleFormSubmit} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                {modalMode === 'add' ? 'Add Vessel / Deg Equipment' : `Edit: ${editingVessel?.name}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Item Specification</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Copper Biryani Deg (60kg cap)"
+                  value={formData.name}
+                  onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Category</label>
+                <select
+                  value={formData.type}
+                  onChange={e => setFormData({ ...formData, type: e.target.value as any })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                >
+                  <option value="Heavy Degs / Handis">Heavy Degs / Handis</option>
+                  <option value="Buffet Chafing Warmers">Buffet Chafing Warmers</option>
+                  <option value="Crockery & Melamine">Crockery & Melamine</option>
+                  <option value="Cutlery & Spoons">Cutlery & Spoons</option>
+                  <option value="Beverage Dispensers">Beverage Dispensers</option>
+                  <option value="Tandoor & Bhatti">Tandoor & Bhatti</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Total Owned</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.totalOwned}
+                    onChange={e => setFormData({ ...formData, totalOwned: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Dispatched</label>
+                  <input
+                    type="number"
+                    value={formData.dispatchedQty}
+                    onChange={e => setFormData({ ...formData, dispatchedQty: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Returned</label>
+                  <input
+                    type="number"
+                    value={formData.returnedQty}
+                    onChange={e => setFormData({ ...formData, returnedQty: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Replacement Cost / Unit (₹)</label>
+                <input
+                  type="number"
+                  required
+                  value={formData.unitReplacementCost}
+                  onChange={e => setFormData({ ...formData, unitReplacementCost: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{modalMode === 'add' ? 'Save Vessel' : 'Update Vessel'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this vessel / deg from the inventory?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(deleteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Vessel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

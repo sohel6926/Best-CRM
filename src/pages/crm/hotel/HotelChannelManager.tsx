@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Globe, TrendingUp, Sliders, RefreshCw, 
-  CheckCircle2, DollarSign, AlertCircle, Percent
+  CheckCircle2, DollarSign, AlertCircle, Percent, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface OtaChannel {
   id: string;
@@ -16,6 +17,53 @@ interface OtaChannel {
 }
 
 export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingChannel, setEditingChannel] = useState<OtaChannel | null>(null);
+  const [deleteChannelId, setDeleteChannelId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<OtaChannel>>({
+    channelName: '',
+    logo: 'OTA',
+    status: 'Live & Synced',
+    commissionRate: 15,
+    currentListedRate: 4000,
+    availableInventory: 5,
+    bookingsThisMonth: 0
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.channelName) return;
+    const newC: OtaChannel = {
+      id: `ota-${Date.now()}`,
+      channelName: formData.channelName,
+      logo: formData.logo || 'OTA',
+      status: (formData.status as any) || 'Live & Synced',
+      commissionRate: Number(formData.commissionRate) || 0,
+      currentListedRate: Number(formData.currentListedRate) || 3500,
+      availableInventory: Number(formData.availableInventory) || 5,
+      bookingsThisMonth: Number(formData.bookingsThisMonth) || 0
+    };
+    setChannels([newC, ...channels]);
+    setShowAddModal(false);
+    onNotify?.("OTA channel integrated successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingChannel) return;
+    setChannels(prev => prev.map(c => c.id === editingChannel.id ? editingChannel : c));
+    setEditingChannel(null);
+    onNotify?.("OTA channel settings updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteChannelId) return;
+    setChannels(prev => prev.filter(c => c.id !== deleteChannelId));
+    setDeleteChannelId(null);
+    onNotify?.("OTA channel disconnected!");
+  };
+
   const [channels, setChannels] = useState<OtaChannel[]>([
     { id: 'ota-1', channelName: 'MakeMyTrip & Goibibo', logo: 'MMT', status: 'Live & Synced', commissionRate: 18, currentListedRate: 4200, availableInventory: 6, bookingsThisMonth: 42 },
     { id: 'ota-2', channelName: 'Booking.com Global', logo: 'BDC', status: 'Live & Synced', commissionRate: 15, currentListedRate: 4500, availableInventory: 4, bookingsThisMonth: 28 },
@@ -43,12 +91,20 @@ export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }>
           </div>
         </div>
 
-        <button 
-          onClick={syncChannels}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
-        >
-          <RefreshCw className="w-4 h-4" /> Push Instant Rate Sync
-        </button>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Connect Channel
+          </button>
+          <button 
+            onClick={syncChannels}
+            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          >
+            <RefreshCw className="w-4 h-4" /> Push Sync
+          </button>
+        </div>
       </div>
 
       {/* Dynamic Surge Pricing Controller */}
@@ -77,7 +133,7 @@ export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }>
       {/* Channel Rates Table */}
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Distribution Channel</th>
@@ -86,6 +142,7 @@ export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }>
                 <th className="py-3 px-4 text-center">Live Open Inventory</th>
                 <th className="py-3 px-4 text-center">Bookings Generated</th>
                 <th className="py-3 px-4 text-center">API Channel Status</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-purple-50">
@@ -112,12 +169,130 @@ export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }>
                       <CheckCircle2 className="w-3 h-3" /> {c.status}
                     </span>
                   </td>
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button 
+                        onClick={() => setEditingChannel(c)}
+                        className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                        title="Edit Channel"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button 
+                        onClick={() => setDeleteChannelId(c.id)}
+                        className="p-1 text-red-500 hover:bg-red-50 rounded"
+                        title="Disconnect Channel"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Connect New OTA Distribution Channel</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Channel Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.channelName || ''} onChange={e => setFormData({ ...formData, channelName: e.target.value })} placeholder="e.g. Expedia / Hotels.com" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Channel Code</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.logo || ''} onChange={e => setFormData({ ...formData, logo: e.target.value })} placeholder="EXP" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Commission Rate (%)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.commissionRate || 0} onChange={e => setFormData({ ...formData, commissionRate: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Listed Rate (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.currentListedRate || 4000} onChange={e => setFormData({ ...formData, currentListedRate: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Allocated Rooms</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.availableInventory || 5} onChange={e => setFormData({ ...formData, availableInventory: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Connect Channel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingChannel && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Channel ({editingChannel.channelName})</h3>
+              <button onClick={() => setEditingChannel(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Listed Rate (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingChannel.currentListedRate} onChange={e => setEditingChannel({ ...editingChannel, currentListedRate: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Commission (%)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingChannel.commissionRate} onChange={e => setEditingChannel({ ...editingChannel, commissionRate: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Available Rooms</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingChannel.availableInventory} onChange={e => setEditingChannel({ ...editingChannel, availableInventory: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingChannel.status} onChange={e => setEditingChannel({ ...editingChannel, status: e.target.value as any })}>
+                    <option value="Live & Synced">Live & Synced</option>
+                    <option value="Paused">Paused</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingChannel(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteChannelId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Disconnect Channel?</h3>
+            <p className="text-xs text-gray-500 mt-1">This OTA channel will no longer receive live inventory feeds.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteChannelId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Disconnect</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

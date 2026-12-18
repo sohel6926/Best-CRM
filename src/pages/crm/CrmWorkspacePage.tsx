@@ -10,22 +10,30 @@ import { CrmIcon } from '../../components/CrmIcon';
 import { CateringFullSuite } from './catering/CateringFullSuite';
 import { HostelFullSuite } from './hostel/HostelFullSuite';
 import { HotelFullSuite } from './hotel/HotelFullSuite';
-import { KaramFullSuite } from './karam-podi/KaramFullSuite';
+// import { KaramFullSuite } from './karam-podi/KaramFullSuite';
 import { PickleFullSuite } from './pickles/PickleFullSuite';
 import { LunchFullSuite } from './lunch-box/LunchFullSuite';
+import { CloudKitchenFullSuite } from './cloud-kitchen/CloudKitchenFullSuite';
+import { BakeryFullSuite } from './bakery-canteen/BakeryFullSuite';
 
 export const CRM_ROUTE_MAP: Record<string, string> = {
   'catering-crm': 'catering-crm',
   'hostel-crm': 'hostel-crm',
   'hotel-crm': 'hotel-crm',
-  'karampodi-crm': 'karam-podi-crm',
-  'karam-podi-crm': 'karam-podi-crm',
+  // 'karampodi-crm': 'karam-podi-crm',
+  // 'karam-podi-crm': 'karam-podi-crm',
   'picklesales-crm': 'pickles-sales-crm',
   'pickle-sales-crm': 'pickles-sales-crm',
   'pickles-sales-crm': 'pickles-sales-crm',
   'lunchboxes-crm': 'lunch-box-crm',
   'lunch-boxes-crm': 'lunch-box-crm',
   'lunch-box-crm': 'lunch-box-crm',
+  'tiffin-crm': 'lunch-box-crm',
+  'cloud-kitchen-crm': 'cloud-kitchen-crm',
+  'bakery-canteen-crm': 'bakery-canteen-crm',
+  'bakery-crm': 'bakery-canteen-crm',
+  'canteens-crm': 'bakery-canteen-crm',
+  'canteen-crm': 'bakery-canteen-crm',
 };
 
 export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
@@ -133,9 +141,9 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
           <HotelFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
         )}
 
-        {selectedCrmId === 'karam-podi-crm' && (
+        {/* {selectedCrmId === 'karam-podi-crm' && (
           <KaramFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+        )} */}
 
         {selectedCrmId === 'pickles-sales-crm' && (
           <PickleFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
@@ -143,6 +151,14 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
 
         {selectedCrmId === 'lunch-box-crm' && (
           <LunchFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+        )}
+
+        {selectedCrmId === 'cloud-kitchen-crm' && (
+          <CloudKitchenFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+        )}
+
+        {selectedCrmId === 'bakery-canteen-crm' && (
+          <BakeryFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
         )}
       </div>
     </div>

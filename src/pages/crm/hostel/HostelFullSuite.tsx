@@ -22,6 +22,8 @@ import { HostelNotices } from './HostelNotices';
 import { HostelTenantPortal } from './HostelTenantPortal';
 import { HostelReports } from './HostelReports';
 import { HostelTasks } from './HostelTasks';
+import { HostelPayroll } from './HostelPayroll';
+import { UserCheck, DollarSign } from 'lucide-react';
 
 export type HostelSubPage = 
   | 'dashboard'
@@ -37,6 +39,8 @@ export type HostelSubPage =
   | 'deposits' 
   | 'complaints' 
   | 'staff'
+  | 'attendance'
+  | 'payroll'
   | 'notices'
   | 'portal'
   | 'reports';
@@ -45,7 +49,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: HostelSubPage[] = [
-    'dashboard', 'targets', 'rooms', 'residents', 'billing', 'tasks', 'inventory', 'power', 'mess', 'gate-pass', 'deposits', 'complaints', 'staff', 'notices', 'portal', 'reports'
+    'dashboard', 'targets', 'rooms', 'residents', 'billing', 'tasks', 'inventory', 'power', 'mess', 'gate-pass', 'deposits', 'complaints', 'staff', 'attendance', 'payroll', 'notices', 'portal', 'reports'
   ];
   const tabFromUrl = searchParams.get('tab') as HostelSubPage;
   const activeSubPage: HostelSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -69,6 +73,8 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
     { id: 'deposits', label: 'Deposits', icon: ShieldCheck, badge: 'No Dues' },
     { id: 'complaints', label: 'Maintenance', icon: Wrench, badge: '2 Open' },
     { id: 'staff', label: 'Staff', icon: UserCog, badge: '5 Staff' },
+    { id: 'attendance', label: 'Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Payroll', icon: DollarSign, badge: 'Salaries' },
     { id: 'notices', label: 'Notices', icon: Bell, badge: 'Broadcast' },
     { id: 'portal', label: 'Portal', icon: Smartphone, badge: 'App View' },
     { id: 'reports', label: 'Reports', icon: BarChart3, badge: 'Analytics' },
@@ -312,7 +318,7 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
 
         {/* Active Page Component */}
         <div className="transition-all">
-          {activeSubPage === 'dashboard' && <HostelDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'dashboard' && <HostelDashboard onNavigate={(t) => setActiveSubPage(t as HostelSubPage)} onNotify={onNotify} />}
           {activeSubPage === 'targets' && <HostelTargets onNotify={onNotify} />}
           {activeSubPage === 'rooms' && <HostelRooms onNotify={onNotify} />}
           {activeSubPage === 'residents' && <HostelResidents onNotify={onNotify} />}
@@ -325,6 +331,8 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
           {activeSubPage === 'deposits' && <HostelDeposits onNotify={onNotify} />}
           {activeSubPage === 'complaints' && <HostelComplaints onNotify={onNotify} />}
           {activeSubPage === 'staff' && <HostelStaff onNotify={onNotify} />}
+          {activeSubPage === 'attendance' && <HostelPayroll onNotify={onNotify} initialTab="attendance" />}
+          {activeSubPage === 'payroll' && <HostelPayroll onNotify={onNotify} initialTab="salary" />}
           {activeSubPage === 'notices' && <HostelNotices onNotify={onNotify} />}
           {activeSubPage === 'portal' && <HostelTenantPortal onNotify={onNotify} />}
           {activeSubPage === 'reports' && <HostelReports onNotify={onNotify} />}

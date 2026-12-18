@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Package, Search, Plus, Tag, Flame, ShieldCheck, 
-  Layers, ShoppingBag, Edit3, CheckCircle2, Download
+  Layers, ShoppingBag, Edit3, CheckCircle2, Download, Trash2, X
 } from 'lucide-react';
 
 interface PodiProduct {
@@ -22,6 +22,8 @@ interface PodiProduct {
 export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<PodiProduct | null>(null);
+  const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
 
   const [products, setProducts] = useState<PodiProduct[]>([
     {
@@ -34,55 +36,55 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
       skus: [
         { size: '100g', mrp: 90, wholesaleRate: 65, inStockUnits: 340 },
         { size: '250g', mrp: 210, wholesaleRate: 155, inStockUnits: 180 },
-        { size: '500g', mrp: 390, wholesaleRate: 290, inStockUnits: 95 },
-        { size: '1kg', mrp: 720, wholesaleRate: 540, inStockUnits: 40 }
+        { size: '500g', mrp: 400, wholesaleRate: 295, inStockUnits: 95 },
+        { size: '1kg', mrp: 750, wholesaleRate: 560, inStockUnits: 40 }
       ]
     },
     {
       id: 'PODI-02',
-      name: 'Guntur Idli Karam (Traditional Byadgi & Chana Blend)',
+      name: 'Kandi Podi (Roasted Red Gram Gunpowder)',
       spiceLevel: 'Medium',
       hsn: '21069099',
-      shelfLife: '6 Months',
-      fssaiCategory: 'Spice & Condiments',
+      shelfLife: '9 Months',
+      fssaiCategory: 'Proprietary Food - Spice Mix',
       skus: [
-        { size: '100g', mrp: 85, wholesaleRate: 60, inStockUnits: 420 },
-        { size: '250g', mrp: 195, wholesaleRate: 140, inStockUnits: 260 },
-        { size: '500g', mrp: 370, wholesaleRate: 275, inStockUnits: 110 },
-        { size: '5kg Bulk', mrp: 3200, wholesaleRate: 2400, inStockUnits: 15 }
+        { size: '100g', mrp: 75, wholesaleRate: 52, inStockUnits: 420 },
+        { size: '250g', mrp: 180, wholesaleRate: 130, inStockUnits: 260 },
+        { size: '500g', mrp: 340, wholesaleRate: 250, inStockUnits: 120 },
+        { size: '5kg Bulk', mrp: 3100, wholesaleRate: 2350, inStockUnits: 15 }
       ]
     },
     {
       id: 'PODI-03',
-      name: 'Karivepaku (Curry Leaf & Cold-Pressed Gingelly)',
+      name: 'Karivepaku Podi (Organic Curry Leaf)',
       spiceLevel: 'Mild',
       hsn: '21069099',
-      shelfLife: '5 Months',
-      fssaiCategory: 'Herbal Spice Condiment',
+      shelfLife: '6 Months',
+      fssaiCategory: 'Proprietary Food - Spice Mix',
       skus: [
-        { size: '100g', mrp: 95, wholesaleRate: 70, inStockUnits: 280 },
-        { size: '250g', mrp: 225, wholesaleRate: 165, inStockUnits: 140 },
-        { size: '500g', mrp: 420, wholesaleRate: 310, inStockUnits: 65 }
+        { size: '100g', mrp: 85, wholesaleRate: 60, inStockUnits: 210 },
+        { size: '250g', mrp: 200, wholesaleRate: 145, inStockUnits: 140 },
+        { size: '500g', mrp: 380, wholesaleRate: 280, inStockUnits: 60 }
       ]
     },
     {
       id: 'PODI-04',
-      name: 'Kandi Podi (Toor Dal Gunpowder with Cumin)',
+      name: 'Idli / Dosa Chutney Podi (Hotel Tiffin Blend)',
       spiceLevel: 'Medium',
       hsn: '21069099',
-      shelfLife: '6 Months',
-      fssaiCategory: 'Pulses & Seasoning',
+      shelfLife: '9 Months',
+      fssaiCategory: 'Proprietary Food - Spice Mix',
       skus: [
-        { size: '100g', mrp: 80, wholesaleRate: 58, inStockUnits: 390 },
-        { size: '250g', mrp: 185, wholesaleRate: 135, inStockUnits: 210 },
-        { size: '1kg', mrp: 680, wholesaleRate: 510, inStockUnits: 55 }
+        { size: '100g', mrp: 70, wholesaleRate: 48, inStockUnits: 550 },
+        { size: '250g', mrp: 165, wholesaleRate: 118, inStockUnits: 310 },
+        { size: '5kg Bulk', mrp: 2850, wholesaleRate: 2100, inStockUnits: 28 }
       ]
     }
   ]);
 
   const [newName, setNewName] = useState('');
   const [newSpice, setNewSpice] = useState<'Mild' | 'Medium' | 'Fiery Hot' | 'Extra Guntur Spice'>('Medium');
-  const [new100gRate, setNew100gRate] = useState(85);
+  const [new100gRate, setNew100gRate] = useState(80);
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,6 +105,21 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
     setShowModal(false);
     setNewName('');
     onNotify?.(`New product "${newName}" added to Master Catalogue!`);
+  };
+
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProduct) return;
+    setProducts(products.map(p => p.id === editingProduct.id ? editingProduct : p));
+    onNotify?.(`Variety "${editingProduct.name}" updated!`);
+    setEditingProduct(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleteProductId) return;
+    setProducts(products.filter(p => p.id !== deleteProductId));
+    onNotify?.(`Product ${deleteProductId} removed!`);
+    setDeleteProductId(null);
   };
 
   const filtered = products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -166,13 +183,31 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
                 </span>
                 <h3 className="font-extrabold text-sm text-gray-900 mt-1.5">{p.name}</h3>
               </div>
-              <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-                p.spiceLevel === 'Fiery Hot' || p.spiceLevel === 'Extra Guntur Spice' 
-                  ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
-              }`}>
-                <Flame className="w-3 h-3" />
-                {p.spiceLevel}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+                  p.spiceLevel === 'Fiery Hot' || p.spiceLevel === 'Extra Guntur Spice' 
+                    ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
+                }`}>
+                  <Flame className="w-3 h-3" />
+                  {p.spiceLevel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingProduct(p)}
+                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                  title="Edit Product"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteProductId(p.id)}
+                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                  title="Delete Product"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* SKU Matrix Table */}
@@ -261,6 +296,86 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-2">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Podi Variety</h3>
+              <button onClick={() => setEditingProduct(null)} className="text-gray-400">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Variety Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingProduct.name}
+                  onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Spice Intensity</label>
+                <select
+                  value={editingProduct.spiceLevel}
+                  onChange={(e) => setEditingProduct({ ...editingProduct, spiceLevel: e.target.value as any })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                >
+                  <option value="Mild">Mild</option>
+                  <option value="Medium">Medium Traditional</option>
+                  <option value="Fiery Hot">Fiery Hot</option>
+                  <option value="Extra Guntur Spice">Extra Guntur Spice</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingProduct(null)}
+                  className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteProductId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 className="font-bold text-base text-gray-900">Delete Podi Variety</h3>
+            <p className="text-xs text-gray-600">Remove product <span className="font-bold text-gray-900">{deleteProductId}</span> from the master catalogue?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteProductId(null)}
+                className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-xl"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Flame, Clock, CheckCircle2, AlertCircle, ChefHat, 
-  Utensils, Users, Sparkles, Printer, Search, RefreshCw, Eye
+  Utensils, Users, Sparkles, Printer, Search, RefreshCw, Eye,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface CookingBatch {
   id: string;
@@ -111,6 +113,76 @@ export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBatch, setSelectedBatch] = useState<CookingBatch | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingBatch, setEditingBatch] = useState<CookingBatch | null>(null);
+  const [deleteBatchId, setDeleteBatchId] = useState<string | null>(null);
+
+  const [newBatch, setNewBatch] = useState({
+    dishName: '',
+    category: 'Biryani' as CookingBatch['category'],
+    targetPax: 500,
+    vesselCount: '2 Degs (40kg)',
+    headChef: 'Ustad Ahmed Hussain',
+    stoveAssigned: 'Commercial Wood/Gas Bhatthi 1',
+    startTime: '06:00 AM',
+    targetReadyTime: '10:00 AM',
+    status: 'Prep' as CookingBatch['status'],
+    tastedBySupervisor: false,
+    notes: '',
+  });
+
+  const handleAddBatch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newBatch.dishName.trim()) return;
+
+    const created: CookingBatch = {
+      id: `CK-0${batches.length + 1}`,
+      dishName: newBatch.dishName,
+      category: newBatch.category,
+      targetPax: Number(newBatch.targetPax) || 200,
+      vesselCount: newBatch.vesselCount || '1 Deg',
+      headChef: newBatch.headChef || 'Kitchen Lead',
+      stoveAssigned: newBatch.stoveAssigned || 'Range 1',
+      startTime: newBatch.startTime || '07:00 AM',
+      targetReadyTime: newBatch.targetReadyTime || '11:00 AM',
+      status: newBatch.status,
+      tastedBySupervisor: false,
+      notes: newBatch.notes || 'Bhatthi prep underway',
+    };
+
+    setBatches(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewBatch({
+      dishName: '',
+      category: 'Biryani',
+      targetPax: 500,
+      vesselCount: '2 Degs (40kg)',
+      headChef: 'Ustad Ahmed Hussain',
+      stoveAssigned: 'Commercial Wood/Gas Bhatthi 1',
+      startTime: '06:00 AM',
+      targetReadyTime: '10:00 AM',
+      status: 'Prep',
+      tastedBySupervisor: false,
+      notes: '',
+    });
+    onNotify?.(`Cooking batch for ${created.dishName} scheduled on ${created.stoveAssigned}!`);
+  };
+
+  const handleUpdateBatch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBatch) return;
+
+    setBatches(prev => prev.map(b => b.id === editingBatch.id ? editingBatch : b));
+    setEditingBatch(null);
+    onNotify?.(`Cooking plan for ${editingBatch.dishName} updated!`);
+  };
+
+  const handleDeleteBatch = (id: string) => {
+    const item = batches.find(b => b.id === id);
+    setBatches(prev => prev.filter(b => b.id !== id));
+    setDeleteBatchId(null);
+    onNotify?.(`Batch ${item?.dishName || id} removed from kitchen schedule.`);
+  };
 
   const toggleTasteStatus = (id: string) => {
     setBatches(prev => prev.map(b => {
@@ -163,11 +235,19 @@ export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = (
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-xs text-purple-950 flex items-center gap-2 shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" />
+            Add Batch
+          </button>
+          <button
+            type="button"
             onClick={() => onNotify?.("Cooking schedule sent to Kitchen Supervisor WhatsApp!")}
             className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
           >
             <Printer className="w-4 h-4" />
-            Print Bhatthi Schedule
+            Print Schedule
           </button>
         </div>
       </div>
@@ -230,7 +310,7 @@ export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = (
       {/* Batches Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase text-[10px]">
               <tr>
                 <th className="p-3.5">Dish & Pax Target</th>
@@ -329,19 +409,37 @@ export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = (
                   </td>
 
                   <td className="p-3.5 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedBatch(batch)}
-                      className="p-1.5 text-gray-500 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition"
-                      title="View Details"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBatch(batch)}
+                        className="p-1.5 text-gray-500 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition"
+                        title="View Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingBatch(batch)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit Batch"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteBatchId(batch.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Delete Batch"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
@@ -386,6 +484,332 @@ export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = (
                 className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold hover:bg-purple-800"
               >
                 Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Batch Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddBatch} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Add Dish to Bhatthi</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Dish Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Gongura Mutton / Paneer Tikka"
+                  value={newBatch.dishName}
+                  onChange={e => setNewBatch({ ...newBatch, dishName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={newBatch.category}
+                    onChange={e => setNewBatch({ ...newBatch, category: e.target.value as CookingBatch['category'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Biryani">Biryani</option>
+                    <option value="Curry">Curry</option>
+                    <option value="Bread & Rice">Bread & Rice</option>
+                    <option value="Dessert">Dessert</option>
+                    <option value="Snacks">Snacks</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Pax</label>
+                  <input
+                    type="number"
+                    value={newBatch.targetPax}
+                    onChange={e => setNewBatch({ ...newBatch, targetPax: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Head Chef</label>
+                  <input
+                    type="text"
+                    value={newBatch.headChef}
+                    onChange={e => setNewBatch({ ...newBatch, headChef: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Bhatthi / Stove</label>
+                  <input
+                    type="text"
+                    value={newBatch.stoveAssigned}
+                    onChange={e => setNewBatch({ ...newBatch, stoveAssigned: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Start Time</label>
+                  <input
+                    type="text"
+                    placeholder="06:00 AM"
+                    value={newBatch.startTime}
+                    onChange={e => setNewBatch({ ...newBatch, startTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Ready Time</label>
+                  <input
+                    type="text"
+                    placeholder="10:00 AM"
+                    value={newBatch.targetReadyTime}
+                    onChange={e => setNewBatch({ ...newBatch, targetReadyTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Vessel Count / Spec</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 2 Degs (40kg)"
+                  value={newBatch.vesselCount}
+                  onChange={e => setNewBatch({ ...newBatch, vesselCount: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Cooking / Recipe Notes</label>
+                <textarea
+                  rows={2}
+                  value={newBatch.notes}
+                  onChange={e => setNewBatch({ ...newBatch, notes: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Schedule Batch
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Batch Modal */}
+      {editingBatch && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateBatch} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Cooking Batch ({editingBatch.id})</h3>
+              <button
+                type="button"
+                onClick={() => setEditingBatch(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Dish Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingBatch.dishName}
+                  onChange={e => setEditingBatch({ ...editingBatch, dishName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={editingBatch.category}
+                    onChange={e => setEditingBatch({ ...editingBatch, category: e.target.value as CookingBatch['category'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Biryani">Biryani</option>
+                    <option value="Curry">Curry</option>
+                    <option value="Bread & Rice">Bread & Rice</option>
+                    <option value="Dessert">Dessert</option>
+                    <option value="Snacks">Snacks</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Pax</label>
+                  <input
+                    type="number"
+                    value={editingBatch.targetPax}
+                    onChange={e => setEditingBatch({ ...editingBatch, targetPax: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Head Chef</label>
+                  <input
+                    type="text"
+                    value={editingBatch.headChef}
+                    onChange={e => setEditingBatch({ ...editingBatch, headChef: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Bhatthi / Stove</label>
+                  <input
+                    type="text"
+                    value={editingBatch.stoveAssigned}
+                    onChange={e => setEditingBatch({ ...editingBatch, stoveAssigned: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Start Time</label>
+                  <input
+                    type="text"
+                    value={editingBatch.startTime}
+                    onChange={e => setEditingBatch({ ...editingBatch, startTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Ready Time</label>
+                  <input
+                    type="text"
+                    value={editingBatch.targetReadyTime}
+                    onChange={e => setEditingBatch({ ...editingBatch, targetReadyTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingBatch.status}
+                    onChange={e => setEditingBatch({ ...editingBatch, status: e.target.value as CookingBatch['status'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Prep">Prep</option>
+                    <option value="Cooking">Cooking</option>
+                    <option value="Ready">Ready</option>
+                    <option value="Delayed">Delayed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Vessel Count</label>
+                  <input
+                    type="text"
+                    value={editingBatch.vesselCount}
+                    onChange={e => setEditingBatch({ ...editingBatch, vesselCount: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Cooking / Recipe Notes</label>
+                <textarea
+                  rows={2}
+                  value={editingBatch.notes}
+                  onChange={e => setEditingBatch({ ...editingBatch, notes: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingBatch(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Batch
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteBatchId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Remove Cooking Batch?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove this dish from the cooking schedule? Bhatthi resources will be freed.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteBatchId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteBatch(deleteBatchId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
               </button>
             </div>
           </div>

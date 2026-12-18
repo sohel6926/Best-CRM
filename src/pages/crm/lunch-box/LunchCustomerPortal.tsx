@@ -1,14 +1,35 @@
 import React, { useState } from 'react';
 import { 
   Smartphone, PauseCircle, PlayCircle, Utensils, 
-  CreditCard, MapPin, CheckCircle2, Clock, Truck, ShieldCheck, ChevronRight
+  CreditCard, MapPin, CheckCircle2, Clock, Truck, ShieldCheck, ChevronRight, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+
+interface CustomRequest {
+  id: string;
+  type: string;
+  detail: string;
+  date: string;
+}
 
 export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [isPausedTomorrow, setIsPausedTomorrow] = useState(false);
   const [selectedCurry, setSelectedCurry] = useState('Paneer Butter Masala');
   const [selectedBread, setSelectedBread] = useState('3 Phulkas (Ghee)');
   const [walletBalance, setWalletBalance] = useState(1650);
+  const [deskAddress, setDeskAddress] = useState('Mindspace Madhapur • Desk #4B');
+
+  const [customRequests, setCustomRequests] = useState<CustomRequest[]>([
+    { id: 'REQ-01', type: 'Diet Instruction', detail: 'Extra spicy sambar on Wednesdays', date: '2026-03-01' },
+    { id: 'REQ-02', type: 'Delivery Note', detail: 'Leave at Block 4 Security reception if in meeting', date: '2026-02-28' },
+  ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingReq, setEditingReq] = useState<CustomRequest | null>(null);
+  const [deleteReqId, setDeleteReqId] = useState<string | null>(null);
+  const [showAddressModal, setShowAddressModal] = useState(false);
+
+  const [newReqType, setNewReqType] = useState('Diet Instruction');
+  const [newReqDetail, setNewReqDetail] = useState('');
 
   const handleTogglePause = () => {
     setIsPausedTomorrow(!isPausedTomorrow);
@@ -19,6 +40,36 @@ export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }>
       onNotify?.('Tomorrow’s lunch resumed! Hot tiffin will be delivered by 12:45 PM.');
       setWalletBalance(walletBalance - 110);
     }
+  };
+
+  const handleAddRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newReqDetail) return;
+    const item: CustomRequest = {
+      id: `REQ-0${customRequests.length + 1}`,
+      type: newReqType,
+      detail: newReqDetail,
+      date: new Date().toISOString().split('T')[0],
+    };
+    setCustomRequests([...customRequests, item]);
+    setShowAddModal(false);
+    setNewReqDetail('');
+    onNotify?.('Special meal request saved!');
+  };
+
+  const handleEditRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReq) return;
+    setCustomRequests(customRequests.map(r => r.id === editingReq.id ? editingReq : r));
+    onNotify?.('Instruction updated!');
+    setEditingReq(null);
+  };
+
+  const handleDeleteRequest = () => {
+    if (!deleteReqId) return;
+    setCustomRequests(customRequests.filter(r => r.id !== deleteReqId));
+    onNotify?.('Special preference removed!');
+    setDeleteReqId(null);
   };
 
   return (
@@ -37,9 +88,19 @@ export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }>
           </p>
         </div>
 
-        <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-800 flex items-center gap-1.5">
-          <Clock className="w-4 h-4 text-amber-600" />
-          <span>Daily Kitchen Cutoff: 08:30 AM</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Special Instruction</span>
+          </button>
+          <div className="px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-xs font-bold text-amber-800 flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-amber-600" />
+            <span>Daily Cutoff: 08:30 AM</span>
+          </div>
         </div>
       </div>
 
@@ -61,7 +122,10 @@ export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }>
             <div>
               <span className="text-[10px] text-purple-200 font-extrabold uppercase tracking-wider">Daily Dabba App</span>
               <h3 className="text-base font-extrabold">Arjun Menon</h3>
-              <p className="text-xs text-purple-100">Mindspace Madhapur • Desk #4B</p>
+              <div className="flex items-center gap-1 text-xs text-purple-100">
+                <span>{deskAddress}</span>
+                <button onClick={() => setShowAddressModal(true)} className="underline text-[10px] hover:text-white ml-1">Edit</button>
+              </div>
             </div>
             <div className="text-right">
               <span className="text-[10px] text-purple-200 font-bold">Tiffin Wallet</span>
@@ -181,8 +245,178 @@ export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }>
               </div>
             </div>
           </div>
+
+          {/* Active Custom Instructions List */}
+          <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-bold text-gray-800">Special Instructions</span>
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="text-[11px] text-[#5B21B6] font-bold hover:underline"
+              >
+                + Add
+              </button>
+            </div>
+            {customRequests.map((req) => (
+              <div key={req.id} className="p-2 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-start text-xs">
+                <div>
+                  <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">{req.type}</span>
+                  <p className="font-semibold text-gray-800 mt-0.5 text-[11px]">{req.detail}</p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => setEditingReq(req)}
+                    className="p-1 text-gray-400 hover:text-purple-700"
+                  >
+                    <Edit3 className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() => setDeleteReqId(req.id)}
+                    className="p-1 text-gray-400 hover:text-red-600"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Add Instruction Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-xs">
+            <div className="flex justify-between items-center border-b pb-2">
+              <h3 className="font-bold text-sm text-gray-900">Add Instruction</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAddRequest} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Type</label>
+                <select
+                  value={newReqType}
+                  onChange={(e) => setNewReqType(e.target.value)}
+                  className="w-full border rounded-lg p-2 bg-white"
+                >
+                  <option value="Diet Instruction">Diet Instruction</option>
+                  <option value="Delivery Note">Delivery Note</option>
+                  <option value="Spice Level">Spice Level</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Instruction Detail</label>
+                <input
+                  type="text"
+                  required
+                  value={newReqDetail}
+                  onChange={(e) => setNewReqDetail(e.target.value)}
+                  placeholder="e.g. Less oil in dal"
+                  className="w-full border rounded-lg p-2"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-3 py-1.5 border rounded-lg">Cancel</button>
+                <button type="submit" className="px-3 py-1.5 bg-[#5B21B6] text-white rounded-lg font-bold">Add Note</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Instruction Modal */}
+      {editingReq && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-xs">
+            <div className="flex justify-between items-center border-b pb-2">
+              <h3 className="font-bold text-sm text-gray-900">Edit Instruction</h3>
+              <button onClick={() => setEditingReq(null)} className="text-gray-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleEditRequest} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Type</label>
+                <select
+                  value={editingReq.type}
+                  onChange={(e) => setEditingReq({ ...editingReq, type: e.target.value })}
+                  className="w-full border rounded-lg p-2 bg-white"
+                >
+                  <option value="Diet Instruction">Diet Instruction</option>
+                  <option value="Delivery Note">Delivery Note</option>
+                  <option value="Spice Level">Spice Level</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Instruction Detail</label>
+                <input
+                  type="text"
+                  required
+                  value={editingReq.detail}
+                  onChange={(e) => setEditingReq({ ...editingReq, detail: e.target.value })}
+                  className="w-full border rounded-lg p-2"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button type="button" onClick={() => setEditingReq(null)} className="px-3 py-1.5 border rounded-lg">Cancel</button>
+                <button type="submit" className="px-3 py-1.5 bg-[#5B21B6] text-white rounded-lg font-bold">Save Note</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteReqId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3 text-xs">
+            <h3 className="font-bold text-sm text-gray-900">Remove Note</h3>
+            <p className="text-gray-600">Delete this instruction preference?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setDeleteReqId(null)} className="px-3 py-1.5 border rounded-lg">Cancel</button>
+              <button type="button" onClick={handleDeleteRequest} className="px-3 py-1.5 bg-red-600 text-white rounded-lg font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Address Modal */}
+      {showAddressModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3 text-xs">
+            <div className="flex justify-between items-center border-b pb-2">
+              <h3 className="font-bold text-sm text-gray-900">Edit Desk Address</h3>
+              <button onClick={() => setShowAddressModal(false)} className="text-gray-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Office / Desk Location</label>
+                <input
+                  type="text"
+                  value={deskAddress}
+                  onChange={(e) => setDeskAddress(e.target.value)}
+                  className="w-full border rounded-lg p-2"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button
+                  onClick={() => {
+                    setShowAddressModal(false);
+                    onNotify?.('Delivery desk location updated!');
+                  }}
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-lg font-bold"
+                >
+                  Save Address
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

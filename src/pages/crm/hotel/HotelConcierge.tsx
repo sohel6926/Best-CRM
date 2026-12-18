@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Car, Star, Heart, Phone, MapPin, 
-  Calendar, CheckCircle2, Clock, Plus, Share2, Sparkles
+  Calendar, CheckCircle2, Clock, Plus, Share2, Sparkles, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface ConciergeRequest {
@@ -16,6 +16,53 @@ interface ConciergeRequest {
 }
 
 export const HotelConcierge: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingReq, setEditingReq] = useState<ConciergeRequest | null>(null);
+  const [deleteReqId, setDeleteReqId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<ConciergeRequest>>({
+    roomNumber: '',
+    guestName: '',
+    serviceType: 'Airport Pickup / Drop',
+    details: '',
+    scheduledTime: 'Immediate',
+    charge: 0,
+    status: 'Confirmed'
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.roomNumber) return;
+    const newReq: ConciergeRequest = {
+      id: `cc-${Date.now()}`,
+      roomNumber: formData.roomNumber,
+      guestName: formData.guestName || 'In-House Guest',
+      serviceType: (formData.serviceType as any) || 'Airport Pickup / Drop',
+      details: formData.details || 'Guest special request',
+      scheduledTime: formData.scheduledTime || 'Today',
+      charge: Number(formData.charge) || 0,
+      status: (formData.status as any) || 'Confirmed'
+    };
+    setRequests([newReq, ...requests]);
+    setShowAddModal(false);
+    onNotify?.("Concierge request logged successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReq) return;
+    setRequests(prev => prev.map(r => r.id === editingReq.id ? editingReq : r));
+    setEditingReq(null);
+    onNotify?.("Concierge request updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteReqId) return;
+    setRequests(prev => prev.filter(r => r.id !== deleteReqId));
+    setDeleteReqId(null);
+    onNotify?.("Concierge request removed!");
+  };
+
   const [requests, setRequests] = useState<ConciergeRequest[]>([
     {
       id: 'cc-1',
@@ -64,10 +111,10 @@ export const HotelConcierge: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <button 
-          onClick={() => onNotify?.("New Travel Desk & Concierge Request logged")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-sm"
+          onClick={() => setShowAddModal(true)}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer"
         >
-          + Log Concierge Request
+          <Plus className="w-4 h-4" /> Log Concierge Request
         </button>
       </div>
 
@@ -120,6 +167,120 @@ export const HotelConcierge: React.FC<{ onNotify?: (msg: string) => void }> = ({
           </div>
         ))}
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Log Concierge Request</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomNumber || ''} onChange={e => setFormData({ ...formData, roomNumber: e.target.value })} placeholder="e.g. Room 201" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.guestName || ''} onChange={e => setFormData({ ...formData, guestName: e.target.value })} placeholder="Guest Name" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Service Type</label>
+                <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.serviceType || 'Airport Pickup / Drop'} onChange={e => setFormData({ ...formData, serviceType: e.target.value as any })}>
+                  <option value="Airport Pickup / Drop">Airport Pickup / Drop</option>
+                  <option value="VIP Preference Profile">VIP Preference Profile</option>
+                  <option value="City Sightseeing Tour">City Sightseeing Tour</option>
+                  <option value="Express Laundry / Dry Clean">Express Laundry / Dry Clean</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Request Details</label>
+                <textarea rows={2} required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.details || ''} onChange={e => setFormData({ ...formData, details: e.target.value })} placeholder="Pickup time, flight details, laundry pieces..." />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Charge (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.charge || 0} onChange={e => setFormData({ ...formData, charge: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Scheduled Time</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.scheduledTime || ''} onChange={e => setFormData({ ...formData, scheduledTime: e.target.value })} placeholder="e.g. 06:00 PM" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Log Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingReq && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Concierge Request</h3>
+              <button onClick={() => setEditingReq(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingReq.roomNumber} onChange={e => setEditingReq({ ...editingReq, roomNumber: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingReq.guestName} onChange={e => setEditingReq({ ...editingReq, guestName: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Request Details</label>
+                <textarea rows={2} required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingReq.details} onChange={e => setEditingReq({ ...editingReq, details: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Charge (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingReq.charge} onChange={e => setEditingReq({ ...editingReq, charge: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingReq.status} onChange={e => setEditingReq({ ...editingReq, status: e.target.value as any })}>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingReq(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteReqId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Concierge Record?</h3>
+            <p className="text-xs text-gray-500 mt-1">This travel and concierge request will be permanently removed.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteReqId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

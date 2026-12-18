@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   Truck, Clock, MapPin, CheckCircle2, AlertTriangle, 
-  Phone, Share2, Printer, Search, ArrowRight, Eye, ShieldCheck, Thermometer
+  Phone, Share2, Printer, Search, ArrowRight, Eye, ShieldCheck, Thermometer,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface DispatchOrder {
@@ -108,6 +109,87 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDispatch, setSelectedDispatch] = useState<DispatchOrder | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingDispatch, setEditingDispatch] = useState<DispatchOrder | null>(null);
+  const [deleteDispatchId, setDeleteDispatchId] = useState<string | null>(null);
+
+  const [newDispatch, setNewDispatch] = useState({
+    eventName: '',
+    venueName: '',
+    venueAddress: '',
+    mealType: 'Wedding Muhurtham Lunch' as DispatchOrder['mealType'],
+    totalPax: 500,
+    assignedVehicle: 'Tata Ace Mega (TS 09 UA 4421)',
+    driverName: '',
+    driverPhone: '',
+    departureTime: '10:00 AM',
+    expectedArrivalTime: '11:00 AM',
+    hotBoxesCount: 10,
+    degContainersCount: 3,
+    status: 'Loading' as DispatchOrder['status'],
+    supervisorName: 'Kalyan (Floor Incharge)',
+  });
+
+  const handleAddDispatch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDispatch.eventName.trim()) return;
+
+    const created: DispatchOrder = {
+      id: `DSP-${dispatches.length + 101}`,
+      orderNumber: `CAT-2026-0${dispatches.length + 1}`,
+      eventName: newDispatch.eventName,
+      venueName: newDispatch.venueName || 'Venue Hall',
+      venueAddress: newDispatch.venueAddress || 'Hyderabad',
+      mealType: newDispatch.mealType,
+      totalPax: Number(newDispatch.totalPax) || 300,
+      assignedVehicle: newDispatch.assignedVehicle,
+      driverName: newDispatch.driverName || 'Designated Driver',
+      driverPhone: newDispatch.driverPhone || '+91 98480 00000',
+      departureTime: newDispatch.departureTime,
+      expectedArrivalTime: newDispatch.expectedArrivalTime,
+      hotBoxesCount: Number(newDispatch.hotBoxesCount) || 5,
+      degContainersCount: Number(newDispatch.degContainersCount) || 2,
+      status: newDispatch.status,
+      foodTempChecked: true,
+      supervisorName: newDispatch.supervisorName || 'Floor Lead',
+    };
+
+    setDispatches(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewDispatch({
+      eventName: '',
+      venueName: '',
+      venueAddress: '',
+      mealType: 'Wedding Muhurtham Lunch',
+      totalPax: 500,
+      assignedVehicle: 'Tata Ace Mega (TS 09 UA 4421)',
+      driverName: '',
+      driverPhone: '',
+      departureTime: '10:00 AM',
+      expectedArrivalTime: '11:00 AM',
+      hotBoxesCount: 10,
+      degContainersCount: 3,
+      status: 'Loading',
+      supervisorName: 'Kalyan (Floor Incharge)',
+    });
+    onNotify?.(`Vehicle Gate Pass created for ${created.eventName}!`);
+  };
+
+  const handleUpdateDispatch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDispatch) return;
+
+    setDispatches(prev => prev.map(d => d.id === editingDispatch.id ? editingDispatch : d));
+    setEditingDispatch(null);
+    onNotify?.(`Dispatch pass for ${editingDispatch.eventName} updated!`);
+  };
+
+  const handleDeleteDispatch = (id: string) => {
+    const d = dispatches.find(item => item.id === id);
+    setDispatches(prev => prev.filter(item => item.id !== id));
+    setDeleteDispatchId(null);
+    onNotify?.(`Gate pass ${d?.orderNumber || id} removed.`);
+  };
 
   const updateStatus = (id: string, newStatus: DispatchOrder['status']) => {
     setDispatches(prev => prev.map(d => {
@@ -160,14 +242,24 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onNotify?.("All daily transit loading manifests printed for security gate!")}
-          className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
-        >
-          <Printer className="w-4 h-4" />
-          Print Security Gate Manifest
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-xs text-purple-950 flex items-center gap-1.5 shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" />
+            Add Dispatch Run
+          </button>
+          <button
+            type="button"
+            onClick={() => onNotify?.("All daily transit loading manifests printed for security gate!")}
+            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
+          >
+            <Printer className="w-4 h-4" />
+            Print Gate Manifest
+          </button>
+        </div>
       </div>
 
       {/* KPI Counters */}
@@ -327,6 +419,24 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                     >
                       <Eye className="w-4 h-4" />
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setEditingDispatch(order)}
+                      className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl text-[#5B21B6]"
+                      title="Edit Gate Pass"
+                    >
+                      <Edit3 className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeleteDispatchId(order.id)}
+                      className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-xl text-red-600"
+                      title="Delete Gate Pass"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -396,6 +506,350 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold"
               >
                 Close Manifest
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Gate Pass Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddDispatch} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Create Gate Pass & Transit Run</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Event Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Srikanth & Deepthi Reception"
+                  value={newDispatch.eventName}
+                  onChange={e => setNewDispatch({ ...newDispatch, eventName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Venue / Convention Hall</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. N Convention"
+                    value={newDispatch.venueName}
+                    onChange={e => setNewDispatch({ ...newDispatch, venueName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Meal Session</label>
+                  <select
+                    value={newDispatch.mealType}
+                    onChange={e => setNewDispatch({ ...newDispatch, mealType: e.target.value as DispatchOrder['mealType'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Wedding Muhurtham Lunch">Wedding Muhurtham Lunch</option>
+                    <option value="Sangeet Dinner">Sangeet Dinner</option>
+                    <option value="Corporate Lunch">Corporate Lunch</option>
+                    <option value="Reception Dinner">Reception Dinner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Venue Full Address</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Madhapur, Hitec City, Hyderabad"
+                  value={newDispatch.venueAddress}
+                  onChange={e => setNewDispatch({ ...newDispatch, venueAddress: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Assigned Vehicle</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Tata Ace (TS 09 UA 4421)"
+                    value={newDispatch.assignedVehicle}
+                    onChange={e => setNewDispatch({ ...newDispatch, assignedVehicle: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Total Pax Count</label>
+                  <input
+                    type="number"
+                    value={newDispatch.totalPax}
+                    onChange={e => setNewDispatch({ ...newDispatch, totalPax: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Name & Phone</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Yadagiri Goud (+91 98480 32111)"
+                    value={newDispatch.driverName}
+                    onChange={e => setNewDispatch({ ...newDispatch, driverName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Departure & ETA</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      placeholder="Dep: 10:00 AM"
+                      value={newDispatch.departureTime}
+                      onChange={e => setNewDispatch({ ...newDispatch, departureTime: e.target.value })}
+                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="ETA: 11:00 AM"
+                      value={newDispatch.expectedArrivalTime}
+                      onChange={e => setNewDispatch({ ...newDispatch, expectedArrivalTime: e.target.value })}
+                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Hot Boxes / Degs</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="number"
+                      placeholder="Hot Boxes"
+                      value={newDispatch.hotBoxesCount}
+                      onChange={e => setNewDispatch({ ...newDispatch, hotBoxesCount: Number(e.target.value) })}
+                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Degs"
+                      value={newDispatch.degContainersCount}
+                      onChange={e => setNewDispatch({ ...newDispatch, degContainersCount: Number(e.target.value) })}
+                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Site Incharge</label>
+                  <input
+                    type="text"
+                    value={newDispatch.supervisorName}
+                    onChange={e => setNewDispatch({ ...newDispatch, supervisorName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Issue Gate Pass
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Gate Pass Modal */}
+      {editingDispatch && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateDispatch} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Gate Pass ({editingDispatch.orderNumber})</h3>
+              <button
+                type="button"
+                onClick={() => setEditingDispatch(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Event Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingDispatch.eventName}
+                  onChange={e => setEditingDispatch({ ...editingDispatch, eventName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Venue Name</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.venueName}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, venueName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingDispatch.status}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, status: e.target.value as DispatchOrder['status'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Loading">Loading</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Arrived">Arrived</option>
+                    <option value="Handover Done">Handover Done</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Vehicle</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.assignedVehicle}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, assignedVehicle: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.driverName}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, driverName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Departure</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.departureTime}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, departureTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">ETA</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.expectedArrivalTime}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, expectedArrivalTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Hot Boxes</label>
+                  <input
+                    type="number"
+                    value={editingDispatch.hotBoxesCount}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, hotBoxesCount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Degs Count</label>
+                  <input
+                    type="number"
+                    value={editingDispatch.degContainersCount}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, degContainersCount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingDispatch(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Gate Pass
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteDispatchId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Cancel & Delete Dispatch?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete this transit dispatch run? The security pass and vehicle allocation will be removed.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteDispatchId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteDispatch(deleteDispatchId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
               </button>
             </div>
           </div>

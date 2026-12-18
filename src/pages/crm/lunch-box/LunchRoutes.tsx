@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Truck, MapPin, Users, Phone, CheckCircle2, 
-  Send, ExternalLink, Navigation, Clock, ShieldCheck
+  Send, ExternalLink, Navigation, Clock, ShieldCheck, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface RouteItem {
@@ -69,131 +69,433 @@ export const LunchRoutes: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
     },
   ]);
 
-  const totalBoxes = routes.reduce((sum, r) => sum + r.boxesCount, 0);
-  const totalBhatta = routes.reduce((sum, r) => sum + r.payoutBhatta, 0);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRoute, setEditingRoute] = useState<RouteItem | null>(null);
+  const [deleteRouteId, setDeleteRouteId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<RouteItem>>({
+    name: '',
+    corridor: '',
+    assignedRider: '',
+    riderPhone: '+91 98000 00000',
+    boxesCount: 30,
+    stopsCount: 6,
+    departureTime: '11:30 AM',
+    status: 'Standby',
+    payoutBhatta: 400,
+  });
+
+  const handleAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name) return;
+    const item: RouteItem = {
+      id: `RT-0${routes.length + 1}`,
+      name: formData.name || '',
+      corridor: formData.corridor || '',
+      assignedRider: formData.assignedRider || 'Driver',
+      riderPhone: formData.riderPhone || '+91 98000 00000',
+      boxesCount: Number(formData.boxesCount) || 30,
+      stopsCount: Number(formData.stopsCount) || 6,
+      departureTime: formData.departureTime || '11:30 AM',
+      status: formData.status as any || 'Standby',
+      payoutBhatta: Number(formData.payoutBhatta) || 400,
+    };
+    setRoutes([...routes, item]);
+    setShowAddModal(false);
+    onNotify?.(`Route ${item.name} added!`);
+    setFormData({
+      name: '',
+      corridor: '',
+      assignedRider: '',
+      riderPhone: '+91 98000 00000',
+      boxesCount: 30,
+      stopsCount: 6,
+      departureTime: '11:30 AM',
+      status: 'Standby',
+      payoutBhatta: 400,
+    });
+  };
+
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRoute) return;
+    setRoutes(routes.map(r => r.id === editingRoute.id ? editingRoute : r));
+    onNotify?.(`Route ${editingRoute.name} updated!`);
+    setEditingRoute(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleteRouteId) return;
+    setRoutes(routes.filter(r => r.id !== deleteRouteId));
+    onNotify?.(`Route ${deleteRouteId} removed!`);
+    setDeleteRouteId(null);
+  };
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
+      {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Logistics & Delivery Fleet</span>
-          <h2 className="text-xl font-extrabold text-[#1E1B4B] mt-0.5">Route Clustering & Delivery Manifests</h2>
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Fleet Dispatch Run</span>
+          <h2 className="text-xl font-extrabold text-[#1E1B4B] mt-0.5">Delivery Routes & Driver Allocations</h2>
           <p className="text-xs text-[#64748B]">
-            Tech corridor route grouping, rider dispatch manifests, and automated delivery bhatta calculations.
+            Turn-by-turn corporate drop clusters, rider daily bhatta compensation and mobile route dispatch.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('All 4 Route Manifests pushed to Rider WhatsApp Groups!')}
+            onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
-            <Send className="h-3.5 w-3.5" />
-            <span>Dispatch Manifests via WhatsApp</span>
+            <Plus className="h-3.5 w-3.5" />
+            <span>Add Delivery Route</span>
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase">Active Delivery Corridors</span>
-          <p className="text-2xl font-black text-[#5B21B6] mt-1">4 Zones</p>
-          <span className="text-[11px] text-gray-500">HITEC, Fin-Dist, Gachibowli, Jubilee</span>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Active Delivery Routes</span>
+          <p className="text-2xl font-black text-[#5B21B6] mt-1">{routes.length} Corridors</p>
+          <span className="text-[11px] text-emerald-600 font-semibold">100% Geofenced</span>
         </div>
-        <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase">Total Boxes in Transit</span>
-          <p className="text-2xl font-black text-blue-600 mt-1">{totalBoxes} Boxes</p>
-          <span className="text-[11px] text-emerald-600 font-semibold">100% On-Time Target (12:30 PM)</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Total Carried Boxes</span>
+          <p className="text-2xl font-black text-gray-900 mt-1">
+            {routes.reduce((acc, r) => acc + r.boxesCount, 0)} Dabbas
+          </p>
+          <span className="text-[11px] text-gray-500">In temperature bags</span>
         </div>
-        <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase">Dedicated Fleet Riders</span>
-          <p className="text-2xl font-black text-[#1E1B4B] mt-1">4 Bikes</p>
-          <span className="text-[11px] text-gray-500">Insulated thermal delivery crates</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Total Office Stops</span>
+          <p className="text-2xl font-black text-blue-600 mt-1">
+            {routes.reduce((acc, r) => acc + r.stopsCount, 0)} Desks & Receptions
+          </p>
+          <span className="text-[11px] text-blue-700 font-medium">Bulk gate passes</span>
         </div>
-        <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase">Daily Rider Bhatta Payout</span>
-          <p className="text-2xl font-black text-emerald-600 mt-1">₹{totalBhatta}</p>
-          <span className="text-[11px] text-gray-500">₹350 - ₹450 / shift depending on stops</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Driver Bhatta Daily Outlay</span>
+          <p className="text-2xl font-black text-emerald-600 mt-1">
+            ₹{routes.reduce((acc, r) => acc + r.payoutBhatta, 0)}
+          </p>
+          <span className="text-[11px] text-gray-500">Fuel + per-run incentive</span>
         </div>
       </div>
 
       {/* Routes Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {routes.map((rt) => (
-          <div key={rt.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+        {routes.map((r) => (
+          <div key={r.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {rt.id}
+                  {r.id} • {r.departureTime}
                 </span>
-                <h3 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{rt.name}</h3>
-                <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                  <MapPin className="h-3 w-3 text-gray-400" />
-                  <span>{rt.corridor}</span>
-                </p>
+                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{r.name}</h3>
+                <p className="text-xs text-gray-500 font-medium">{r.corridor}</p>
               </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                rt.status === 'Out for Delivery' ? 'bg-blue-100 text-blue-800' :
-                rt.status === 'Loading Bags' ? 'bg-amber-100 text-amber-800' :
-                rt.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'
-              }`}>
-                {rt.status}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl text-center text-xs">
-              <div>
-                <span className="text-[10px] text-gray-500 uppercase font-semibold">Tiffin Boxes</span>
-                <p className="font-black text-sm text-[#5B21B6] mt-0.5">{rt.boxesCount}</p>
-              </div>
-              <div>
-                <span className="text-[10px] text-gray-500 uppercase font-semibold">Tech Parks</span>
-                <p className="font-black text-sm text-gray-800 mt-0.5">{rt.stopsCount} Drops</p>
-              </div>
-              <div>
-                <span className="text-[10px] text-gray-500 uppercase font-semibold">Departure</span>
-                <p className="font-black text-sm text-amber-700 mt-0.5">{rt.departureTime}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-full bg-purple-100 text-[#5B21B6] flex items-center justify-center font-bold text-xs">
-                  {rt.assignedRider[0]}
-                </div>
-                <div>
-                  <p className="font-bold text-[#1E1B4B]">{rt.assignedRider}</p>
-                  <p className="text-[11px] text-gray-500">{rt.riderPhone}</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-gray-500 block">Shift Bhatta:</span>
-                <span className="font-extrabold text-emerald-700">₹{rt.payoutBhatta}</span>
+              <div className="flex items-center gap-1.5">
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  r.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                  r.status === 'Out for Delivery' ? 'bg-blue-100 text-blue-800' :
+                  r.status === 'Loading Bags' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
+                }`}>
+                  {r.status}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingRoute(r)}
+                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                  title="Edit Route"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteRouteId(r.id)}
+                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                  title="Delete Route"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-gray-500 block text-[11px]">Assigned Rider:</span>
+                <span className="font-bold text-gray-800">{r.assignedRider}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block text-[11px]">Rider Phone:</span>
+                <span className="font-semibold text-gray-700">{r.riderPhone}</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block text-[11px]">Total Boxes:</span>
+                <span className="font-bold text-[#5B21B6]">{r.boxesCount} Dabbas</span>
+              </div>
+              <div>
+                <span className="text-gray-500 block text-[11px]">Drop Stops:</span>
+                <span className="font-semibold text-gray-700">{r.stopsCount} Office Hubs</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1 text-xs">
+              <span className="text-gray-500">Driver Bhatta: <b className="text-emerald-700 font-extrabold">₹{r.payoutBhatta}</b></span>
               <button
                 type="button"
-                onClick={() => onNotify?.(`Dispatched Google Maps navigation route to ${rt.assignedRider}!`)}
-                className="flex-1 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                onClick={() => onNotify?.(`Route navigation link dispatched to ${r.assignedRider} (${r.riderPhone})!`)}
+                className="px-3 py-1.5 rounded-xl border border-purple-200 text-[#5B21B6] bg-purple-50 hover:bg-purple-100 font-bold flex items-center gap-1.5"
               >
-                <Navigation className="h-3.5 w-3.5 text-[#5B21B6]" />
-                <span>Share Google Map Route</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNotify?.(`Printed packing tags for ${rt.name}!`)}
-                className="px-3 py-1.5 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition"
-              >
-                Print Tags
+                <Send className="w-3.5 h-3.5" />
+                <span>Send WhatsApp Route</span>
               </button>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Add Delivery Route</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAddSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Route Title</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Route E: Uppal Tech Corridor"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Corridor Stops</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.corridor}
+                  onChange={(e) => setFormData({ ...formData, corridor: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. NSL Arena, Genpact Campus"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Rider Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.assignedRider}
+                    onChange={(e) => setFormData({ ...formData, assignedRider: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Rider Phone</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.riderPhone}
+                    onChange={(e) => setFormData({ ...formData, riderPhone: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Boxes Count</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.boxesCount}
+                    onChange={(e) => setFormData({ ...formData, boxesCount: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Stops</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.stopsCount}
+                    onChange={(e) => setFormData({ ...formData, stopsCount: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Bhatta (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.payoutBhatta}
+                    onChange={(e) => setFormData({ ...formData, payoutBhatta: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Route
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingRoute && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Edit Route ({editingRoute.name})</h3>
+              <button onClick={() => setEditingRoute(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Route Title</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRoute.name}
+                  onChange={(e) => setEditingRoute({ ...editingRoute, name: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Corridor Stops</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRoute.corridor}
+                  onChange={(e) => setEditingRoute({ ...editingRoute, corridor: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Rider Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingRoute.assignedRider}
+                    onChange={(e) => setEditingRoute({ ...editingRoute, assignedRider: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Phone</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingRoute.riderPhone}
+                    onChange={(e) => setEditingRoute({ ...editingRoute, riderPhone: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Boxes</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingRoute.boxesCount}
+                    onChange={(e) => setEditingRoute({ ...editingRoute, boxesCount: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Stops</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingRoute.stopsCount}
+                    onChange={(e) => setEditingRoute({ ...editingRoute, stopsCount: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Bhatta (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingRoute.payoutBhatta}
+                    onChange={(e) => setEditingRoute({ ...editingRoute, payoutBhatta: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingRoute(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteRouteId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-black text-lg text-gray-900">Remove Route</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to delete route <span className="font-bold text-gray-900">{deleteRouteId}</span>?
+            </p>
+            <div className="flex justify-end gap-2 pt-3">
+              <button
+                type="button"
+                onClick={() => setDeleteRouteId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

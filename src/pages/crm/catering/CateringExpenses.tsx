@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Receipt, DollarSign, Plus, CheckCircle2, 
-  Clock, AlertCircle, FileText, ShoppingBag, Truck 
+  Clock, AlertCircle, FileText, ShoppingBag, Truck,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface ExpenseItem {
   id: string;
@@ -17,7 +19,7 @@ interface ExpenseItem {
 }
 
 export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [expenses] = useState<ExpenseItem[]>([
+  const [expenses, setExpenses] = useState<ExpenseItem[]>([
     {
       id: 'EXP-401',
       category: 'Dairy & Ice Blocks',
@@ -64,6 +66,65 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
     },
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null);
+  const [deleteExpenseId, setDeleteExpenseId] = useState<string | null>(null);
+
+  const [newExpense, setNewExpense] = useState({
+    category: 'Dairy & Ice Blocks' as ExpenseItem['category'],
+    description: '',
+    eventLinked: '',
+    paidTo: '',
+    amount: 1000,
+    paymentMode: 'Cash Petty' as ExpenseItem['paymentMode'],
+    recordedBy: 'Supervisor',
+  });
+
+  const handleAddExpense = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newExpense.description.trim()) return;
+
+    const created: ExpenseItem = {
+      id: `EXP-${expenses.length + 401}`,
+      category: newExpense.category,
+      description: newExpense.description,
+      eventLinked: newExpense.eventLinked || 'General Kitchen Operations',
+      paidTo: newExpense.paidTo || 'Vendor Spot Payment',
+      amount: Number(newExpense.amount) || 0,
+      paymentMode: newExpense.paymentMode,
+      recordedBy: newExpense.recordedBy || 'Manager',
+      timestamp: 'Just now',
+    };
+
+    setExpenses(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewExpense({
+      category: 'Dairy & Ice Blocks',
+      description: '',
+      eventLinked: '',
+      paidTo: '',
+      amount: 1000,
+      paymentMode: 'Cash Petty',
+      recordedBy: 'Supervisor',
+    });
+    onNotify?.(`Petty cash voucher for ₹${created.amount} logged!`);
+  };
+
+  const handleUpdateExpense = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingExpense) return;
+
+    setExpenses(prev => prev.map(item => item.id === editingExpense.id ? editingExpense : item));
+    setEditingExpense(null);
+    onNotify?.(`Expense voucher ${editingExpense.id} updated!`);
+  };
+
+  const handleDeleteExpense = (id: string) => {
+    setExpenses(prev => prev.filter(item => item.id !== id));
+    setDeleteExpenseId(null);
+    onNotify?.(`Expense voucher ${id} deleted.`);
+  };
+
   const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   return (
@@ -80,7 +141,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('Logged new petty cash expense voucher!')}
+            onClick={() => setShowAddModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -117,7 +178,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
       <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
         <h3 className="font-extrabold text-sm text-[#1E1B4B]">Recent Daily Expense Vouchers</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
               <tr>
                 <th className="p-3 font-bold">Voucher ID</th>
@@ -127,6 +188,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
                 <th className="p-3 font-bold text-right">Amount</th>
                 <th className="p-3 font-bold text-center">Payment Mode</th>
                 <th className="p-3 font-bold">Recorded By</th>
+                <th className="p-3 font-bold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -148,12 +210,285 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
                     </span>
                   </td>
                   <td className="p-3 text-gray-500 text-[11px]">{e.recordedBy}</td>
+                  <td className="p-3 text-right whitespace-nowrap">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingExpense(e)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit Voucher"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteExpenseId(e.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Delete Voucher"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Expense Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddExpense} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Log Petty Cash Expense</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Expense Category</label>
+                <select
+                  value={newExpense.category}
+                  onChange={e => setNewExpense({ ...newExpense, category: e.target.value as ExpenseItem['category'] })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                >
+                  <option value="Dairy & Ice Blocks">Dairy & Ice Blocks</option>
+                  <option value="Cooking Gas & Fuel">Cooking Gas & Fuel</option>
+                  <option value="Event Labor Bhatta">Event Labor Bhatta</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Cleaning & Sundries">Cleaning & Sundries</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Description / Item Details</label>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder="e.g. 4 Commercial Ice Blocks (200kg) for mocktail counter"
+                  value={newExpense.description}
+                  onChange={e => setNewExpense({ ...newExpense, description: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Amount (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={newExpense.amount}
+                    onChange={e => setNewExpense({ ...newExpense, amount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Payment Mode</label>
+                  <select
+                    value={newExpense.paymentMode}
+                    onChange={e => setNewExpense({ ...newExpense, paymentMode: e.target.value as ExpenseItem['paymentMode'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Cash Petty">Cash Petty</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Company Card">Company Card</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Paid To (Vendor/Person)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Shankar Ice Depot"
+                    value={newExpense.paidTo}
+                    onChange={e => setNewExpense({ ...newExpense, paidTo: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Linked Event / Function</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Srikanth Wedding"
+                    value={newExpense.eventLinked}
+                    onChange={e => setNewExpense({ ...newExpense, eventLinked: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800"
+              >
+                Log Expense
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Expense Modal */}
+      {editingExpense && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateExpense} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Expense Voucher ({editingExpense.id})</h3>
+              <button
+                type="button"
+                onClick={() => setEditingExpense(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Category</label>
+                <select
+                  value={editingExpense.category}
+                  onChange={e => setEditingExpense({ ...editingExpense, category: e.target.value as ExpenseItem['category'] })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                >
+                  <option value="Dairy & Ice Blocks">Dairy & Ice Blocks</option>
+                  <option value="Cooking Gas & Fuel">Cooking Gas & Fuel</option>
+                  <option value="Event Labor Bhatta">Event Labor Bhatta</option>
+                  <option value="Transportation">Transportation</option>
+                  <option value="Cleaning & Sundries">Cleaning & Sundries</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Description</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingExpense.description}
+                  onChange={e => setEditingExpense({ ...editingExpense, description: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Amount (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingExpense.amount}
+                    onChange={e => setEditingExpense({ ...editingExpense, amount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Payment Mode</label>
+                  <select
+                    value={editingExpense.paymentMode}
+                    onChange={e => setEditingExpense({ ...editingExpense, paymentMode: e.target.value as ExpenseItem['paymentMode'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Cash Petty">Cash Petty</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Company Card">Company Card</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Paid To</label>
+                  <input
+                    type="text"
+                    value={editingExpense.paidTo}
+                    onChange={e => setEditingExpense({ ...editingExpense, paidTo: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Linked Event</label>
+                  <input
+                    type="text"
+                    value={editingExpense.eventLinked}
+                    onChange={e => setEditingExpense({ ...editingExpense, eventLinked: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingExpense(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Voucher
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteExpenseId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Delete Expense Voucher?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete this expense record? This will adjust your daily cash out totals.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteExpenseId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteExpense(deleteExpenseId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Calendar, CheckCircle2, Search, Plus, Tag, 
-  Utensils, Users, DollarSign, ArrowRight, ShieldCheck, Download
+  Utensils, Users, DollarSign, ArrowRight, ShieldCheck, Download, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface MealPlan {
@@ -18,7 +18,9 @@ interface MealPlan {
 
 export const LunchPlans: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [showModal, setShowModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<MealPlan | null>(null);
+  const [deletePlanId, setDeletePlanId] = useState<string | null>(null);
 
   const [plans, setPlans] = useState<MealPlan[]>([
     {
@@ -49,232 +51,383 @@ export const LunchPlans: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
       duration: 'Monthly (22 Days)',
       dietType: 'Diet / High Protein',
       mealTiming: 'Lunch Only',
-      price: 2850,
-      perMealCost: 129,
-      activeSubscribers: 18,
-      features: ['Foxtail/Jowar Roti', 'Sprouted Moong Salad', 'Grilled Paneer / Tofu', 'Low Oil Dal']
+      price: 3600,
+      perMealCost: 163,
+      activeSubscribers: 28,
+      features: ['Foxtail / Kodo Millet Bowl', 'Grilled Tofu / Paneer Tikka', 'Sprouted Moong Salad', 'Flaxseed Raita']
     },
     {
       id: 'PLN-04',
-      name: 'Techie Dual Combo (Lunch + Dinner)',
+      name: 'South Indian Andhra Traditional Thali',
       duration: 'Monthly (26 Days)',
-      dietType: 'Pure Veg',
-      mealTiming: 'Lunch + Dinner',
-      price: 5200,
-      perMealCost: 100,
-      activeSubscribers: 12,
-      features: ['Both Lunch (12:30 PM) & Dinner (08:00 PM)', 'No Cook Hassle', 'Weekend flexibility']
+      dietType: 'South Indian Traditional',
+      mealTiming: 'Lunch Only',
+      price: 2900,
+      perMealCost: 111,
+      activeSubscribers: 45,
+      features: ['Authentic Pappu & Pulusu', '2 Veg Curries + Fry', 'Ghee + Podi + Appadam', 'Fresh Curd & Majjiga']
     }
   ]);
 
-  const [newName, setNewName] = useState('');
-  const [newDiet, setNewDiet] = useState<'Pure Veg' | 'Non-Veg (3 Days/wk)' | 'Diet / High Protein'>('Pure Veg');
-  const [newPrice, setNewPrice] = useState(2500);
+  const [formData, setFormData] = useState<Partial<MealPlan>>({
+    name: '',
+    duration: 'Monthly (22 Days)',
+    dietType: 'Pure Veg',
+    mealTiming: 'Lunch Only',
+    price: 2500,
+    perMealCost: 115,
+    activeSubscribers: 10,
+    features: ['3 Phulkas', 'Dal Tadka', 'Seasonal Sabzi', 'Curd & Salad'],
+  });
 
-  const handleCreatePlan = (e: React.FormEvent) => {
+  const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName) return;
+    if (!formData.name) return;
     const newP: MealPlan = {
       id: `PLN-0${plans.length + 1}`,
-      name: newName,
-      duration: 'Monthly (22 Days)',
-      dietType: newDiet as any,
-      mealTiming: 'Lunch Only',
-      price: newPrice,
-      perMealCost: Math.round(newPrice / 22),
-      activeSubscribers: 0,
-      features: ['Fresh Daily Delivery', 'Customizable Roti/Rice split', 'Pause anytime']
+      name: formData.name || '',
+      duration: formData.duration as any || 'Monthly (22 Days)',
+      dietType: formData.dietType as any || 'Pure Veg',
+      mealTiming: formData.mealTiming as any || 'Lunch Only',
+      price: Number(formData.price) || 2500,
+      perMealCost: Number(formData.perMealCost) || 115,
+      activeSubscribers: Number(formData.activeSubscribers) || 0,
+      features: Array.isArray(formData.features) ? formData.features : ['Wholesome Meal', 'Fresh Daily'],
     };
     setPlans([...plans, newP]);
-    setShowModal(false);
-    setNewName('');
-    onNotify?.(`Subscription plan "${newName}" published to subscriber catalog!`);
+    setShowAddModal(false);
+    onNotify?.(`Meal plan ${newP.name} created!`);
+    setFormData({
+      name: '',
+      duration: 'Monthly (22 Days)',
+      dietType: 'Pure Veg',
+      mealTiming: 'Lunch Only',
+      price: 2500,
+      perMealCost: 115,
+      activeSubscribers: 10,
+      features: ['3 Phulkas', 'Dal Tadka', 'Seasonal Sabzi', 'Curd & Salad'],
+    });
   };
 
-  const filtered = plans.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const handleEditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPlan) return;
+    setPlans(plans.map(p => p.id === editingPlan.id ? editingPlan : p));
+    onNotify?.(`Plan ${editingPlan.name} updated!`);
+    setEditingPlan(null);
+  };
+
+  const handleDelete = () => {
+    if (!deletePlanId) return;
+    setPlans(plans.filter(p => p.id !== deletePlanId));
+    onNotify?.(`Plan ${deletePlanId} deleted!`);
+    setDeletePlanId(null);
+  };
+
+  const filtered = plans.filter(p => 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.dietType.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
-      {/* Title Card */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* Top Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-purple-50 text-[#5B21B6]">
-              <Calendar className="w-5 h-5" />
-            </span>
-            <h2 className="text-lg font-extrabold text-gray-900">Subscription Packages & Pricing Slabs</h2>
-          </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Configurable corporate and homestyle meal packages with per-meal deduction rules.
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Recurring Subscriptions</span>
+          <h2 className="text-xl font-extrabold text-[#1E1B4B] mt-0.5">Tiffin Subscription Plans & Pricing</h2>
+          <p className="text-xs text-[#64748B]">
+            Configure fixed 22-day corporate packages, calorie-counted bowls, trial days and auto-debit pricing.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('Exported subscription pricing menu for IT tech parks!')}
-            className="px-3.5 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-gray-500" />
-            <span>Plan Brochure</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>Create Plan</span>
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Active Subscriptions</span>
-          <div className="text-xl font-extrabold text-gray-900 mt-1">
-            {plans.reduce((sum, p) => sum + p.activeSubscribers, 0)} Subscribers
-          </div>
-          <span className="text-[11px] text-emerald-700 font-bold">+14% Growth</span>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Available Plans</span>
+          <p className="text-2xl font-black text-[#5B21B6] mt-1">{plans.length} Tiers</p>
+          <span className="text-[11px] text-emerald-600 font-semibold">100% Active</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Monthly Run Rate</span>
-          <div className="text-xl font-extrabold text-[#5B21B6] mt-1">
-            ₹{plans.reduce((sum, p) => sum + (p.price * p.activeSubscribers), 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">Prepaid Recurring</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Total Plan Members</span>
+          <p className="text-2xl font-black text-gray-900 mt-1">
+            {plans.reduce((acc, p) => acc + p.activeSubscribers, 0)} Subscribers
+          </p>
+          <span className="text-[11px] text-gray-500">Across 4 tech parks</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Average Per-Meal Realization</span>
-          <div className="text-xl font-extrabold text-gray-900 mt-1">₹118 / Dabba</div>
-          <span className="text-[11px] text-emerald-700 font-bold">Healthy 38% Gross Margin</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Average Monthly Ticket</span>
+          <p className="text-2xl font-black text-emerald-600 mt-1">₹3,025 / Sub</p>
+          <span className="text-[11px] text-gray-500">Includes thermal packaging</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Weekend Skip Rate</span>
-          <div className="text-xl font-extrabold text-amber-600 mt-1">82% Opt-Out</div>
-          <span className="text-[11px] text-gray-400">Corporate Mon-Fri Focus</span>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Cost Per Meal Average</span>
+          <p className="text-2xl font-black text-blue-600 mt-1">₹132 / Box</p>
+          <span className="text-[11px] text-blue-700 font-medium">Balanced margin</span>
         </div>
       </div>
 
-      {/* Search Bar */}
+      {/* Search Input */}
       <div className="relative w-full sm:w-80">
-        <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
         <input
           type="text"
-          placeholder="Search subscription plans..."
+          placeholder="Search meal plan by name or diet type..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+          className="w-full pl-9 pr-4 py-2 bg-white rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-[#5B21B6]"
         />
       </div>
 
       {/* Plans Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map(p => (
-          <div key={p.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-4 hover:border-purple-300 transition">
-            <div className="flex justify-between items-start">
+        {filtered.map((plan) => (
+          <div key={plan.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
+            <div className="flex items-start justify-between">
               <div>
-                <span className="text-[10px] font-extrabold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {p.id} • {p.duration}
+                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                  {plan.id} • {plan.duration}
                 </span>
-                <h3 className="font-extrabold text-sm text-gray-900 mt-1.5">{p.name}</h3>
+                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{plan.name}</h3>
+                <p className="text-xs text-gray-500 font-medium">{plan.dietType} • {plan.mealTiming}</p>
               </div>
-              <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                p.dietType === 'Pure Veg' ? 'bg-emerald-100 text-emerald-800' :
-                p.dietType === 'Non-Veg (3 Days/wk)' ? 'bg-red-100 text-red-800' :
-                'bg-purple-100 text-[#5B21B6]'
-              }`}>
-                {p.dietType}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-black text-[#5B21B6]">₹{plan.price}</span>
+                <button
+                  type="button"
+                  onClick={() => setEditingPlan(plan)}
+                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                  title="Edit Plan"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeletePlanId(plan.id)}
+                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
+                  title="Delete Plan"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-gray-900">₹{p.price.toLocaleString('en-IN')}</span>
-              <span className="text-xs text-gray-500">/ month (~₹{p.perMealCost}/meal)</span>
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
+              <span className="font-bold text-gray-700 block text-[11px]">Included Features:</span>
+              <ul className="space-y-1">
+                {plan.features.map((f, i) => (
+                  <li key={i} className="flex items-center gap-1.5 text-gray-600">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="bg-gray-50 rounded-xl p-3 border border-gray-100 space-y-1.5">
-              <div className="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider">Included Thali Inclusions:</div>
-              {p.features.map((f, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 text-xs text-gray-700">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>{f}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex justify-between items-center text-xs pt-2 border-t border-gray-100">
-              <span className="text-gray-500 font-medium">
-                Active Enrolled: <span className="font-extrabold text-gray-900">{p.activeSubscribers} Subscribed</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => onNotify?.(`Plan details WhatsApp link copied for ${p.name}!`)}
-                className="text-[#5B21B6] hover:text-[#4C1D95] font-bold text-xs cursor-pointer"
-              >
-                Share Link
-              </button>
+            <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
+              <div>
+                <span className="text-gray-400 block text-[10px]">Per Meal Cost</span>
+                <span className="font-extrabold text-gray-900">₹{plan.perMealCost} / meal</span>
+              </div>
+              <div>
+                <span className="text-gray-400 block text-[10px]">Active Subscribers</span>
+                <span className="font-extrabold text-[#5B21B6]">{plan.activeSubscribers} Users</span>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Modal: Create Plan */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900">Create Subscription Package</h3>
-            <form onSubmit={handleCreatePlan} className="space-y-3">
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Create Meal Plan</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAddSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Package Name</label>
+                <label className="font-bold text-gray-700 block mb-1">Plan Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. South Indian Traditional Lunch"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                  placeholder="e.g. Keto High-Protein Plan"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Diet Style</label>
-                <select
-                  value={newDiet}
-                  onChange={(e) => setNewDiet(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
-                >
-                  <option value="Pure Veg">Pure Veg</option>
-                  <option value="Non-Veg (3 Days/wk)">Non-Veg (3 Days/wk)</option>
-                  <option value="Diet / High Protein">Diet / High Protein</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Duration</label>
+                  <select
+                    value={formData.duration}
+                    onChange={(e) => setFormData({ ...formData, duration: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="Weekly (5 Days)">Weekly (5 Days)</option>
+                    <option value="Monthly (22 Days)">Monthly (22 Days)</option>
+                    <option value="Monthly (26 Days)">Monthly (26 Days)</option>
+                    <option value="Daily Trial">Daily Trial</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Diet Type</label>
+                  <select
+                    value={formData.dietType}
+                    onChange={(e) => setFormData({ ...formData, dietType: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="Pure Veg">Pure Veg</option>
+                    <option value="Non-Veg (3 Days/wk)">Non-Veg (3 Days/wk)</option>
+                    <option value="Diet / High Protein">Diet / High Protein</option>
+                    <option value="South Indian Traditional">South Indian Traditional</option>
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Monthly Subscription Fee (₹)</label>
-                <input
-                  type="number"
-                  value={newPrice}
-                  onChange={(e) => setNewPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Price (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Per Meal Cost (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.perMealCost}
+                    onChange={(e) => setFormData({ ...formData, perMealCost: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
               </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl hover:bg-[#4C1D95] cursor-pointer"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
                 >
-                  Save Package
+                  Save Plan
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingPlan && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b pb-3">
+              <h3 className="font-black text-lg text-gray-900">Edit Plan ({editingPlan.name})</h3>
+              <button onClick={() => setEditingPlan(null)} className="text-gray-400 hover:text-gray-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleEditSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Plan Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingPlan.name}
+                  onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
+                  className="w-full border rounded-lg p-2 font-medium"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Price (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingPlan.price}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, price: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Per Meal Cost (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingPlan.perMealCost}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, perMealCost: Number(e.target.value) })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => setEditingPlan(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold shadow-xs"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletePlanId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-black text-lg text-gray-900">Delete Plan</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove plan <span className="font-bold text-gray-900">{deletePlanId}</span>?
+            </p>
+            <div className="flex justify-end gap-2 pt-3">
+              <button
+                type="button"
+                onClick={() => setDeletePlanId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600 hover:bg-gray-50 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-xs"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

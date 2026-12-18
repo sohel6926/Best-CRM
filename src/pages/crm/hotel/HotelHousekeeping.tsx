@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Sparkles, CheckCircle2, Clock, AlertCircle, 
-  User, RefreshCw, BedDouble, ShieldAlert, ArrowRight
+  User, RefreshCw, BedDouble, ShieldAlert, ArrowRight, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface HousekeepingRoom {
   roomNo: string;
@@ -16,6 +17,54 @@ interface HousekeepingRoom {
 }
 
 export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRoom, setEditingRoom] = useState<HousekeepingRoom | null>(null);
+  const [deleteRoomNo, setDeleteRoomNo] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<HousekeepingRoom>>({
+    roomNo: '',
+    floor: '1st Floor',
+    type: 'Executive Suite',
+    cleanStatus: 'Vacant Clean (Ready)',
+    assignedMaid: 'Sunita Bai',
+    linenStatus: 'Changed',
+    minibarStatus: 'Replenished',
+    lastCleanedTime: 'Just Now'
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.roomNo) return;
+    const newR: HousekeepingRoom = {
+      roomNo: formData.roomNo,
+      floor: formData.floor || '1st Floor',
+      type: formData.type || 'Deluxe AC',
+      cleanStatus: (formData.cleanStatus as any) || 'Vacant Clean (Ready)',
+      assignedMaid: formData.assignedMaid || 'Housekeeping Staff',
+      linenStatus: (formData.linenStatus as any) || 'Changed',
+      minibarStatus: (formData.minibarStatus as any) || 'Replenished',
+      lastCleanedTime: 'Just Now'
+    };
+    setRooms([newR, ...rooms]);
+    setShowAddModal(false);
+    onNotify?.("Room housekeeping duty added!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRoom) return;
+    setRooms(prev => prev.map(r => r.roomNo === editingRoom.roomNo ? editingRoom : r));
+    setEditingRoom(null);
+    onNotify?.("Housekeeping status updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteRoomNo) return;
+    setRooms(prev => prev.filter(r => r.roomNo !== deleteRoomNo));
+    setDeleteRoomNo(null);
+    onNotify?.("Room turnover entry removed!");
+  };
+
   const [rooms, setRooms] = useState<HousekeepingRoom[]>([
     { roomNo: '101', floor: '1st Floor', type: 'Executive Suite', cleanStatus: 'Occupied Clean', assignedMaid: 'Sunita Bai', linenStatus: 'Changed', minibarStatus: 'Replenished', lastCleanedTime: 'Today 11:30 AM' },
     { roomNo: '102', floor: '1st Floor', type: 'Executive Suite', cleanStatus: 'Vacant Clean (Ready)', assignedMaid: 'Sunita Bai', linenStatus: 'Changed', minibarStatus: 'Replenished', lastCleanedTime: 'Today 01:15 PM' },
@@ -63,7 +112,13 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
         >
           Print Maid Assignment Sheet
         </button>
-      </div>
+      
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+        >
+          <Plus className="w-4 h-4" /> Add Room Task
+        </button></div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -95,7 +150,7 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
       {/* Room Turnover Table */}
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Room & Type</th>
@@ -138,23 +193,154 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
                   </td>
                   <td className="py-3.5 px-4 text-gray-500">{r.lastCleanedTime}</td>
                   <td className="py-3.5 px-4 text-right">
-                    {r.cleanStatus === 'Vacant Dirty' ? (
+                    <div className="flex items-center justify-end gap-1.5">
+                      {r.cleanStatus === 'Vacant Dirty' ? (
+                        <button 
+                          onClick={() => markClean(r.roomNo)}
+                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm"
+                        >
+                          Mark Ready
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-gray-400 font-semibold">Done</span>
+                      )}
                       <button 
-                        onClick={() => markClean(r.roomNo)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm"
+                        onClick={() => setEditingRoom(r)}
+                        className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                        title="Edit Room"
                       >
-                        Mark Ready
+                        <Edit3 className="w-3.5 h-3.5" />
                       </button>
-                    ) : (
-                      <span className="text-[11px] text-gray-400 font-semibold">Done</span>
-                    )}
+                      <button 
+                        onClick={() => setDeleteRoomNo(r.roomNo)}
+                        className="p-1 text-red-500 hover:bg-red-50 rounded"
+                        title="Delete Room"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Add Room Turnover Assignment</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomNo || ''} onChange={e => setFormData({ ...formData, roomNo: e.target.value })} placeholder="e.g. 305" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Floor</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.floor || ''} onChange={e => setFormData({ ...formData, floor: e.target.value })} placeholder="3rd Floor" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Type</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.type || ''} onChange={e => setFormData({ ...formData, type: e.target.value })} placeholder="Deluxe AC" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Assigned Housekeeper</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.assignedMaid || ''} onChange={e => setFormData({ ...formData, assignedMaid: e.target.value })} placeholder="Maid Name" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Status</label>
+                <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.cleanStatus} onChange={e => setFormData({ ...formData, cleanStatus: e.target.value as any })}>
+                  <option value="Vacant Clean (Ready)">Vacant Clean (Ready)</option>
+                  <option value="Vacant Dirty">Vacant Dirty</option>
+                  <option value="Occupied Clean">Occupied Clean</option>
+                  <option value="DND (Do Not Disturb)">DND (Do Not Disturb)</option>
+                  <option value="Out of Order">Out of Order</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Add Room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingRoom && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Room {editingRoom.roomNo}</h3>
+              <button onClick={() => setEditingRoom(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Cleaning Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.cleanStatus} onChange={e => setEditingRoom({ ...editingRoom, cleanStatus: e.target.value as any })}>
+                    <option value="Vacant Clean (Ready)">Vacant Clean (Ready)</option>
+                    <option value="Vacant Dirty">Vacant Dirty</option>
+                    <option value="Occupied Clean">Occupied Clean</option>
+                    <option value="DND (Do Not Disturb)">DND (Do Not Disturb)</option>
+                    <option value="Out of Order">Out of Order</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Assigned Housekeeper</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.assignedMaid} onChange={e => setEditingRoom({ ...editingRoom, assignedMaid: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Linen Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.linenStatus} onChange={e => setEditingRoom({ ...editingRoom, linenStatus: e.target.value as any })}>
+                    <option value="Changed">Changed</option>
+                    <option value="Needs Fresh Linen">Needs Fresh Linen</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Minibar Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.minibarStatus} onChange={e => setEditingRoom({ ...editingRoom, minibarStatus: e.target.value as any })}>
+                    <option value="Replenished">Replenished</option>
+                    <option value="Needs Restock">Needs Restock</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingRoom(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Update Room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteRoomNo && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Remove Room {deleteRoomNo}?</h3>
+            <p className="text-xs text-gray-500 mt-1">This room will be removed from active turnover tracking.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteRoomNo(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Remove</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   BarChart3, TrendingUp, Users, CreditCard, ShieldCheck, 
-  Download, Printer, ArrowUpRight, ArrowDownRight, Filter, Calendar
+  Download, Printer, ArrowUpRight, ArrowDownRight, Filter, Calendar, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [selectedMonth, setSelectedMonth] = useState('November 2026');
@@ -16,13 +17,55 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   ];
 
   // Aging report data
-  const agingDues = [
-    { name: 'Karthik Raja', room: 'Room 102 - Bed A', days: '23 Days', amount: 13380, severity: 'High' },
-    { name: 'Vamsi Krishna', room: 'Room 204 - Bed B', days: '18 Days', amount: 8900, severity: 'Medium' },
-    { name: 'Pranay Kumar', room: 'Room 305 - Bed A', days: '14 Days', amount: 7200, severity: 'Medium' },
-    { name: 'Siddharth Rao', room: 'Room 101 - Bed B', days: '9 Days', amount: 8500, severity: 'Low' },
-    { name: 'Deepak Reddy', room: 'Room 208 - Bed C', days: '6 Days', amount: 6200, severity: 'Low' }
-  ];
+  const [duesList, setDuesList] = useState([
+    { id: 'due-1', name: 'Karthik Raja', room: 'Room 102 - Bed A', days: '23 Days', amount: 13380, severity: 'High' },
+    { id: 'due-2', name: 'Vamsi Krishna', room: 'Room 204 - Bed B', days: '18 Days', amount: 8900, severity: 'Medium' },
+    { id: 'due-3', name: 'Pranay Kumar', room: 'Room 305 - Bed A', days: '14 Days', amount: 7200, severity: 'Medium' },
+    { id: 'due-4', name: 'Siddharth Rao', room: 'Room 101 - Bed B', days: '9 Days', amount: 8500, severity: 'Low' },
+    { id: 'due-5', name: 'Deepak Reddy', room: 'Room 208 - Bed C', days: '6 Days', amount: 6200, severity: 'Low' }
+  ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingDue, setEditingDue] = useState<any | null>(null);
+  const [deleteDueId, setDeleteDueId] = useState<string | null>(null);
+
+  const [newDueName, setNewDueName] = useState('');
+  const [newDueRoom, setNewDueRoom] = useState('');
+  const [newDueDays, setNewDueDays] = useState('5 Days');
+  const [newDueAmount, setNewDueAmount] = useState(5000);
+
+  const handleAddDue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDueName || !newDueRoom) return;
+    const newEntry = {
+      id: `due-${Date.now()}`,
+      name: newDueName,
+      room: newDueRoom,
+      days: newDueDays,
+      amount: newDueAmount,
+      severity: newDueAmount > 10000 ? 'High' : 'Medium'
+    };
+    setDuesList([newEntry, ...duesList]);
+    setShowAddModal(false);
+    setNewDueName('');
+    setNewDueRoom('');
+    onNotify?.("Overdue entry recorded successfully!");
+  };
+
+  const handleUpdateDue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDue) return;
+    setDuesList(prev => prev.map(d => d.id === editingDue.id ? editingDue : d));
+    setEditingDue(null);
+    onNotify?.("Overdue entry updated successfully!");
+  };
+
+  const handleDeleteDue = () => {
+    if (!deleteDueId) return;
+    setDuesList(prev => prev.filter(d => d.id !== deleteDueId));
+    setDeleteDueId(null);
+    onNotify?.("Overdue record settled/removed!");
+  };
 
   // Room category occupancy breakdown
   const roomBreakdown = [
@@ -58,6 +101,14 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
             <option value="October 2026">October 2026</option>
             <option value="September 2026">September 2026</option>
           </select>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-3.5 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Overdue</span>
+          </button>
           <button
             type="button"
             onClick={() => onNotify?.('Hostel monthly financial report exported to Excel CSV!')}
@@ -96,7 +147,7 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <PaginatedTable className="w-full text-left text-xs">
               <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase text-[10px] border-b border-gray-100">
                 <tr>
                   <th className="px-3 py-2.5">Room Category</th>
@@ -125,7 +176,7 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </PaginatedTable>
           </div>
         </div>
 
@@ -137,20 +188,28 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
 
           <div className="space-y-2.5">
-            {agingDues.map((d, idx) => (
-              <div key={idx} className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between text-xs">
+            {duesList.map((d) => (
+              <div key={d.id} className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between text-xs">
                 <div>
                   <div className="font-extrabold text-gray-900">{d.name}</div>
                   <div className="text-[11px] text-gray-500">{d.room} • Overdue {d.days}</div>
                 </div>
-                <div className="text-right">
-                  <div className="font-extrabold text-red-600">₹{d.amount.toLocaleString('en-IN')}</div>
-                  <button
-                    type="button"
-                    onClick={() => onNotify?.(`WhatsApp late rent reminder sent to ${d.name}!`)}
-                    className="text-[10px] text-[#5B21B6] font-extrabold hover:underline cursor-pointer"
-                  >
-                    Send Notice
+                <div className="text-right flex items-center gap-2">
+                  <div>
+                    <div className="font-extrabold text-red-600">₹{d.amount.toLocaleString('en-IN')}</div>
+                    <button
+                      type="button"
+                      onClick={() => onNotify?.(`WhatsApp late rent reminder sent to ${d.name}!`)}
+                      className="text-[10px] text-[#5B21B6] font-extrabold hover:underline cursor-pointer"
+                    >
+                      Send Notice
+                    </button>
+                  </div>
+                  <button onClick={() => setEditingDue(d)} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Edit">
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => setDeleteDueId(d.id)} className="p-1 text-red-500 hover:bg-red-50 rounded" title="Remove">
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -158,6 +217,95 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Add Overdue Rent Ledger Entry</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleAddDue} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Resident Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={newDueName} onChange={e => setNewDueName(e.target.value)} placeholder="e.g. Rahul Sharma" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room / Bed</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={newDueRoom} onChange={e => setNewDueRoom(e.target.value)} placeholder="Room 201 - Bed A" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Days Overdue</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={newDueDays} onChange={e => setNewDueDays(e.target.value)} placeholder="e.g. 10 Days" />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Due Amount (₹)</label>
+                <input type="number" required className="w-full mt-1 border rounded-lg p-2 text-xs" value={newDueAmount} onChange={e => setNewDueAmount(Number(e.target.value) || 0)} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Add Entry</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingDue && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Overdue Entry</h3>
+              <button onClick={() => setEditingDue(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdateDue} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Resident Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingDue.name} onChange={e => setEditingDue({ ...editingDue, name: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room / Bed</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingDue.room} onChange={e => setEditingDue({ ...editingDue, room: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Days Overdue</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingDue.days} onChange={e => setEditingDue({ ...editingDue, days: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Due Amount (₹)</label>
+                <input type="number" required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingDue.amount} onChange={e => setEditingDue({ ...editingDue, amount: Number(e.target.value) || 0 })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingDue(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Update Entry</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteDueId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Clear Overdue Record?</h3>
+            <p className="text-xs text-gray-500 mt-1">This record will be removed from the aging dues ledger.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteDueId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteDue} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Clear</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

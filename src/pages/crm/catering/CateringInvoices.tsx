@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   FileText, Download, Printer, CheckCircle, Clock, 
-  Send, QrCode, AlertCircle, Percent, DollarSign, Share2
+  Send, QrCode, AlertCircle, Percent, DollarSign, Share2,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface MilestoneInvoice {
@@ -66,86 +67,164 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
     {
       id: 'inv-4',
       invoiceNumber: 'INV-CAT-2026-084',
-      clientName: 'Rajesh Singhania',
-      eventTitle: 'Singhania Silver Jubilee Gala (350 guests)',
-      eventDate: 'Nov 30, 2026',
-      totalDealAmount: 280000,
-      stage: 'Stage 2: Pre-Event Grocery Prep (50%)',
-      dueAmount: 140000,
-      status: 'Pending',
+      clientName: 'Anand Reddy',
+      eventTitle: 'Reddy Sangeet & Live Counters (450 guests)',
+      eventDate: 'Jan 08, 2027',
+      totalDealAmount: 380000,
+      stage: 'Stage 1: Advance Booking (20%)',
+      dueAmount: 76000,
+      status: 'Paid',
       gstApplicable: true,
-      gstRate: 18,
-      dueDate: 'Nov 27, 2026'
+      gstRate: 5,
+      dueDate: 'Nov 01, 2026'
     }
   ]);
 
-  const [selectedInvoice, setSelectedInvoice] = useState<MilestoneInvoice>(invoices[2]);
+  const [selectedInvoice, setSelectedInvoice] = useState<MilestoneInvoice>(invoices[0]);
+  const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
+  const [editingInv, setEditingInv] = useState<MilestoneInvoice | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const markPaid = (id: string) => {
-    setInvoices(prev => 
-      prev.map(inv => inv.id === id ? { ...inv, status: 'Paid' } : inv)
-    );
-    onNotify?.("Payment marked as received via UPI / Cheque");
+  const [formData, setFormData] = useState<Omit<MilestoneInvoice, 'id'>>({
+    invoiceNumber: '',
+    clientName: '',
+    eventTitle: '',
+    eventDate: '2026-12-20',
+    totalDealAmount: 500000,
+    stage: 'Stage 1: Advance Booking (20%)',
+    dueAmount: 100000,
+    status: 'Pending',
+    gstApplicable: true,
+    gstRate: 5,
+    dueDate: '2026-12-15',
+  });
+
+  const openAddModal = () => {
+    setEditingInv(null);
+    setFormData({
+      invoiceNumber: `INV-CAT-2026-0${invoices.length + 85}`,
+      clientName: '',
+      eventTitle: '',
+      eventDate: '2026-12-20',
+      totalDealAmount: 500000,
+      stage: 'Stage 1: Advance Booking (20%)',
+      dueAmount: 100000,
+      status: 'Pending',
+      gstApplicable: true,
+      gstRate: 5,
+      dueDate: '2026-12-15',
+    });
+    setModalMode('add');
   };
 
-  const totalCollected = invoices.filter(i => i.status === 'Paid').reduce((sum, i) => sum + i.dueAmount, 0);
-  const totalPending = invoices.filter(i => i.status === 'Pending').reduce((sum, i) => sum + i.dueAmount, 0);
+  const openEditModal = (inv: MilestoneInvoice) => {
+    setEditingInv(inv);
+    setFormData({
+      invoiceNumber: inv.invoiceNumber,
+      clientName: inv.clientName,
+      eventTitle: inv.eventTitle,
+      eventDate: inv.eventDate,
+      totalDealAmount: inv.totalDealAmount,
+      stage: inv.stage,
+      dueAmount: inv.dueAmount,
+      status: inv.status,
+      gstApplicable: inv.gstApplicable,
+      gstRate: inv.gstRate,
+      dueDate: inv.dueDate,
+    });
+    setModalMode('edit');
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.clientName.trim()) return;
+
+    if (modalMode === 'add') {
+      const newInv: MilestoneInvoice = {
+        id: `inv-${Date.now()}`,
+        ...formData,
+      };
+      setInvoices(prev => [newInv, ...prev]);
+      setSelectedInvoice(newInv);
+      onNotify?.(`Invoice ${newInv.invoiceNumber} created successfully!`);
+    } else if (modalMode === 'edit' && editingInv) {
+      setInvoices(prev => prev.map(i => i.id === editingInv.id ? { ...i, ...formData } : i));
+      if (selectedInvoice.id === editingInv.id) {
+        setSelectedInvoice({ ...editingInv, ...formData });
+      }
+      onNotify?.(`Invoice ${formData.invoiceNumber} updated successfully!`);
+    }
+
+    setModalMode(null);
+    setEditingInv(null);
+  };
+
+  const handleDelete = (id: string) => {
+    const inv = invoices.find(i => i.id === id);
+    setInvoices(prev => prev.filter(i => i.id !== id));
+    if (selectedInvoice.id === id) {
+      const remaining = invoices.filter(i => i.id !== id);
+      if (remaining.length > 0) setSelectedInvoice(remaining[0]);
+    }
+    setDeleteId(null);
+    onNotify?.(`Invoice ${inv?.invoiceNumber || id} removed.`);
+  };
+
+  const markPaid = (id: string) => {
+    setInvoices(prev => prev.map(inv => {
+      if (inv.id === id) {
+        onNotify?.(`Invoice ${inv.invoiceNumber} payment of ₹${inv.dueAmount.toLocaleString()} recorded!`);
+        return { ...inv, status: 'Paid' as const };
+      }
+      return inv;
+    }));
+    if (selectedInvoice.id === id) {
+      setSelectedInvoice(prev => ({ ...prev, status: 'Paid' }));
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-purple-100 text-purple-700 rounded-xl">
-            <FileText className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">Payment Stages & Invoices</h2>
-            <p className="text-sm text-gray-500">Standard catering payments: 20% Advance, 50% Before Event, 30% Final Balance</p>
-          </div>
+        <div>
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Billing & GST Milestones</span>
+          <h2 className="text-xl font-bold text-gray-900 mt-0.5">20/50/30 Milestone Billing</h2>
+          <p className="text-sm text-gray-500">20% Booking Advance • 50% Mandi Preparation • 30% Event Day Settlement</p>
         </div>
 
-        <button 
-          onClick={() => onNotify?.("Generating new payment schedule...")}
-          className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
-        >
-          + Create Payment Schedule
-        </button>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Total Advance Received</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">₹{totalCollected.toLocaleString()}</div>
-          <div className="text-[11px] text-emerald-600 mt-0.5 font-medium">Safe in bank account</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Pending Payments Due</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">₹{totalPending.toLocaleString()}</div>
-          <div className="text-[11px] text-amber-600 mt-0.5 font-medium">Due before event day</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Catering GST Tax Rate</div>
-          <div className="text-2xl font-bold text-purple-900 mt-1">5% / 18%</div>
-          <div className="text-[11px] text-purple-600 mt-0.5">HSN Code 9963 Outdoor Catering</div>
+        <div className="flex items-center gap-2">
+          <button 
+            type="button"
+            onClick={openAddModal}
+            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Invoice
+          </button>
+          <button 
+            type="button"
+            onClick={() => onNotify?.("Exported GST Tax Invoices in CSV Format")}
+            className="px-4 py-2 border border-purple-200 hover:bg-purple-50 text-[#5B21B6] rounded-xl text-xs font-semibold flex items-center gap-1.5"
+          >
+            <Download className="w-4 h-4" /> Export CSV
+          </button>
         </div>
       </div>
 
-      {/* Grid: Invoice List & Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Invoices List */}
-        <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm">
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3">Milestone Ledger</h3>
+        {/* Left: Milestone Schedule Table */}
+        <div className="lg:col-span-2 space-y-4">
+          <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+              Active Milestone Invoices ({invoices.length})
+            </h3>
+
             <div className="space-y-3">
-              {invoices.map(inv => (
+              {invoices.map((inv) => (
                 <div 
                   key={inv.id}
                   onClick={() => setSelectedInvoice(inv)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
                     selectedInvoice.id === inv.id 
                       ? 'border-purple-600 bg-purple-50/40 shadow-sm' 
                       : 'border-purple-100 bg-white hover:border-purple-200'
@@ -165,9 +244,35 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
                       <div className="text-xs text-gray-500">{inv.stage} • Due: {inv.dueDate}</div>
                     </div>
 
-                    <div className="text-right">
-                      <div className="text-base font-bold text-purple-950">₹{inv.dueAmount.toLocaleString()}</div>
-                      <div className="text-[11px] text-gray-500">+ {inv.gstRate}% GST (HSN 9963)</div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="text-base font-bold text-purple-950">₹{inv.dueAmount.toLocaleString()}</div>
+                        <div className="text-[11px] text-gray-500">+ {inv.gstRate}% GST</div>
+                      </div>
+                      <div className="flex items-center gap-1 border-l pl-2 border-gray-200">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditModal(inv);
+                          }}
+                          className="p-1 rounded-lg text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 transition"
+                          title="Edit Invoice"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteId(inv.id);
+                          }}
+                          className="p-1 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition"
+                          title="Delete Invoice"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -224,7 +329,7 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
               {selectedInvoice.status !== 'Paid' ? (
                 <button 
                   onClick={() => markPaid(selectedInvoice.id)}
-                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm"
+                  className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-sm cursor-pointer"
                 >
                   Mark Advance Received
                 </button>
@@ -236,7 +341,7 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
 
               <button 
                 onClick={() => onNotify?.(`WhatsApp invoice link sent to ${selectedInvoice.clientName}`)}
-                className="w-full py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <Share2 className="w-3.5 h-3.5" /> Send WhatsApp Invoice & QR
               </button>
@@ -244,6 +349,159 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
           </div>
         </div>
       </div>
+
+      {/* Add / Edit Invoice Modal */}
+      {modalMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleFormSubmit} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                {modalMode === 'add' ? 'Create Milestone Invoice' : `Edit Invoice: ${editingInv?.invoiceNumber}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Client Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Sunil Verma"
+                  value={formData.clientName}
+                  onChange={e => setFormData({ ...formData, clientName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Event Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Verma Royal Wedding Reception"
+                  value={formData.eventTitle}
+                  onChange={e => setFormData({ ...formData, eventTitle: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Total Deal (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.totalDealAmount}
+                    onChange={e => setFormData({ ...formData, totalDealAmount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Milestone Due (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.dueAmount}
+                    onChange={e => setFormData({ ...formData, dueAmount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Stage</label>
+                <select
+                  value={formData.stage}
+                  onChange={e => setFormData({ ...formData, stage: e.target.value as any })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                >
+                  <option value="Stage 1: Advance Booking (20%)">Stage 1: Advance Booking (20%)</option>
+                  <option value="Stage 2: Pre-Event Grocery Prep (50%)">Stage 2: Pre-Event Grocery Prep (50%)</option>
+                  <option value="Stage 3: Event Day Balance (30%)">Stage 3: Event Day Balance (30%)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  >
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Overdue">Overdue</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Due Date</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Dec 12, 2026"
+                    value={formData.dueDate}
+                    onChange={e => setFormData({ ...formData, dueDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setModalMode(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{modalMode === 'add' ? 'Save Invoice' : 'Update Invoice'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this milestone invoice? This action cannot be reversed.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(deleteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Invoice
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

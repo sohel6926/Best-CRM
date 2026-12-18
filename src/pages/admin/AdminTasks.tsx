@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   CheckSquare, Plus, Search, Filter, Clock, 
-  Calendar, CheckCircle2, AlertCircle, User, ArrowRight, Sparkles
+  Calendar, CheckCircle2, AlertCircle, User, ArrowRight, Sparkles, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface TaskItem {
@@ -19,6 +19,8 @@ export const AdminTasks: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
+  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -62,62 +64,82 @@ export const AdminTasks: React.FC = () => {
       title: 'Monthly GSTR-1 & Input Tax Credit (ITC) Reconciliation',
       priority: 'Normal',
       category: 'Financial Audit',
-      assignedTo: 'CA R. K. Sharma',
-      dueDate: 'Tomorrow',
-      completed: false,
-      notes: 'Reconcile 5% catering vs 12% pickle invoices'
-    },
-    {
-      id: 'TSK-05',
-      title: 'Call Srikanth & Deepthi Wedding Family for Food Tasting Confirmation',
-      priority: 'Normal',
-      category: 'Customer Follow-up',
-      assignedTo: 'Pooja (Sales)',
-      dueDate: 'Today, 05:00 PM',
+      assignedTo: 'K. V. Subbarao (CA)',
+      dueDate: 'Tomorrow, 05:00 PM',
       completed: true,
-      notes: 'Client confirmed 4 family members for evening tasting session'
+      notes: 'Reconcile 18% & 5% GST on wholesale pickles & catering orders'
     }
   ]);
 
-  // Modal State
-  const [newTitle, setNewTitle] = useState('');
-  const [newPriority, setNewPriority] = useState<'Urgent' | 'High' | 'Normal'>('High');
-  const [newCat, setNewCat] = useState<'Catering Event' | 'Hotel Operations' | 'Procurement' | 'Financial Audit' | 'Customer Follow-up'>('Catering Event');
-  const [newAssignee, setNewAssignee] = useState('');
-  const [newDue, setNewDue] = useState('Today, 06:00 PM');
+  const [formData, setFormData] = useState<Omit<TaskItem, 'id' | 'completed'>>({
+    title: '',
+    priority: 'High',
+    category: 'Catering Event',
+    assignedTo: '',
+    dueDate: 'Today, 05:00 PM',
+    notes: ''
+  });
 
-  const handleAddTask = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle || !newAssignee) return;
-    const newTask: TaskItem = {
-      id: `TSK-0${tasks.length + 1}`,
-      title: newTitle,
-      priority: newPriority,
-      category: newCat,
-      assignedTo: newAssignee,
-      dueDate: newDue,
-      completed: false
-    };
-    setTasks([newTask, ...tasks]);
-    setShowModal(false);
-    setNewTitle('');
-    setNewAssignee('');
-    notify(`Task "${newTitle}" created and assigned to ${newAssignee}!`);
+  const handleOpenAdd = () => {
+    setFormData({
+      title: '',
+      priority: 'High',
+      category: 'Catering Event',
+      assignedTo: '',
+      dueDate: 'Today, 05:00 PM',
+      notes: ''
+    });
+    setShowModal(true);
   };
 
-  const toggleTask = (id: string) => {
-    setTasks(tasks.map(t => {
-      if (t.id === id) {
-        const next = !t.completed;
-        notify(next ? `Task marked completed!` : `Task reopened.`);
-        return { ...t, completed: next };
-      }
-      return t;
-    }));
+  const handleOpenEdit = (t: TaskItem) => {
+    setEditingTask(t);
+    setFormData({
+      title: t.title,
+      priority: t.priority,
+      category: t.category,
+      assignedTo: t.assignedTo,
+      dueDate: t.dueDate,
+      notes: t.notes || ''
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title.trim()) return;
+    const newT: TaskItem = {
+      id: `TSK-${Math.floor(10 + Math.random() * 90)}`,
+      ...formData,
+      completed: false
+    };
+    setTasks([newT, ...tasks]);
+    setShowModal(false);
+    notify(`New task "${newT.title}" assigned to ${newT.assignedTo}`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTask || !formData.title.trim()) return;
+    setTasks(tasks.map(t => t.id === editingTask.id ? { ...t, ...formData } : t));
+    setEditingTask(null);
+    notify(`Task #${editingTask.id} updated successfully`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteTaskId) return;
+    const t = tasks.find(x => x.id === deleteTaskId);
+    setTasks(tasks.filter(x => x.id !== deleteTaskId));
+    setDeleteTaskId(null);
+    notify(`Task ${t?.id || deleteTaskId} removed.`);
+  };
+
+  const toggleComplete = (id: string) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+    notify('Task status toggled');
   };
 
   const filtered = tasks.filter(t => {
-    const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           t.assignedTo.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesPriority = priorityFilter === 'ALL' || t.priority === priorityFilter;
     return matchesSearch && matchesPriority;
@@ -125,30 +147,29 @@ export const AdminTasks: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {notification && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl shadow-xs flex items-center justify-between animate-in fade-in">
           <span>{notification}</span>
         </div>
       )}
 
-      {/* Module Title Card */}
+      {/* Header */}
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-purple-50 text-[#5B21B6]">
               <CheckSquare className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Today's Operational Task Board</h1>
+            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Operations Tasks & Shift Handover</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Priority daily checklist across wedding dispatches, mandi procurement approvals, and guest handovers.
+            Dispatch loading checklists, cold-pressed oil mandi test certifications, and cash register audits.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={handleOpenAdd}
           className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
         >
           <Plus className="w-4 h-4" />
@@ -156,43 +177,13 @@ export const AdminTasks: React.FC = () => {
         </button>
       </div>
 
-      {/* Scorecards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Today's Total Tasks</span>
-          <div className="text-xl font-extrabold text-[#1E1B4B] mt-1">{tasks.length} Checkpoints</div>
-          <span className="text-[11px] text-gray-400">All Operations Handled</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Urgent & High Priority</span>
-          <div className="text-xl font-extrabold text-red-600 mt-1">
-            {tasks.filter(t => !t.completed && (t.priority === 'Urgent' || t.priority === 'High')).length} Pending
-          </div>
-          <span className="text-[11px] text-red-700 font-bold">Action required today</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Tasks Completed</span>
-          <div className="text-xl font-extrabold text-emerald-700 mt-1">
-            {tasks.filter(t => t.completed).length} Done
-          </div>
-          <span className="text-[11px] text-emerald-700 font-bold">
-            {Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100)}% Execution Rate
-          </span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Active Staff Assignees</span>
-          <div className="text-xl font-extrabold text-[#5B21B6] mt-1">5 Leads</div>
-          <span className="text-[11px] text-gray-400">Clear Responsibility</span>
-        </div>
-      </div>
-
-      {/* Filter Bar */}
+      {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
           <input
             type="text"
-            placeholder="Search tasks or assignees..."
+            placeholder="Search task title or assignee..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
@@ -217,105 +208,103 @@ export const AdminTasks: React.FC = () => {
         </div>
       </div>
 
-      {/* Tasks List */}
-      <div className="space-y-3">
+      {/* Task Cards / Table */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map(t => (
-          <div 
-            key={t.id} 
-            className={`p-4 bg-white rounded-2xl border transition shadow-2xs flex flex-col sm:flex-row justify-between sm:items-center gap-3 ${
-              t.completed ? 'opacity-60 bg-gray-50 border-gray-200' : 'hover:border-purple-300 border-gray-200'
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <button
-                type="button"
-                onClick={() => toggleTask(t.id)}
-                className={`mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center transition cursor-pointer ${
-                  t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-gray-300 hover:border-[#5B21B6]'
-                }`}
-              >
-                {t.completed && <CheckCircle2 className="w-3.5 h-3.5" />}
-              </button>
-
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                    t.priority === 'Urgent' ? 'bg-red-100 text-red-800' :
-                    t.priority === 'High' ? 'bg-amber-100 text-amber-800' :
-                    'bg-blue-100 text-blue-800'
-                  }`}>
-                    {t.priority}
-                  </span>
-                  <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">
-                    {t.category}
-                  </span>
-                  <span className="text-[11px] font-bold text-purple-700 flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {t.dueDate}
-                  </span>
-                </div>
-
-                <h3 className={`font-extrabold text-sm ${t.completed ? 'line-through text-gray-500' : 'text-[#1E1B4B]'}`}>
+          <div key={t.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={t.completed}
+                  onChange={() => toggleComplete(t.id)}
+                  className="w-4 h-4 text-[#5B21B6] rounded border-gray-300 focus:ring-[#5B21B6] cursor-pointer"
+                />
+                <span className={`text-xs font-bold ${t.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
                   {t.title}
-                </h3>
-                {t.notes && <p className="text-xs text-gray-500">{t.notes}</p>}
+                </span>
               </div>
+              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                t.priority === 'Urgent' ? 'bg-red-100 text-red-700' :
+                t.priority === 'High' ? 'bg-amber-100 text-amber-800' :
+                'bg-blue-100 text-blue-800'
+              }`}>
+                {t.priority}
+              </span>
             </div>
 
-            <div className="flex items-center gap-3 pl-8 sm:pl-0">
-              <div className="text-right">
-                <span className="text-[10px] text-gray-400 block font-bold uppercase">Assignee</span>
-                <span className="text-xs font-extrabold text-gray-800">{t.assignedTo}</span>
+            {t.notes && (
+              <p className="text-xs text-gray-500 bg-gray-50 p-2.5 rounded-xl">
+                {t.notes}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-gray-700">{t.assignedTo}</span>
+                <span>•</span>
+                <span className="text-gray-400">{t.dueDate}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => notify(`Task reminder ping sent to ${t.assignedTo} on WhatsApp!`)}
-                className="px-2.5 py-1 text-xs font-bold text-[#5B21B6] hover:bg-purple-50 rounded-lg border border-purple-200 transition cursor-pointer"
-              >
-                Ping
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenEdit(t)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTaskId(t.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Modal: Add Task */}
-      {showModal && (
+      {/* Add / Edit Modal */}
+      {(showModal || editingTask) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900">Add Operational Task</h3>
-            <form onSubmit={handleAddTask} className="space-y-3">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingTask ? 'Edit Task' : 'New Operations Task'}</h3>
+              <button onClick={() => { setShowModal(false); setEditingTask(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingTask ? handleSaveEdit : handleSaveAdd} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Task Title</label>
+                <label className="font-bold text-gray-700">Task Title</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Inspect Kirana Mandi Loading Sheet"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={formData.title}
+                  onChange={e => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="e.g. Inspect Mandi Loading Sheet"
+                  className="w-full mt-1 p-2 border rounded-xl"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Priority</label>
+                  <label className="font-bold text-gray-700">Priority</label>
                   <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                    value={formData.priority}
+                    onChange={e => setFormData({ ...formData, priority: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
                   >
-                    <option value="Urgent">Urgent (Action Today)</option>
-                    <option value="High">High Priority</option>
+                    <option value="Urgent">Urgent</option>
+                    <option value="High">High</option>
                     <option value="Normal">Normal</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Category</label>
+                  <label className="font-bold text-gray-700">Category</label>
                   <select
-                    value={newCat}
-                    onChange={(e) => setNewCat(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                    value={formData.category}
+                    onChange={e => setFormData({ ...formData, category: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
                   >
                     <option value="Catering Event">Catering Event</option>
                     <option value="Hotel Operations">Hotel Operations</option>
@@ -325,48 +314,80 @@ export const AdminTasks: React.FC = () => {
                   </select>
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Assigned Staff Lead</label>
+                  <label className="font-bold text-gray-700">Assigned To</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Mahesh / Suresh"
-                    value={newAssignee}
-                    onChange={(e) => setNewAssignee(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                    value={formData.assignedTo}
+                    onChange={e => setFormData({ ...formData, assignedTo: e.target.value })}
+                    placeholder="e.g. Mahesh (Events Lead)"
+                    className="w-full mt-1 p-2 border rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Due Deadline</label>
+                  <label className="font-bold text-gray-700">Due Date / Time</label>
                   <input
                     type="text"
                     required
-                    placeholder="Today, 05:00 PM"
-                    value={newDue}
-                    onChange={(e) => setNewDue(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                    value={formData.dueDate}
+                    onChange={e => setFormData({ ...formData, dueDate: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
                   />
                 </div>
               </div>
-
+              <div>
+                <label className="font-bold text-gray-700">Notes / Details</label>
+                <textarea
+                  rows={2}
+                  value={formData.notes}
+                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setShowModal(false); setEditingTask(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl hover:bg-[#4C1D95] cursor-pointer"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
                 >
-                  Assign Task
+                  Save Task
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteTaskId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Task</h3>
+            <p className="text-gray-600">Remove task <span className="font-bold text-gray-900">{tasks.find(t => t.id === deleteTaskId)?.title}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTaskId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

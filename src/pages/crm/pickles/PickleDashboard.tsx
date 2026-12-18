@@ -35,7 +35,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
               className="px-4 py-2 bg-white text-[#1E1B4B] hover:bg-purple-50 font-extrabold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <Layers className="w-3.5 h-3.5 text-[#5B21B6]" />
-              <span>Ceramic Bharanis</span>
+              <span>Curing</span>
             </button>
             <button
               type="button"
@@ -43,7 +43,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Bottled Inventory</span>
+              <span>Inventory</span>
             </button>
             <button
               type="button"
@@ -51,7 +51,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-300" />
-              <span>Targets & Growth</span>
+              <span>Targets</span>
             </button>
           </div>
         </div>
@@ -167,12 +167,12 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
           <h3 className="font-extrabold text-sm text-[#1E1B4B]">Quick Operations</h3>
           <div className="space-y-2">
             {[
-              { id: 'curing', label: 'Ceramic Curing Jars', icon: Layers, desc: 'Manage clay bharanis & oil tests' },
-              { id: 'inventory', label: 'Bottled Stock & Jars', icon: Package, desc: '300g, 500g, 1kg induction sealed' },
-              { id: 'orders', label: 'Live Orders Desk', icon: ShoppingCart, desc: 'Direct consumer orders & shipping' },
-              { id: 'wholesale', label: 'Wholesale B2B', icon: Store, desc: 'Supermarkets & retail distributor POs' },
-              { id: 'non-veg', label: 'Non-Veg Kitchen', icon: Flame, desc: 'HACCP bone-dry chicken & prawn' },
-              { id: 'export', label: 'Export Consignments', icon: Plane, desc: 'USA, UK & UAE air cargo dispatches' },
+              { id: 'curing', label: 'Curing', icon: Layers, desc: 'Clay bharanis and oil tests' },
+              { id: 'inventory', label: 'Inventory', icon: Package, desc: '300g, 500g, 1kg induction jars' },
+              { id: 'orders', label: 'Orders', icon: ShoppingCart, desc: 'Direct consumer orders and dispatch' },
+              { id: 'wholesale', label: 'Wholesale', icon: Store, desc: 'Supermarkets and retail distributor POs' },
+              { id: 'non-veg', label: 'Kitchen', icon: Flame, desc: 'HACCP bone-dry chicken and prawn' },
+              { id: 'export', label: 'Exports', icon: Plane, desc: 'USA, UK, UAE air cargo' },
             ].map((tool) => {
               const Icon = tool.icon;
               return (

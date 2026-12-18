@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { 
   ShoppingCart, Plus, Search, Share2, Printer, 
-  CheckCircle2, Clock, Building2, Package, Eye
+  CheckCircle2, Clock, Building2, Package, Eye,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface PurchaseOrder {
   id: string;
@@ -85,6 +87,8 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingPO, setEditingPO] = useState<PurchaseOrder | null>(null);
+  const [deletePOId, setDeletePOId] = useState<string | null>(null);
 
   const [newPO, setNewPO] = useState({
     vendorName: '',
@@ -116,6 +120,22 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
     setPurchaseOrders(prev => [po, ...prev]);
     setShowAddModal(false);
     onNotify?.(`Purchase Order ${po.poNumber} created and sent to supplier!`);
+  };
+
+  const handleUpdatePO = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPO) return;
+
+    setPurchaseOrders(prev => prev.map(p => p.id === editingPO.id ? editingPO : p));
+    setEditingPO(null);
+    onNotify?.(`Purchase Order ${editingPO.poNumber} updated!`);
+  };
+
+  const handleDeletePO = (id: string) => {
+    const po = purchaseOrders.find(p => p.id === id);
+    setPurchaseOrders(prev => prev.filter(p => p.id !== id));
+    setDeletePOId(null);
+    onNotify?.(`Purchase Order ${po?.poNumber || id} removed.`);
   };
 
   const updatePOStatus = (id: string, status: PurchaseOrder['status']) => {
@@ -232,7 +252,7 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
       {/* Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase text-[10px]">
               <tr>
                 <th className="p-3.5">PO & Vendor</th>
@@ -312,12 +332,30 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
                       >
                         <Printer className="w-3.5 h-3.5" />
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setEditingPO(po)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                        title="Edit PO"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeletePOId(po.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                        title="Delete PO"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
@@ -416,6 +454,148 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit PO Modal */}
+      {editingPO && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdatePO} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Purchase Order ({editingPO.poNumber})</h3>
+              <button
+                type="button"
+                onClick={() => setEditingPO(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Mandi Supplier / Vendor</label>
+                <input
+                  type="text"
+                  required
+                  value={editingPO.vendorName}
+                  onChange={e => setEditingPO({ ...editingPO, vendorName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={editingPO.vendorCategory}
+                    onChange={e => setEditingPO({ ...editingPO, vendorCategory: e.target.value as PurchaseOrder['vendorCategory'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Vegetable Mandi">Vegetable Mandi</option>
+                    <option value="Poultry & Meat">Poultry & Meat</option>
+                    <option value="Dairy & Ghee">Dairy & Ghee</option>
+                    <option value="Kirana Spices">Kirana Spices</option>
+                    <option value="Gas & Fuel">Gas & Fuel</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Total Amount (₹)</label>
+                  <input
+                    type="number"
+                    value={editingPO.totalAmount}
+                    onChange={e => setEditingPO({ ...editingPO, totalAmount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={editingPO.status}
+                    onChange={e => setEditingPO({ ...editingPO, status: e.target.value as PurchaseOrder['status'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Draft">Draft</option>
+                    <option value="Issued">Issued</option>
+                    <option value="Vehicle Dispatched">Vehicle Dispatched</option>
+                    <option value="Received at Kitchen">Received at Kitchen</option>
+                    <option value="Quality Verified">Quality Verified</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Event</label>
+                  <input
+                    type="text"
+                    value={editingPO.targetEvent}
+                    onChange={e => setEditingPO({ ...editingPO, targetEvent: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Items Summary</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingPO.itemsSummary}
+                  onChange={e => setEditingPO({ ...editingPO, itemsSummary: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingPO(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletePOId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Delete Purchase Order?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove this purchase order? This action will permanently remove it from the vendor ledger.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletePOId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeletePO(deletePOId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

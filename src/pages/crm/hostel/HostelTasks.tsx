@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   CheckSquare, Clock, Plus, Search, CheckCircle2, 
-  AlertCircle, User, Phone, Share2, Printer
+  AlertCircle, User, Phone, Share2, Printer, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface HostelDailyTask {
@@ -90,6 +90,23 @@ export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingTask, setEditingTask] = useState<HostelDailyTask | null>(null);
+  const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
+
+  const handleUpdateTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTask) return;
+    setTasks(prev => prev.map(t => t.id === editingTask.id ? editingTask : t));
+    setEditingTask(null);
+    onNotify?.("Duty updated successfully!");
+  };
+
+  const handleDeleteTask = () => {
+    if (!deleteTaskId) return;
+    setTasks(prev => prev.filter(t => t.id !== deleteTaskId));
+    setDeleteTaskId(null);
+    onNotify?.("Task removed!");
+  };
 
   const [newTask, setNewTask] = useState({
     title: '',
@@ -303,6 +320,24 @@ export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
                 <Share2 className="w-3 h-3" />
                 <span>WhatsApp</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setEditingTask(task)}
+                className="p-1.5 rounded-xl text-blue-600 hover:bg-blue-50 cursor-pointer"
+                title="Edit Task"
+              >
+                <Edit3 className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDeleteTaskId(task.id)}
+                className="p-1.5 rounded-xl text-red-500 hover:bg-red-50 cursor-pointer"
+                title="Delete Task"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
           </div>
         ))}
@@ -418,6 +453,79 @@ export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Task Modal */}
+      {editingTask && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleUpdateTask} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Warden Duty</h3>
+              <button type="button" onClick={() => setEditingTask(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Task Title</label>
+                <input required className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.title} onChange={e => setEditingTask({ ...editingTask, title: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.category} onChange={e => setEditingTask({ ...editingTask, category: e.target.value as any })}>
+                    <option value="Security">Security</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Mess Hygiene">Mess Hygiene</option>
+                    <option value="Housekeeping">Housekeeping</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Due Timing</label>
+                  <input className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.dueTime} onChange={e => setEditingTask({ ...editingTask, dueTime: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Assigned Caretaker</label>
+                  <input className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.assignedStaff} onChange={e => setEditingTask({ ...editingTask, assignedStaff: e.target.value })} />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Priority</label>
+                  <select className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.urgency} onChange={e => setEditingTask({ ...editingTask, urgency: e.target.value as any })}>
+                    <option value="Normal">Normal</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Instructions / Notes</label>
+                <textarea rows={2} className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTask.notes} onChange={e => setEditingTask({ ...editingTask, notes: e.target.value })} />
+              </div>
+            </div>
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button type="button" onClick={() => setEditingTask(null)} className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800">Update Task</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Task Modal */}
+      {deleteTaskId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Duty Task?</h3>
+            <p className="text-xs text-gray-500 mt-1">This task will be deleted from today's roster.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteTaskId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteTask} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

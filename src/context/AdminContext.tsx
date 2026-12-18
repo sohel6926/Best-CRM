@@ -641,15 +641,20 @@ interface AdminContextType {
   transactions: SaleTransaction[];
   leads: LeadItem[];
   addLead: (lead: Omit<LeadItem, 'id' | 'createdAt'>) => void;
+  updateLead: (id: string, updatedFields: Partial<LeadItem>) => void;
+  deleteLead: (id: string) => void;
   updateLeadStatus: (id: string, status: LeadItem['status']) => void;
   addLeadNote: (id: string, note: string) => void;
   assignLead: (id: string, staff: string) => void;
   tickets: SupportTicket[];
+  addTicket: (ticket: Omit<SupportTicket, 'id' | 'createdAt' | 'messages'>) => void;
+  deleteTicket: (id: string) => void;
   updateTicketStatus: (id: string, status: SupportTicket['status']) => void;
   assignTicket: (id: string, staff: string) => void;
   addTicketReply: (id: string, text: string) => void;
   rules: DynamicPricingRule[];
   addRule: (r: Omit<DynamicPricingRule, 'id'>) => void;
+  updateRule: (id: string, updatedFields: Partial<DynamicPricingRule>) => void;
   toggleRule: (id: string) => void;
   deleteRule: (id: string) => void;
   priceLogs: PriceHistoryLog[];
@@ -657,6 +662,7 @@ interface AdminContextType {
   coupons: CouponItem[];
   addCoupon: (c: CouponItem) => void;
   toggleCoupon: (code: string) => void;
+  deleteCoupon: (code: string) => void;
   announcement: WebsiteAnnouncement;
   setAnnouncement: React.Dispatch<React.SetStateAction<WebsiteAnnouncement>>;
   branches: BranchItem[];
@@ -902,6 +908,18 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     logAuditAction(`New lead captured from ${lead.source}: ${lead.name} (${lead.businessType})`);
   };
 
+  const updateLead = (id: string, updatedFields: Partial<LeadItem>) => {
+    setLeads((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, ...updatedFields } : l))
+    );
+    logAuditAction(`Updated lead #${id} details`);
+  };
+
+  const deleteLead = (id: string) => {
+    setLeads((prev) => prev.filter((l) => l.id !== id));
+    logAuditAction(`Deleted lead #${id}`);
+  };
+
   const updateLeadStatus = (id: string, status: LeadItem['status']) => {
     setLeads((prev) =>
       prev.map((l) => (l.id === id ? { ...l, status } : l))
@@ -921,6 +939,22 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       prev.map((l) => (l.id === id ? { ...l, assignedTo: staff } : l))
     );
     logAuditAction(`Assigned lead #${id} to ${staff}`);
+  };
+
+  const addTicket = (ticket: Omit<SupportTicket, 'id' | 'createdAt' | 'messages'>) => {
+    const newT: SupportTicket = {
+      ...ticket,
+      id: `tkt-${Date.now().toString().slice(-4)}`,
+      createdAt: 'Just now',
+      messages: [],
+    };
+    setTickets((prev) => [newT, ...prev]);
+    logAuditAction(`Created new support ticket #${ticket.ticketNo}: ${ticket.subject}`);
+  };
+
+  const deleteTicket = (id: string) => {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
+    logAuditAction(`Deleted support ticket #${id}`);
   };
 
   const updateTicketStatus = (id: string, status: SupportTicket['status']) => {
@@ -970,6 +1004,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         return r;
       })
     );
+  };
+
+  const updateRule = (id: string, updatedFields: Partial<DynamicPricingRule>) => {
+    setRules((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, ...updatedFields } : r))
+    );
+    logAuditAction(`Updated dynamic pricing rule #${id}`);
   };
 
   const deleteRule = (id: string) => {
@@ -1022,6 +1063,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     logAuditAction(`Toggled coupon code ${code}`);
   };
 
+  const deleteCoupon = (code: string) => {
+    setCoupons((prev) => prev.filter((c) => c.code !== code));
+    logAuditAction(`Deleted coupon code ${code}`);
+  };
+
   return (
     <AdminContext.Provider
       value={{
@@ -1035,15 +1081,20 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         transactions,
         leads,
         addLead,
+        updateLead,
+        deleteLead,
         updateLeadStatus,
         addLeadNote,
         assignLead,
         tickets,
+        addTicket,
+        deleteTicket,
         updateTicketStatus,
         assignTicket,
         addTicketReply,
         rules,
         addRule,
+        updateRule,
         toggleRule,
         deleteRule,
         priceLogs,
@@ -1051,6 +1102,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         coupons,
         addCoupon,
         toggleCoupon,
+        deleteCoupon,
         announcement,
         setAnnouncement,
         branches,

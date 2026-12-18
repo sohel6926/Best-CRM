@@ -1,0 +1,299 @@
+import React, { useState } from 'react';
+import { Plus, Search, Edit3, Trash2, X, Sparkles, CheckCircle2, Clock, Layers } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
+
+export interface FieldDef {
+  key: string;
+  label: string;
+  type?: 'text' | 'number' | 'select';
+  options?: string[];
+  required?: boolean;
+}
+
+export interface ModuleConfig {
+  title: string;
+  subtitle: string;
+  addLabel: string;
+  statusOptions: string[];
+  fields: FieldDef[];
+  initialRows: Record<string, any>[];
+}
+
+function getStatusBadgeClass(status: string): string {
+  const s = status.toLowerCase();
+  if (['live', 'active', 'paid', 'settled', 'delivered', 'served', 'passed', 'achieved', 'present', 'ready', 'fresh', 'healthy', 'resolved', 'grn verified'].includes(s)) {
+    return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+  }
+  if (['prep', 'packing', 'processing', 'pending', 'low stock', 'in transit', 'late', 'cooking', 'baking', 'icing ready', 'waiting rider', 'on track', 'po issued', 'billing due', 'fefo today', 'loading'].includes(s)) {
+    return 'bg-amber-100 text-amber-800 border border-amber-200';
+  }
+  if (['cancelled', 'expired lock', 'quarantined', 'action needed', 'absent', 'disputed', 'open', 'behind', 'out of stock'].includes(s)) {
+    return 'bg-rose-100 text-rose-800 border border-rose-200';
+  }
+  return 'bg-purple-100 text-[#5B21B6] border border-purple-200';
+}
+
+export const CrmModuleBoard: React.FC<{
+  config: ModuleConfig;
+  onNotify?: (msg: string) => void;
+}> = ({ config, onNotify }) => {
+  const [rows, setRows] = useState<Record<string, any>[]>(config.initialRows);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [showModal, setShowModal] = useState(false);
+  const [editingRow, setEditingRow] = useState<Record<string, any> | null>(null);
+  const [form, setForm] = useState<Record<string, any>>({});
+
+  const openAdd = () => {
+    const initial: Record<string, any> = { status: config.statusOptions[0] || 'Active' };
+    config.fields.forEach((f) => {
+      initial[f.key] = f.type === 'number' ? 0 : f.options?.[0] || '';
+    });
+    setEditingRow(null);
+    setForm(initial);
+    setShowModal(true);
+  };
+
+  const openEdit = (row: Record<string, any>) => {
+    setEditingRow(row);
+    setForm({ ...row });
+    setShowModal(true);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingRow) {
+      setRows(rows.map((r) => (r.id === editingRow.id ? { ...editingRow, ...form } : r)));
+      onNotify?.(`Updated ${editingRow.id}`);
+    } else {
+      const next = { id: `REC-${Math.floor(100 + Math.random() * 899)}`, ...form };
+      setRows([next, ...rows]);
+      onNotify?.(`Added new record (${next.id})`);
+    }
+    setShowModal(false);
+    setEditingRow(null);
+  };
+
+  const handleDelete = (id: string) => {
+    setRows(rows.filter((r) => r.id !== id));
+    onNotify?.(`Removed ${id}`);
+  };
+
+  const filtered = rows.filter((r) => {
+    const matchStatus = statusFilter === 'ALL' || r.status === statusFilter;
+    const q = search.toLowerCase();
+    const matchSearch =
+      !q ||
+      Object.values(r).some((v) => String(v).toLowerCase().includes(q));
+    return matchStatus && matchSearch;
+  });
+
+  const primaryStatus = config.statusOptions[0] || 'Active';
+  const primaryCount = rows.filter((r) => r.status === primaryStatus).length;
+  const attentionCount = rows.filter((r) =>
+    ['pending', 'low stock', 'action needed', 'open', 'disputed', 'billing due', 'fefo today', 'late'].includes(
+      String(r.status).toLowerCase()
+    )
+  ).length;
+
+  return (
+    <div className="space-y-5">
+      {/* Rich Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#EDE9FE] shadow-xs">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#4C1D95] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-black text-[#1E1B4B]">{config.title}</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">{config.subtitle}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer self-start sm:self-auto transition"
+        >
+          <Plus className="w-4 h-4" />
+          <span>{config.addLabel}</span>
+        </button>
+      </div>
+
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="bg-white p-4 rounded-2xl border border-[#EDE9FE] shadow-2xs flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-bold uppercase text-gray-500">Total Records</span>
+            <p className="text-xl font-black text-[#1E1B4B] mt-0.5">{rows.length}</p>
+          </div>
+          <Layers className="w-5 h-5 text-[#7C3AED]" />
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-[#EDE9FE] shadow-2xs flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-bold uppercase text-gray-500">{primaryStatus}</span>
+            <p className="text-xl font-black text-emerald-600 mt-0.5">{primaryCount}</p>
+          </div>
+          <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-[#EDE9FE] shadow-2xs flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-bold uppercase text-gray-500">Needs Attention</span>
+            <p className="text-xl font-black text-amber-600 mt-0.5">{attentionCount}</p>
+          </div>
+          <Clock className="w-5 h-5 text-amber-500" />
+        </div>
+      </div>
+
+      {/* Table Card */}
+      <div className="rounded-2xl border border-[#EDE9FE] bg-white overflow-hidden shadow-xs">
+        <div className="p-4 border-b border-[#EDE9FE] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8FF]/60">
+          <div className="relative min-w-[220px]">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search records..."
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#EDE9FE] bg-white"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {['ALL', ...config.statusOptions].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                  statusFilter === st
+                    ? 'bg-[#7C3AED] text-white shadow-2xs'
+                    : 'bg-white border border-[#EDE9FE] text-gray-600 hover:bg-[#FAF8FF]'
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <PaginatedTable className="w-full text-left text-xs">
+            <thead className="bg-[#FAF8FF] border-b border-[#EDE9FE] text-[10px] font-bold uppercase text-gray-600">
+              <tr>
+                <th className="p-3.5">ID</th>
+                {config.fields.map((f) => (
+                  <th key={f.key} className="p-3.5">{f.label}</th>
+                ))}
+                <th className="p-3.5 text-center">Status</th>
+                <th className="p-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE9FE]">
+              {filtered.map((row) => (
+                <tr key={row.id} className="hover:bg-[#FAF8FF]/70 transition">
+                  <td className="p-3.5 font-mono font-bold text-[#5B21B6]">{row.id}</td>
+                  {config.fields.map((f, idx) => (
+                    <td
+                      key={f.key}
+                      className={`p-3.5 ${idx === 0 ? 'font-bold text-[#1E1B4B]' : 'font-medium text-gray-700'}`}
+                    >
+                      {f.type === 'number' && String(f.label).includes('₹')
+                        ? `₹${Number(row[f.key]).toLocaleString('en-IN')}`
+                        : row[f.key]}
+                    </td>
+                  ))}
+                  <td className="p-3.5 text-center">
+                    <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${getStatusBadgeClass(String(row.status))}`}>
+                      {row.status}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-right space-x-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(row)}
+                      className="p-1.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
+                      title="Edit"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(row.id)}
+                      className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </PaginatedTable>
+        </div>
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-[#1E1B4B]">
+                {editingRow ? `Edit ${editingRow.id}` : config.addLabel}
+              </h3>
+              <button onClick={() => setShowModal(false)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSave} className="space-y-3">
+              {config.fields.map((f) => (
+                <div key={f.key}>
+                  <label className="font-bold text-gray-700">{f.label}</label>
+                  {f.type === 'select' && f.options ? (
+                    <select
+                      value={form[f.key] || ''}
+                      onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                      className="w-full mt-1 p-2 border rounded-xl"
+                    >
+                      {f.options.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={f.type || 'text'}
+                      required={f.required !== false}
+                      value={form[f.key] ?? ''}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          [f.key]: f.type === 'number' ? Number(e.target.value) : e.target.value,
+                        })
+                      }
+                      className="w-full mt-1 p-2 border rounded-xl"
+                    />
+                  )}
+                </div>
+              ))}
+              <div>
+                <label className="font-bold text-gray-700">Status</label>
+                <select
+                  value={form.status || ''}
+                  onChange={(e) => setForm({ ...form, status: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                >
+                  {config.statusOptions.map((st) => (
+                    <option key={st} value={st}>{st}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t">
+                <button type="button" onClick={() => setShowModal(false)} className="px-4 py-2 border rounded-xl font-bold text-gray-600">
+                  Cancel
+                </button>
+                <button type="submit" className="px-4 py-2 bg-[#7C3AED] text-white rounded-xl font-bold">
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Building2, Calendar, CheckCircle2, Clock, 
-  AlertCircle, Plus, Search, Filter, ArrowRight, User
+  AlertCircle, Plus, Search, Filter, ArrowRight, User, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface RoomSlot {
@@ -18,6 +18,54 @@ interface RoomSlot {
 export const HotelTapeChart: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [selectedFloor, setSelectedFloor] = useState('All');
   const [selectedType, setSelectedType] = useState('All');
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRoom, setEditingRoom] = useState<RoomSlot | null>(null);
+  const [deleteRoomNo, setDeleteRoomNo] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<RoomSlot>>({
+    roomNo: '',
+    type: 'Executive Suite',
+    floor: '1st Floor',
+    ratePerNight: 5000,
+    status: 'Confirmed',
+    guestName: '',
+    checkInDate: 'Tonight',
+    checkOutDate: 'Tomorrow'
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.roomNo) return;
+    const newR: RoomSlot = {
+      roomNo: formData.roomNo,
+      type: (formData.type as any) || 'Deluxe AC',
+      floor: formData.floor || '1st Floor',
+      ratePerNight: Number(formData.ratePerNight) || 4000,
+      status: (formData.status as any) || 'Confirmed',
+      guestName: formData.guestName || 'Walk-In Guest',
+      checkInDate: formData.checkInDate || 'Tonight',
+      checkOutDate: formData.checkOutDate || 'Tomorrow'
+    };
+    setRooms([newR, ...rooms]);
+    setShowAddModal(false);
+    onNotify?.("Walk-in room booked successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRoom) return;
+    setRooms(prev => prev.map(r => r.roomNo === editingRoom.roomNo ? editingRoom : r));
+    setEditingRoom(null);
+    onNotify?.("Room assignment updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteRoomNo) return;
+    setRooms(prev => prev.filter(r => r.roomNo !== deleteRoomNo));
+    setDeleteRoomNo(null);
+    onNotify?.("Room assignment removed!");
+  };
 
   const [rooms, setRooms] = useState<RoomSlot[]>([
     { roomNo: '101', type: 'Executive Suite', floor: '1st Floor', ratePerNight: 5500, status: 'Occupied', guestName: 'Dr. Vikramaditya Varma', checkInDate: '24 Nov', checkOutDate: '28 Nov' },
@@ -118,8 +166,8 @@ export const HotelTapeChart: React.FC<{ onNotify?: (msg: string) => void }> = ({
           </span>
 
           <button 
-            onClick={() => onNotify?.("Direct Walk-in Reservation modal opened")}
-            className="px-3.5 py-1.5 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-lg font-bold text-xs flex items-center gap-1.5 ml-2 shadow-sm"
+            onClick={() => setShowAddModal(true)}
+            className="px-3.5 py-1.5 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-lg font-bold text-xs flex items-center gap-1.5 ml-2 shadow-sm cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> Book Walk-in
           </button>
@@ -173,17 +221,140 @@ export const HotelTapeChart: React.FC<{ onNotify?: (msg: string) => void }> = ({
                 {room.status}
               </span>
 
-              <button 
-                onClick={() => onNotify?.(`Room ${room.roomNo} folio details opened`)}
-                className="text-[#5B21B6] hover:underline font-bold flex items-center gap-1"
-              >
-                <span>Details</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button 
+                  onClick={() => onNotify?.(`Room ${room.roomNo} folio details opened`)}
+                  className="text-[#5B21B6] hover:underline font-bold flex items-center gap-1 text-[11px]"
+                >
+                  Details
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingRoom(room)}
+                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                  title="Edit Room"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteRoomNo(room.roomNo)}
+                  className="p-1 text-red-500 hover:bg-red-50 rounded"
+                  title="Delete Room"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Direct Walk-In Reservation</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomNo || ''} onChange={e => setFormData({ ...formData, roomNo: e.target.value })} placeholder="e.g. 302" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Category</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.type} onChange={e => setFormData({ ...formData, type: e.target.value as any })}>
+                    <option value="Executive Suite">Executive Suite</option>
+                    <option value="Deluxe AC">Deluxe AC</option>
+                    <option value="Premium Balcony">Premium Balcony</option>
+                    <option value="Standard Double">Standard Double</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.guestName || ''} onChange={e => setFormData({ ...formData, guestName: e.target.value })} placeholder="Guest Name" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Rate / Night (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.ratePerNight || 4000} onChange={e => setFormData({ ...formData, ratePerNight: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.status} onChange={e => setFormData({ ...formData, status: e.target.value as any })}>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cleaning in Progress">Cleaning in Progress</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Assign Room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingRoom && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Room {editingRoom.roomNo}</h3>
+              <button onClick={() => setEditingRoom(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Guest Name / Note</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.guestName || ''} onChange={e => setEditingRoom({ ...editingRoom, guestName: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Rate / Night (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.ratePerNight} onChange={e => setEditingRoom({ ...editingRoom, ratePerNight: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingRoom.status} onChange={e => setEditingRoom({ ...editingRoom, status: e.target.value as any })}>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Cleaning in Progress">Cleaning in Progress</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingRoom(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Update Room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteRoomNo && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Remove Room {deleteRoomNo}?</h3>
+            <p className="text-xs text-gray-500 mt-1">This room assignment will be deleted from the tape chart grid.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteRoomNo(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

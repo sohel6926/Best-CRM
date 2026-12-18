@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { 
   Calendar as CalendarIcon, Sparkles, Moon, Sun, 
-  CheckCircle2, AlertTriangle, Clock, Flame 
+  CheckCircle2, AlertTriangle, Clock, Flame,
+  Plus, Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface MuhurthamDate {
+  id: string;
   date: string;
   tithi: string;
   muhurthamTime: string;
@@ -14,45 +16,109 @@ interface MuhurthamDate {
   availableCapacity: number;
 }
 
+const INITIAL_DATES: MuhurthamDate[] = [
+  {
+    id: 'MUH-01',
+    date: '2026-03-04 (Wednesday)',
+    tithi: 'Phalguna Shukla Trayodashi • Uttara Phalguni Nakshatram',
+    muhurthamTime: '08:45 AM (Dhanur Lagnam)',
+    category: 'Grand Wedding Muhurtham',
+    demandLevel: 'Extreme Peak (5x Booking Demand)',
+    bookedEvents: 3,
+    availableCapacity: 0,
+  },
+  {
+    id: 'MUH-02',
+    date: '2026-03-08 (Sunday)',
+    tithi: 'Phalguna Purnima (Holi / Kamadahana)',
+    muhurthamTime: 'Evening 07:15 PM (Simha Lagnam)',
+    category: 'Grand Wedding Muhurtham',
+    demandLevel: 'High Demand',
+    bookedEvents: 2,
+    availableCapacity: 1,
+  },
+  {
+    id: 'MUH-03',
+    date: '2026-03-19 (Thursday)',
+    tithi: 'Chaitra Shuddha Padyami (Ugadi - Telugu New Year)',
+    muhurthamTime: 'Full Day Festival Sadhya & Ugadi Pachadi Feast',
+    category: 'Major Festival Feast',
+    demandLevel: 'High Demand',
+    bookedEvents: 4,
+    availableCapacity: 2,
+  },
+  {
+    id: 'MUH-04',
+    date: '2026-03-27 (Friday)',
+    tithi: 'Sri Rama Navami Celebrations',
+    muhurthamTime: '11:00 AM (Abhijit Muhurtham)',
+    category: 'Major Festival Feast',
+    demandLevel: 'High Demand',
+    bookedEvents: 3,
+    availableCapacity: 1,
+  },
+];
+
 export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [dates] = useState<MuhurthamDate[]>([
-    {
-      date: '2026-03-04 (Wednesday)',
-      tithi: 'Phalguna Shukla Trayodashi • Uttara Phalguni Nakshatram',
-      muhurthamTime: '08:45 AM (Dhanur Lagnam)',
+  const [dates, setDates] = useState<MuhurthamDate[]>(INITIAL_DATES);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingDate, setEditingDate] = useState<MuhurthamDate | null>(null);
+  const [deleteDateId, setDeleteDateId] = useState<string | null>(null);
+
+  const [newDate, setNewDate] = useState({
+    date: '',
+    tithi: '',
+    muhurthamTime: '',
+    category: 'Grand Wedding Muhurtham' as MuhurthamDate['category'],
+    demandLevel: 'High Demand' as MuhurthamDate['demandLevel'],
+    bookedEvents: 0,
+    availableCapacity: 3,
+  });
+
+  const handleAddDate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDate.date.trim()) return;
+
+    const created: MuhurthamDate = {
+      id: `MUH-0${dates.length + 1}`,
+      date: newDate.date,
+      tithi: newDate.tithi || 'Auspicious Lagnam',
+      muhurthamTime: newDate.muhurthamTime || 'Morning Auspicious Window',
+      category: newDate.category,
+      demandLevel: newDate.demandLevel,
+      bookedEvents: Number(newDate.bookedEvents) || 0,
+      availableCapacity: Number(newDate.availableCapacity) || 2,
+    };
+
+    setDates(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewDate({
+      date: '',
+      tithi: '',
+      muhurthamTime: '',
       category: 'Grand Wedding Muhurtham',
-      demandLevel: 'Extreme Peak (5x Booking Demand)',
-      bookedEvents: 3,
-      availableCapacity: 0,
-    },
-    {
-      date: '2026-03-08 (Sunday)',
-      tithi: 'Phalguna Purnima (Holi / Kamadahana)',
-      muhurthamTime: 'Evening 07:15 PM (Simha Lagnam)',
-      category: 'Grand Wedding Muhurtham',
       demandLevel: 'High Demand',
-      bookedEvents: 2,
-      availableCapacity: 1,
-    },
-    {
-      date: '2026-03-19 (Thursday)',
-      tithi: 'Chaitra Shuddha Padyami (Ugadi - Telugu New Year)',
-      muhurthamTime: 'Full Day Festival Sadhya & Ugadi Pachadi Feast',
-      category: 'Major Festival Feast',
-      demandLevel: 'High Demand',
-      bookedEvents: 4,
-      availableCapacity: 2,
-    },
-    {
-      date: '2026-03-27 (Friday)',
-      tithi: 'Sri Rama Navami Celebrations',
-      muhurthamTime: '11:00 AM (Abhijit Muhurtham)',
-      category: 'Major Festival Feast',
-      demandLevel: 'High Demand',
-      bookedEvents: 3,
-      availableCapacity: 1,
-    },
-  ]);
+      bookedEvents: 0,
+      availableCapacity: 3,
+    });
+    onNotify?.(`Muhurtham date ${created.date} added to auspicious calendar!`);
+  };
+
+  const handleUpdateDate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDate) return;
+
+    setDates(prev => prev.map(d => d.id === editingDate.id ? editingDate : d));
+    setEditingDate(null);
+    onNotify?.(`Muhurtham entry for ${editingDate.date} updated!`);
+  };
+
+  const handleDeleteDate = (id: string) => {
+    const d = dates.find(item => item.id === id);
+    setDates(prev => prev.filter(item => item.id !== id));
+    setDeleteDateId(null);
+    onNotify?.(`Muhurtham date ${d?.date || id} removed.`);
+  };
 
   return (
     <div className="space-y-6">
@@ -66,6 +132,14 @@ export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> =
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>+ Add Muhurtham Date</span>
+          </button>
           <span className="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black">
             2026 Telugu Panchangam Active
           </span>
@@ -105,11 +179,29 @@ export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> =
                   <p className="text-xs text-amber-900 font-medium">{m.tithi}</p>
                 </div>
               </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                m.demandLevel.includes('Extreme') ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
-              }`}>
-                {m.demandLevel}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  m.demandLevel.includes('Extreme') ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+                }`}>
+                  {m.demandLevel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEditingDate(m)}
+                  className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
+                  title="Edit Muhurtham"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteDateId(m.id)}
+                  className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
+                  title="Delete Muhurtham"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs">
@@ -131,6 +223,253 @@ export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> =
           </div>
         ))}
       </div>
+
+      {/* Add Muhurtham Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddDate} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Add Auspicious Muhurtham Date</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Date & Day</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 2026-04-12 (Sunday)"
+                  value={newDate.date}
+                  onChange={e => setNewDate({ ...newDate, date: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Tithi / Nakshatram Details</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Chaitra Shukla Dashami • Rohini Nakshatram"
+                  value={newDate.tithi}
+                  onChange={e => setNewDate({ ...newDate, tithi: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Lagnam / Window</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 09:15 AM (Mithuna Lagnam)"
+                    value={newDate.muhurthamTime}
+                    onChange={e => setNewDate({ ...newDate, muhurthamTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={newDate.category}
+                    onChange={e => setNewDate({ ...newDate, category: e.target.value as MuhurthamDate['category'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Grand Wedding Muhurtham">Grand Wedding Muhurtham</option>
+                    <option value="Upanayanam & Gruhapravesam">Upanayanam & Gruhapravesam</option>
+                    <option value="Major Festival Feast">Major Festival Feast</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Demand Level</label>
+                  <select
+                    value={newDate.demandLevel}
+                    onChange={e => setNewDate({ ...newDate, demandLevel: e.target.value as MuhurthamDate['demandLevel'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Extreme Peak (5x Booking Demand)">Extreme Peak</option>
+                    <option value="High Demand">High Demand</option>
+                    <option value="Auspicious Regular">Auspicious Regular</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Available Kitchen Slots</label>
+                  <input
+                    type="number"
+                    value={newDate.availableCapacity}
+                    onChange={e => setNewDate({ ...newDate, availableCapacity: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800"
+              >
+                Save Date
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Muhurtham Modal */}
+      {editingDate && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdateDate} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Muhurtham Date</h3>
+              <button
+                type="button"
+                onClick={() => setEditingDate(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Date & Day</label>
+                <input
+                  type="text"
+                  required
+                  value={editingDate.date}
+                  onChange={e => setEditingDate({ ...editingDate, date: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Tithi / Nakshatram</label>
+                <input
+                  type="text"
+                  required
+                  value={editingDate.tithi}
+                  onChange={e => setEditingDate({ ...editingDate, tithi: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Lagnam / Window</label>
+                  <input
+                    type="text"
+                    value={editingDate.muhurthamTime}
+                    onChange={e => setEditingDate({ ...editingDate, muhurthamTime: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Demand Level</label>
+                  <select
+                    value={editingDate.demandLevel}
+                    onChange={e => setEditingDate({ ...editingDate, demandLevel: e.target.value as MuhurthamDate['demandLevel'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Extreme Peak (5x Booking Demand)">Extreme Peak</option>
+                    <option value="High Demand">High Demand</option>
+                    <option value="Auspicious Regular">Auspicious Regular</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Booked Events</label>
+                  <input
+                    type="number"
+                    value={editingDate.bookedEvents}
+                    onChange={e => setEditingDate({ ...editingDate, bookedEvents: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Available Slots</label>
+                  <input
+                    type="number"
+                    value={editingDate.availableCapacity}
+                    onChange={e => setEditingDate({ ...editingDate, availableCapacity: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingDate(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteDateId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Remove Muhurtham Date?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove this date from the auspicious calendar?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteDateId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteDate(deleteDateId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

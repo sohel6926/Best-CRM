@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Send, MessageSquare, Tag, Users, Sparkles, 
-  Clock, CheckCircle2, AlertCircle, Plus, Calendar, Gift
+  Clock, CheckCircle2, AlertCircle, Plus, Calendar, Gift, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface PickleCampaign {
@@ -15,9 +15,17 @@ interface PickleCampaign {
   messageBody: string;
 }
 
+interface Coupon {
+  id: string;
+  code: string;
+  discount: string;
+  category: string;
+  usedCount: number;
+  expires: string;
+}
+
 export const PickleMarketing: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [activeTab, setActiveTab] = useState<'campaigns' | 'coupons'>('campaigns');
-  const [showModal, setShowModal] = useState(false);
 
   const [campaigns, setCampaigns] = useState<PickleCampaign[]>([
     {
@@ -52,33 +60,92 @@ export const PickleMarketing: React.FC<{ onNotify?: (msg: string) => void }> = (
     }
   ]);
 
-  const coupons = [
-    { code: 'AVAKAYA10', discount: '10% OFF', category: 'Seasonal Pre-booking', usedCount: 512, expires: '31 Dec 2026' },
-    { code: 'KODIPICKLE', discount: 'Flat ₹75 OFF', category: 'Non-Veg 500g Jar', usedCount: 340, expires: '15 Jan 2027' },
-    { code: 'BHARANI50', discount: 'Flat ₹50 OFF', category: 'First Bharani Purchase', usedCount: 780, expires: 'Ongoing' }
-  ];
+  const [coupons, setCoupons] = useState<Coupon[]>([
+    { id: 'c-1', code: 'AVAKAYA10', discount: '10% OFF', category: 'Seasonal Pre-booking', usedCount: 512, expires: '31 Dec 2026' },
+    { id: 'c-2', code: 'KODIPICKLE', discount: 'Flat ₹75 OFF', category: 'Non-Veg 500g Jar', usedCount: 340, expires: '15 Jan 2027' },
+    { id: 'c-3', code: 'BHARANI50', discount: 'Flat ₹50 OFF', category: 'First Bharani Purchase', usedCount: 780, expires: 'Ongoing' }
+  ]);
 
-  const [newTitle, setNewTitle] = useState('');
-  const [newMsg, setNewMsg] = useState('');
+  const [showAddCampaign, setShowAddCampaign] = useState(false);
+  const [editingCampaign, setEditingCampaign] = useState<PickleCampaign | null>(null);
+  const [deleteCampaignId, setDeleteCampaignId] = useState<string | null>(null);
 
-  const handleCreateCampaign = (e: React.FormEvent) => {
+  const [showAddCoupon, setShowAddCoupon] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
+  const [deleteCouponId, setDeleteCouponId] = useState<string | null>(null);
+
+  const [campForm, setCampForm] = useState({
+    title: '',
+    targetAudience: 'All Past Jar Buyers (3,200 WhatsApp contacts)',
+    recipientCount: 2000,
+    status: 'Sent' as 'Sent' | 'Scheduled' | 'Draft',
+    messageBody: ''
+  });
+
+  const [coupForm, setCoupForm] = useState({
+    code: '',
+    discount: '15% OFF',
+    category: 'Seasonal Harvest',
+    expires: '31 Dec 2026'
+  });
+
+  const handleSaveCampaign = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle || !newMsg) return;
-    const newCamp: PickleCampaign = {
-      id: `CMP-PKL-${Date.now()}`,
-      title: newTitle,
-      targetAudience: 'Pickle Club Retailers (2,100 Members)',
-      recipientCount: 2100,
-      deliveryRate: 'Queued',
-      dateSent: 'Instant Broadcast',
-      status: 'Sent',
-      messageBody: newMsg
-    };
-    setCampaigns([newCamp, ...campaigns]);
-    setShowModal(false);
-    setNewTitle('');
-    setNewMsg('');
-    onNotify?.(`WhatsApp pickle campaign "${newTitle}" dispatched to 2,100 customers!`);
+    if (!campForm.title || !campForm.messageBody) return;
+    if (editingCampaign) {
+      setCampaigns(campaigns.map(c => c.id === editingCampaign.id ? {
+        ...c,
+        title: campForm.title,
+        targetAudience: campForm.targetAudience,
+        recipientCount: campForm.recipientCount,
+        status: campForm.status,
+        messageBody: campForm.messageBody
+      } : c));
+      setEditingCampaign(null);
+      onNotify?.(`Campaign "${campForm.title}" updated successfully!`);
+    } else {
+      const newC: PickleCampaign = {
+        id: `CMP-PKL-${Date.now()}`,
+        title: campForm.title,
+        targetAudience: campForm.targetAudience,
+        recipientCount: campForm.recipientCount,
+        deliveryRate: 'Queued',
+        dateSent: 'Instant Broadcast',
+        status: campForm.status,
+        messageBody: campForm.messageBody
+      };
+      setCampaigns([newC, ...campaigns]);
+      setShowAddCampaign(false);
+      onNotify?.(`WhatsApp pickle campaign "${campForm.title}" dispatched!`);
+    }
+  };
+
+  const handleSaveCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!coupForm.code) return;
+    if (editingCoupon) {
+      setCoupons(coupons.map(c => c.id === editingCoupon.id ? {
+        ...c,
+        code: coupForm.code.toUpperCase(),
+        discount: coupForm.discount,
+        category: coupForm.category,
+        expires: coupForm.expires
+      } : c));
+      setEditingCoupon(null);
+      onNotify?.(`Coupon "${coupForm.code.toUpperCase()}" updated!`);
+    } else {
+      const newCp: Coupon = {
+        id: `c-${Date.now()}`,
+        code: coupForm.code.toUpperCase(),
+        discount: coupForm.discount,
+        category: coupForm.category,
+        usedCount: 0,
+        expires: coupForm.expires
+      };
+      setCoupons([...coupons, newCp]);
+      setShowAddCoupon(false);
+      onNotify?.(`Coupon code "${newCp.code}" activated!`);
+    }
   };
 
   return (
@@ -114,115 +181,310 @@ export const PickleMarketing: React.FC<{ onNotify?: (msg: string) => void }> = (
               activeTab === 'coupons' ? 'bg-[#5B21B6] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Festival Coupons ({coupons.length})
+            Coupons ({coupons.length})
           </button>
           <button
             type="button"
-            onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer shadow-xs ml-1"
+            onClick={() => {
+              if (activeTab === 'campaigns') {
+                setCampForm({ title: '', targetAudience: 'All Past Buyers (3,200 contacts)', recipientCount: 2000, status: 'Sent', messageBody: '' });
+                setShowAddCampaign(true);
+              } else {
+                setCoupForm({ code: '', discount: '15% OFF', category: 'Seasonal Harvest', expires: '31 Dec 2026' });
+                setShowAddCoupon(true);
+              }
+            }}
+            className="px-3 py-1.5 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New Broadcast</span>
+            <span>{activeTab === 'campaigns' ? 'New Broadcast' : 'Add Coupon'}</span>
           </button>
         </div>
       </div>
 
       {activeTab === 'campaigns' ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {campaigns.map(c => (
-            <div key={c.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-3 flex flex-col justify-between">
-              <div className="space-y-2">
-                <div className="flex justify-between items-start">
-                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                    c.status === 'Sent' ? 'bg-emerald-100 text-emerald-800' :
-                    c.status === 'Scheduled' ? 'bg-purple-100 text-[#5B21B6]' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
-                    {c.status}
+        <div className="space-y-4">
+          {campaigns.map((camp) => (
+            <div key={camp.id} className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                    {camp.id}
                   </span>
-                  <span className="text-[11px] text-gray-400 font-medium">{c.dateSent}</span>
+                  <h3 className="text-sm font-extrabold text-gray-900 mt-1">{camp.title}</h3>
+                  <div className="text-xs text-gray-500">{camp.targetAudience} • {camp.recipientCount.toLocaleString()} Recipients</div>
                 </div>
-                <h3 className="font-extrabold text-sm text-gray-900">{c.title}</h3>
-                <p className="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl border border-gray-100 leading-relaxed">
-                  "{c.messageBody}"
-                </p>
+                <div className="flex items-center gap-2">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    camp.status === 'Sent' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                    'bg-blue-50 text-blue-700 border border-blue-200'
+                  }`}>
+                    {camp.status} ({camp.deliveryRate})
+                  </span>
+                  <button
+                    onClick={() => {
+                      setEditingCampaign(camp);
+                      setCampForm({
+                        title: camp.title,
+                        targetAudience: camp.targetAudience,
+                        recipientCount: camp.recipientCount,
+                        status: camp.status,
+                        messageBody: camp.messageBody
+                      });
+                    }}
+                    className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                    title="Edit Campaign"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setDeleteCampaignId(camp.id)}
+                    className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                    title="Delete Campaign"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-
-              <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500 font-semibold">
-                <span>Recipients: <span className="text-gray-900 font-bold">{c.recipientCount}</span></span>
-                <span>Delivery: <span className="text-emerald-700 font-bold">{c.deliveryRate}</span></span>
-              </div>
+              <p className="text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border border-gray-100 font-mono">
+                {camp.messageBody}
+              </p>
             </div>
           ))}
         </div>
       ) : (
-        /* Coupons Grid */
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {coupons.map((cp, idx) => (
-            <div key={idx} className="bg-white p-5 rounded-2xl border border-dashed border-purple-300 shadow-2xs space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="font-mono text-sm font-extrabold text-[#5B21B6] bg-purple-50 px-2.5 py-1 rounded-lg">
-                  {cp.code}
-                </span>
-                <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                  {cp.discount}
-                </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {coupons.map((c) => (
+            <div key={c.id} className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs space-y-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="font-mono font-bold text-sm text-[#5B21B6] bg-purple-50 px-2.5 py-1 rounded-xl border border-purple-200">
+                    {c.code}
+                  </span>
+                  <div className="font-extrabold text-base text-gray-900 mt-2">{c.discount}</div>
+                  <div className="text-xs text-gray-500">{c.category}</div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => {
+                      setEditingCoupon(c);
+                      setCoupForm({
+                        code: c.code,
+                        discount: c.discount,
+                        category: c.category,
+                        expires: c.expires
+                      });
+                    }}
+                    className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setDeleteCouponId(c.id)}
+                    className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="text-xs text-gray-600 space-y-1">
-                <div>Applicable: <span className="font-bold text-gray-900">{cp.category}</span></div>
-                <div>Claimed: <span className="font-bold text-gray-900">{cp.usedCount} times</span></div>
-                <div>Expiry: <span className="font-bold text-gray-900">{cp.expires}</span></div>
+              <div className="flex justify-between items-center text-xs text-gray-500 pt-2 border-t border-gray-100">
+                <span>{c.usedCount} Redemptions</span>
+                <span>Expires: {c.expires}</span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Modal: New Broadcast */}
-      {showModal && (
+      {/* Campaign Add/Edit Modal */}
+      {(showAddCampaign || editingCampaign) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900">Broadcast Seasonal Offer</h3>
-            <form onSubmit={handleCreateCampaign} className="space-y-3">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingCampaign ? 'Edit Campaign' : 'New Broadcast'}</h3>
+              <button onClick={() => { setShowAddCampaign(false); setEditingCampaign(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveCampaign} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Campaign Headline</label>
+                <label className="font-bold text-gray-700">Campaign Title</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Fresh Mango Avakaya Season Open"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={campForm.title}
+                  onChange={e => setCampForm({ ...campForm, title: e.target.value })}
+                  placeholder="e.g. Avakaya Season 2026 Pre-Booking"
+                  className="w-full mt-1 p-2 border rounded-xl"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">WhatsApp Message</label>
-                <textarea
+                <label className="font-bold text-gray-700">Target Audience</label>
+                <input
+                  type="text"
                   required
-                  rows={4}
-                  placeholder="Include offer, preorder link, or coupon..."
-                  value={newMsg}
-                  onChange={(e) => setNewMsg(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={campForm.targetAudience}
+                  onChange={e => setCampForm({ ...campForm, targetAudience: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
                 />
               </div>
-
+              <div>
+                <label className="font-bold text-gray-700">Message Body</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={campForm.messageBody}
+                  onChange={e => setCampForm({ ...campForm, messageBody: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl font-mono"
+                />
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setShowAddCampaign(false); setEditingCampaign(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#25D366] text-white text-xs font-bold rounded-xl hover:bg-[#20ba59] cursor-pointer"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
                 >
-                  Send Broadcast
+                  {editingCampaign ? 'Save Changes' : 'Broadcast Now'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Campaign Confirmation */}
+      {deleteCampaignId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Campaign</h3>
+            <p className="text-gray-600">Remove campaign <span className="font-bold text-gray-900">{campaigns.find(c => c.id === deleteCampaignId)?.title}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteCampaignId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCampaigns(campaigns.filter(c => c.id !== deleteCampaignId));
+                  setDeleteCampaignId(null);
+                  onNotify?.('Campaign removed.');
+                }}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Coupon Add/Edit Modal */}
+      {(showAddCoupon || editingCoupon) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingCoupon ? 'Edit Coupon' : 'Add Coupon'}</h3>
+              <button onClick={() => { setShowAddCoupon(false); setEditingCoupon(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveCoupon} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Coupon Code</label>
+                <input
+                  type="text"
+                  required
+                  value={coupForm.code}
+                  onChange={e => setCoupForm({ ...coupForm, code: e.target.value.toUpperCase() })}
+                  placeholder="e.g. SUMMER20"
+                  className="w-full mt-1 p-2 border rounded-xl font-mono uppercase"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Discount</label>
+                  <input
+                    type="text"
+                    required
+                    value={coupForm.discount}
+                    onChange={e => setCoupForm({ ...coupForm, discount: e.target.value })}
+                    placeholder="e.g. 15% OFF"
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Expires</label>
+                  <input
+                    type="text"
+                    value={coupForm.expires}
+                    onChange={e => setCoupForm({ ...coupForm, expires: e.target.value })}
+                    placeholder="e.g. 31 Dec 2026"
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Category</label>
+                <input
+                  type="text"
+                  value={coupForm.category}
+                  onChange={e => setCoupForm({ ...coupForm, category: e.target.value })}
+                  placeholder="e.g. Seasonal Pre-booking"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddCoupon(false); setEditingCoupon(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Coupon
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Coupon Confirmation */}
+      {deleteCouponId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Coupon</h3>
+            <p className="text-gray-600">Remove coupon <span className="font-bold text-gray-900">{coupons.find(c => c.id === deleteCouponId)?.code}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteCouponId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCoupons(coupons.filter(c => c.id !== deleteCouponId));
+                  setDeleteCouponId(null);
+                  onNotify?.('Coupon removed.');
+                }}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

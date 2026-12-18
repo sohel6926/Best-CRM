@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   DollarSign, Search, Plus, Filter, Download, 
-  Users, CheckCircle2, Clock, Calendar, FileText, ArrowRight
+  Users, CheckCircle2, Clock, Calendar, FileText, ArrowRight, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 interface StaffPayrollRecord {
   id: string;
@@ -22,7 +23,6 @@ interface StaffPayrollRecord {
 export const AdminPayroll: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('ALL');
-  const [selectedMonth, setSelectedMonth] = useState('November 2026');
   const [notification, setNotification] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -65,241 +65,424 @@ export const AdminPayroll: React.FC = () => {
       role: 'Front Desk Lead',
       department: 'Hotel Operations',
       baseSalary: 28000,
-      dutyDays: 25,
+      dutyDays: 24,
       totalWorkingDays: 26,
-      overtimeBonus: 1500,
+      overtimeBonus: 1200,
       advanceDeduction: 2000,
-      netPayable: 26423,
-      payoutStatus: 'Paid',
-      bankAccount: 'ICICI •••• 5521'
+      netPayable: 25046,
+      payoutStatus: 'Processing',
+      bankAccount: 'ICICI •••• 1128'
     },
     {
       id: 'EMP-104',
-      name: 'Suresh Kumar',
+      name: 'K. Raju & Team Drivers (Fleet)',
       role: 'Delivery Fleet Lead',
       department: 'Dispatch & Logistics',
-      baseSalary: 24000,
+      baseSalary: 38000,
       dutyDays: 26,
       totalWorkingDays: 26,
-      overtimeBonus: 3000,
+      overtimeBonus: 5000,
       advanceDeduction: 0,
-      netPayable: 27000,
-      payoutStatus: 'Processing',
-      bankAccount: 'PhonePe UPI'
-    },
-    {
-      id: 'EMP-105',
-      name: 'K. Raju & Team Drivers (Fleet)',
-      role: 'Logistics Driver',
-      department: 'Dispatch & Logistics',
-      baseSalary: 22000,
-      dutyDays: 24,
-      totalWorkingDays: 26,
-      overtimeBonus: 2000,
-      advanceDeduction: 3000,
-      netPayable: 19307,
-      payoutStatus: 'Processing',
-      bankAccount: 'GPay UPI'
+      netPayable: 43000,
+      payoutStatus: 'Paid',
+      bankAccount: 'Kotak •••• 5560'
     }
   ]);
 
-  const handleMarkPaid = (id: string) => {
-    setPayroll(payroll.map(p => p.id === id ? { ...p, payoutStatus: 'Paid' } : p));
-    const emp = payroll.find(p => p.id === id);
-    notify(`Salary of ₹${emp?.netPayable.toLocaleString('en-IN')} marked paid to ${emp?.name}! Digital payslip generated.`);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<StaffPayrollRecord | null>(null);
+  const [deleteRecordId, setDeleteRecordId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<StaffPayrollRecord, 'id' | 'netPayable'>>({
+    name: '',
+    role: 'Executive Chef',
+    department: 'Kitchen Production',
+    baseSalary: 30000,
+    dutyDays: 26,
+    totalWorkingDays: 26,
+    overtimeBonus: 0,
+    advanceDeduction: 0,
+    payoutStatus: 'Paid',
+    bankAccount: 'HDFC •••• 1234'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      name: '',
+      role: 'Executive Chef',
+      department: 'Kitchen Production',
+      baseSalary: 30000,
+      dutyDays: 26,
+      totalWorkingDays: 26,
+      overtimeBonus: 0,
+      advanceDeduction: 0,
+      payoutStatus: 'Paid',
+      bankAccount: 'HDFC •••• 1234'
+    });
+    setShowAddModal(true);
   };
 
-  const filtered = payroll.filter(p => {
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          p.role.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesDept = selectedDept === 'ALL' || p.department === selectedDept;
+  const handleOpenEdit = (rec: StaffPayrollRecord) => {
+    setEditingRecord(rec);
+    setFormData({
+      name: rec.name,
+      role: rec.role,
+      department: rec.department,
+      baseSalary: rec.baseSalary,
+      dutyDays: rec.dutyDays,
+      totalWorkingDays: rec.totalWorkingDays,
+      overtimeBonus: rec.overtimeBonus,
+      advanceDeduction: rec.advanceDeduction,
+      payoutStatus: rec.payoutStatus,
+      bankAccount: rec.bankAccount
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim()) return;
+    const base = Number(formData.baseSalary);
+    const ot = Number(formData.overtimeBonus);
+    const adv = Number(formData.advanceDeduction);
+    const net = Math.round((base / formData.totalWorkingDays) * formData.dutyDays + ot - adv);
+    const newRec: StaffPayrollRecord = {
+      id: `EMP-${Math.floor(100 + Math.random() * 900)}`,
+      ...formData,
+      baseSalary: base,
+      overtimeBonus: ot,
+      advanceDeduction: adv,
+      netPayable: net
+    };
+    setPayroll([newRec, ...payroll]);
+    setShowAddModal(false);
+    notify(`Salary record created for ${newRec.name}`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRecord || !formData.name.trim()) return;
+    const base = Number(formData.baseSalary);
+    const ot = Number(formData.overtimeBonus);
+    const adv = Number(formData.advanceDeduction);
+    const net = Math.round((base / formData.totalWorkingDays) * formData.dutyDays + ot - adv);
+    setPayroll(payroll.map(r => r.id === editingRecord.id ? {
+      ...r,
+      ...formData,
+      baseSalary: base,
+      overtimeBonus: ot,
+      advanceDeduction: adv,
+      netPayable: net
+    } : r));
+    setEditingRecord(null);
+    notify(`Salary record for ${formData.name} updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteRecordId) return;
+    const r = payroll.find(x => x.id === deleteRecordId);
+    setPayroll(payroll.filter(x => x.id !== deleteRecordId));
+    setDeleteRecordId(null);
+    notify(`Payroll entry ${r?.name || deleteRecordId} deleted.`);
+  };
+
+  const filtered = payroll.filter(r => {
+    const matchesSearch = r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          r.role.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesDept = selectedDept === 'ALL' || r.department === selectedDept;
     return matchesSearch && matchesDept;
   });
 
-  const totalPayroll = payroll.reduce((sum, p) => sum + p.netPayable, 0);
-
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {notification && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl shadow-xs flex items-center justify-between animate-in fade-in">
           <span>{notification}</span>
         </div>
       )}
 
-      {/* Module Title Card */}
+      {/* Header */}
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-purple-50 text-[#5B21B6]">
               <DollarSign className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Staff Payroll & Salary Register</h1>
+            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Staff Payroll & Salary Disbursals</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Monthly payroll calculation, overtime bonuses, advance salary deductions, and digital payslips.
+            Executive chefs, hotel front desk, event captains, and delivery drivers salary register.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            className="px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-bold bg-white text-gray-700"
-          >
-            <option value="November 2026">November 2026</option>
-            <option value="October 2026">October 2026</option>
-            <option value="September 2026">September 2026</option>
-          </select>
-          <button
-            type="button"
-            onClick={() => notify('Exported full monthly payroll register to bank disbursement file!')}
-            className="px-3.5 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Bank Payout File</span>
-          </button>
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Monthly Net Payroll</span>
-          <div className="text-xl font-extrabold text-[#1E1B4B] mt-1">
-            ₹{totalPayroll.toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">{payroll.length} Staff Members</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Already Disbursed</span>
-          <div className="text-xl font-extrabold text-emerald-700 mt-1">
-            ₹{payroll.filter(p => p.payoutStatus === 'Paid').reduce((sum, p) => sum + p.netPayable, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-emerald-700 font-bold">70% Disbursed</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Pending Bank Release</span>
-          <div className="text-xl font-extrabold text-amber-600 mt-1">
-            ₹{payroll.filter(p => p.payoutStatus !== 'Paid').reduce((sum, p) => sum + p.netPayable, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-amber-700 font-bold">Processing 2 Staff</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Total Advance Recovered</span>
-          <div className="text-xl font-extrabold text-[#5B21B6] mt-1">
-            ₹{payroll.reduce((sum, p) => sum + p.advanceDeduction, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">Zero Slippage</span>
-        </div>
-      </div>
-
-      {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search employee or role..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-          />
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
-          {['ALL', 'Kitchen Production', 'Events & Catering', 'Hotel Operations', 'Dispatch & Logistics'].map(dept => (
-            <button
-              key={dept}
-              type="button"
-              onClick={() => setSelectedDept(dept)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                selectedDept === dept 
-                  ? 'bg-[#5B21B6] text-white shadow-xs' 
-                  : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
-              }`}
-            >
-              {dept}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Staff Record</span>
+        </button>
       </div>
 
       {/* Payroll Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
+        <div className="p-4 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search staff name or role..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-4 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
+            {['ALL', 'Kitchen Production', 'Events & Catering', 'Hotel Operations', 'Dispatch & Logistics'].map(dept => (
+              <button
+                key={dept}
+                type="button"
+                onClick={() => setSelectedDept(dept)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                  selectedDept === dept 
+                    ? 'bg-[#5B21B6] text-white shadow-xs' 
+                    : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {dept}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
               <tr>
-                <th className="px-4 py-3">Staff Profile</th>
-                <th className="px-4 py-3">Role & Dept</th>
-                <th className="px-4 py-3">Base Pay</th>
-                <th className="px-4 py-3">Duty Attendance</th>
-                <th className="px-4 py-3">Overtime (+)</th>
-                <th className="px-4 py-3">Advance (-)</th>
+                <th className="px-4 py-3">Employee & Role</th>
+                <th className="px-4 py-3">Department</th>
+                <th className="px-4 py-3">Duty Days</th>
+                <th className="px-4 py-3">Base / Bonuses</th>
                 <th className="px-4 py-3">Net Payable</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="px-4 py-3">Payout Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 font-medium">
-              {filtered.map(p => (
-                <tr key={p.id} className="hover:bg-gray-50/80 transition">
+              {filtered.map(r => (
+                <tr key={r.id} className="hover:bg-gray-50/80 transition">
                   <td className="px-4 py-3">
-                    <div className="font-extrabold text-[#1E1B4B]">{p.name}</div>
-                    <div className="text-[11px] text-gray-400">{p.id} • {p.bankAccount}</div>
+                    <span className="font-mono text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
+                      {r.id}
+                    </span>
+                    <div className="font-extrabold text-[#1E1B4B] mt-0.5">{r.name}</div>
+                    <div className="text-[11px] text-gray-400">{r.role}</div>
                   </td>
+                  <td className="px-4 py-3 font-bold text-gray-700">{r.department}</td>
+                  <td className="px-4 py-3 text-gray-900 font-semibold">{r.dutyDays} / {r.totalWorkingDays} Days</td>
                   <td className="px-4 py-3">
-                    <div className="font-bold text-[#5B21B6]">{p.role}</div>
-                    <div className="text-[10px] text-gray-500">{p.department}</div>
+                    <div className="font-bold text-gray-900">₹{r.baseSalary.toLocaleString('en-IN')}</div>
+                    <div className="text-[11px] text-emerald-600 font-semibold">+₹{r.overtimeBonus} OT</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-800 font-bold">
-                    ₹{p.baseSalary.toLocaleString('en-IN')}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-gray-700">
-                    {p.dutyDays} / {p.totalWorkingDays} Days
-                  </td>
-                  <td className="px-4 py-3 font-bold text-emerald-700">
-                    +₹{p.overtimeBonus}
-                  </td>
-                  <td className="px-4 py-3 font-bold text-red-600">
-                    {p.advanceDeduction > 0 ? `-₹${p.advanceDeduction}` : '—'}
-                  </td>
-                  <td className="px-4 py-3 font-extrabold text-gray-900 text-sm">
-                    ₹{Math.round(p.netPayable).toLocaleString('en-IN')}
+                  <td className="px-4 py-3 font-black text-gray-900">
+                    ₹{r.netPayable.toLocaleString('en-IN')}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                      p.payoutStatus === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                      r.payoutStatus === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                     }`}>
-                      {p.payoutStatus}
+                      {r.payoutStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    {p.payoutStatus !== 'Paid' ? (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkPaid(p.id)}
-                        className="px-2.5 py-1 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-lg text-xs font-bold transition cursor-pointer"
-                      >
-                        Release Pay
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => notify(`Downloaded official salary payslip voucher for ${p.name}`)}
-                        className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
-                      >
-                        Payslip PDF
-                      </button>
-                    )}
+                  <td className="px-4 py-3 text-right space-x-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(r)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
+                      title="Edit Staff Record"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteRecordId(r.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                      title="Delete Record"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add / Edit Modal */}
+      {(showAddModal || editingRecord) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingRecord ? 'Edit Payroll Record' : 'New Staff Salary Entry'}</h3>
+              <button onClick={() => { setShowAddModal(false); setEditingRecord(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingRecord ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Staff Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g. Chef Srinivas"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Role</label>
+                  <select
+                    value={formData.role}
+                    onChange={e => setFormData({ ...formData, role: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Executive Chef">Executive Chef</option>
+                    <option value="Sous Chef">Sous Chef</option>
+                    <option value="Events Captain">Events Captain</option>
+                    <option value="Front Desk Lead">Front Desk Lead</option>
+                    <option value="Delivery Fleet Lead">Delivery Fleet Lead</option>
+                    <option value="Logistics Driver">Logistics Driver</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Department</label>
+                  <select
+                    value={formData.department}
+                    onChange={e => setFormData({ ...formData, department: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Kitchen Production">Kitchen Production</option>
+                    <option value="Events & Catering">Events & Catering</option>
+                    <option value="Hotel Operations">Hotel Operations</option>
+                    <option value="Dispatch & Logistics">Dispatch & Logistics</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Base Salary (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.baseSalary}
+                    onChange={e => setFormData({ ...formData, baseSalary: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Duty Days</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    value={formData.dutyDays}
+                    onChange={e => setFormData({ ...formData, dutyDays: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Overtime / Bonus (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formData.overtimeBonus}
+                    onChange={e => setFormData({ ...formData, overtimeBonus: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Advance Deduction (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formData.advanceDeduction}
+                    onChange={e => setFormData({ ...formData, advanceDeduction: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Bank / UPI Account</label>
+                  <input
+                    type="text"
+                    value={formData.bankAccount}
+                    onChange={e => setFormData({ ...formData, bankAccount: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Payout Status</label>
+                  <select
+                    value={formData.payoutStatus}
+                    onChange={e => setFormData({ ...formData, payoutStatus: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Paid">Paid</option>
+                    <option value="Processing">Processing</option>
+                    <option value="On Hold">On Hold</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setEditingRecord(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Salary Record
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteRecordId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Record</h3>
+            <p className="text-gray-600">Remove payroll entry for <span className="font-bold text-gray-900">{payroll.find(x => x.id === deleteRecordId)?.name}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteRecordId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

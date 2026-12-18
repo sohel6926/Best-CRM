@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   AlertCircle, CheckCircle2, Clock, Search, 
-  Plus, User, Phone, Eye, ShieldAlert, Sparkles, Building2
+  Plus, User, Phone, Eye, ShieldAlert, Sparkles, Building2, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface HotelGuestTicket {
@@ -73,6 +73,23 @@ export const HotelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingTicket, setEditingTicket] = useState<HotelGuestTicket | null>(null);
+  const [deleteTicketId, setDeleteTicketId] = useState<string | null>(null);
+
+  const handleUpdateTicket = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTicket) return;
+    setTickets(prev => prev.map(t => t.id === editingTicket.id ? editingTicket : t));
+    setEditingTicket(null);
+    onNotify?.("Service ticket updated successfully!");
+  };
+
+  const handleDeleteTicket = () => {
+    if (!deleteTicketId) return;
+    setTickets(prev => prev.filter(t => t.id !== deleteTicketId));
+    setDeleteTicketId(null);
+    onNotify?.("Service ticket removed!");
+  };
 
   const [newTicket, setNewTicket] = useState({
     roomNumber: '',
@@ -246,6 +263,23 @@ export const HotelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = (
                   <option value="Resolved">Resolved</option>
                   <option value="Closed">Closed</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingTicket(tkt)}
+                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                  title="Edit Ticket"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTicketId(tkt.id)}
+                  className="p-1 text-red-500 hover:bg-red-50 rounded"
+                  title="Delete Ticket"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
@@ -382,6 +416,80 @@ export const HotelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = (
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Ticket Modal */}
+      {editingTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleUpdateTicket} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Service Request</h3>
+              <button type="button" onClick={() => setEditingTicket(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Room Number</label>
+                  <input required className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.roomNumber} onChange={e => setEditingTicket({ ...editingTicket, roomNumber: e.target.value })} />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Guest Name</label>
+                  <input className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.guestName} onChange={e => setEditingTicket({ ...editingTicket, guestName: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.category} onChange={e => setEditingTicket({ ...editingTicket, category: e.target.value as any })}>
+                    <option value="Housekeeping">Housekeeping</option>
+                    <option value="HVAC / Cooling">HVAC / Cooling</option>
+                    <option value="Plumbing & Hot Water">Plumbing & Hot Water</option>
+                    <option value="Dining & Room Service">Dining & Room Service</option>
+                    <option value="Keycard & Access">Keycard & Access</option>
+                    <option value="Noise & Ambience">Noise & Ambience</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Urgency</label>
+                  <select className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.urgency} onChange={e => setEditingTicket({ ...editingTicket, urgency: e.target.value as any })}>
+                    <option value="Immediate (15m SLA)">Immediate (15m SLA)</option>
+                    <option value="High (30m SLA)">High (30m SLA)</option>
+                    <option value="Normal (60m SLA)">Normal (60m SLA)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Assigned Staff</label>
+                <input className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.assignedStaff} onChange={e => setEditingTicket({ ...editingTicket, assignedStaff: e.target.value })} />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Issue Details</label>
+                <textarea rows={2} className="w-full px-3 py-2 rounded-xl border border-gray-200" value={editingTicket.issueDetails} onChange={e => setEditingTicket({ ...editingTicket, issueDetails: e.target.value })} />
+              </div>
+            </div>
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button type="button" onClick={() => setEditingTicket(null)} className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold">Cancel</button>
+              <button type="submit" className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800">Update Ticket</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Ticket Modal */}
+      {deleteTicketId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Ticket Record?</h3>
+            <p className="text-xs text-gray-500 mt-1">This service complaint will be permanently removed.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteTicketId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteTicket} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
         </div>
       )}
     </div>

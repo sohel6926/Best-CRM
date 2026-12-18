@@ -30,6 +30,23 @@
   }
 }
 
+@keyframes review-glide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.review-track {
+  animation: review-glide 42s linear infinite;
+}
+
+.review-track:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -11,12 +11,13 @@ import {
   ArrowRight,
   ShieldCheck,
   Zap,
+  Trash2,
 } from 'lucide-react';
 import { CouponItem, useAdmin } from '../../context/AdminContext';
 import { PRICING_PLANS } from '../../data/content';
 
 export function AdminPricingPlans() {
-  const { customPlanPrices, updatePlanPrice, coupons, addCoupon, toggleCoupon } = useAdmin();
+  const { customPlanPrices, updatePlanPrice, coupons, addCoupon, toggleCoupon, deleteCoupon } = useAdmin();
   const [editingPlan, setEditingPlan] = useState<string | null>(null);
   const [tempPrice, setTempPrice] = useState<number>(0);
   const [priceReason, setPriceReason] = useState<string>('');
@@ -216,7 +217,7 @@ export function AdminPricingPlans() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => toggleCoupon(c.code)}
@@ -227,6 +228,14 @@ export function AdminPricingPlans() {
                     }`}
                   >
                     {c.active ? 'Active' : 'Disabled'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteCoupon(c.code)}
+                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                    title="Delete Promo Code"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

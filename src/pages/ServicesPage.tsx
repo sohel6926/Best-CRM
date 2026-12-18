@@ -1,5 +1,6 @@
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { HOW_IT_WORKS_STEPS, SERVICES_LIST } from '../data/content';
 import { useApp } from '../context/AppContext';
 import {
@@ -18,18 +19,59 @@ export function ServicesPage() {
 
   return (
     <div className="bg-white">
-      {/* Header */}
-      <section className="bg-gradient-to-b from-[#F3EEFF] via-[#FAF8FF] to-white pt-8 pb-8 sm:pt-10 sm:pb-9">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8 hero-entrance">
-          <span className="inline-block rounded-full border border-[#DDD6FE] bg-white px-3.5 py-1 text-xs font-semibold text-[#5B21B6]">
-            What We Offer
-          </span>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-5xl">
-            Our Services
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-base text-[#475569] sm:text-lg">
-            End-to-end CRM solutions to streamline your business, boost productivity and drive growth.
-          </p>
+      {/* Hero Header with Relevant Visual */}
+      <section className="bg-gradient-to-b from-[#F3EEFF] via-[#FAF8FF] to-white pt-8 pb-10 sm:pt-12 sm:pb-12 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6"
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-white px-3.5 py-1 text-xs font-semibold text-[#5B21B6]">
+                <Sparkles className="h-3.5 w-3.5 text-[#7C3AED]" />
+                What We Offer
+              </span>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-5xl">
+                Our Services
+              </h1>
+              <p className="mt-3 max-w-xl text-base text-[#475569] sm:text-lg">
+                End-to-end CRM setup, workflow automation, payment & WhatsApp integrations, and hands-on staff training for your entire team.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => openEnquiryModal('CRM Consultation')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#5B21B6] px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#4C1D95] transition cursor-pointer"
+                >
+                  <span>Book a Consultation</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <Link
+                  to="/packages"
+                  className="inline-flex items-center justify-center rounded-xl border border-[#C4B5FD] bg-white px-6 py-3 text-sm font-semibold text-[#5B21B6] hover:bg-[#F3EEFF] transition"
+                >
+                  View Packages
+                </Link>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 24, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6"
+            >
+              <div className="group relative overflow-hidden rounded-[24px] border-2 border-[#DDD6FE] bg-white shadow-[0_20px_50px_-15px_rgba(76,29,149,0.22)]">
+                <img
+                  src="/images/analytics-mobile-banner.jpg"
+                  alt="CRM setup, automation, and analytics on laptop and smartphone"
+                  className="h-64 sm:h-80 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -129,6 +171,30 @@ export function ServicesPage() {
               </StaggerItem>
             ))}
           </StaggerGrid>
+
+          {/* Visual Onboarding Showcase */}
+          <ScrollReveal className="mt-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-xs">
+              <div className="lg:col-span-6 overflow-hidden rounded-2xl border border-[#EDE9FE] group">
+                <img
+                  src="/images/kitchen-ops.jpg"
+                  alt="Live kitchen and operations staff onboarding with mounted CRM tablet"
+                  className="h-60 sm:h-72 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="lg:col-span-6 space-y-3">
+                <span className="inline-block rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#5B21B6]">
+                  Hands-On Floor Training
+                </span>
+                <h3 className="text-2xl font-extrabold text-[#1E1B4B]">
+                  We Train Your Kitchen, Counter & Delivery Staff
+                </h3>
+                <p className="text-sm leading-relaxed text-[#475569]">
+                  Our onboarding specialists set up your menus, item master UOMs, FEFO alerts, and staff attendance in English, Telugu, or Hindi so your entire floor runs smoothly from day one.
+                </p>
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 

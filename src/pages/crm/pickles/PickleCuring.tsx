@@ -4,6 +4,7 @@ import {
   Plus, Printer, ArrowRight, ShieldCheck, Droplet, Sparkles,
   Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 export interface CuringJaadi {
   id: string;
@@ -202,7 +203,7 @@ export const PickleCuring: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
       {/* Jaadis Table */}
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Bharani / Jaadi Code</th>
@@ -277,7 +278,7 @@ export const PickleCuring: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

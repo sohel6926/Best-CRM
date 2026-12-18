@@ -3,6 +3,7 @@ import {
   Package, AlertTriangle, CheckCircle2, Plus, 
   Search, RefreshCw, ShoppingCart, ArrowRight, Edit3, Trash2
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface InventoryItem {
   id: string;
@@ -158,7 +159,7 @@ export const HotelInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Item & Specification</th>
@@ -232,7 +233,7 @@ export const HotelInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

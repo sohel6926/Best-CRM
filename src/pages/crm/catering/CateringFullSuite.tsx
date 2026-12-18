@@ -30,6 +30,9 @@ import { CateringDispatch } from './CateringDispatch';
 import { CateringQuotes } from './CateringQuotes';
 import { CateringComplaints } from './CateringComplaints';
 import { CateringPurchases } from './CateringPurchases';
+import { CateringPayroll } from './CateringPayroll';
+import { CateringEventControl } from './CateringEventControl';
+import { UserCheck } from 'lucide-react';
 
 export type CateringSubPage = 
   | 'dashboard'
@@ -42,6 +45,7 @@ export type CateringSubPage =
   | 'tasting'
   | 'complaints'
   | 'cooking'
+  | 'live'
   | 'dishes'
   | 'inventory'
   | 'grocery' 
@@ -51,6 +55,8 @@ export type CateringSubPage =
   | 'dispatch'
   | 'vehicles'
   | 'staff'
+  | 'attendance'
+  | 'payroll'
   | 'invoices' 
   | 'costing' 
   | 'expenses'
@@ -61,8 +67,8 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const validTabs: CateringSubPage[] = [
     'dashboard', 'targets', 'events', 'quotes', 'menus', 'photos', 'muhurtham', 'tasting', 'complaints',
-    'cooking', 'dishes', 'inventory', 'grocery', 'purchases', 'vessels', 'safety',
-    'dispatch', 'vehicles', 'staff',
+    'cooking', 'live', 'dishes', 'inventory', 'grocery', 'purchases', 'vessels', 'safety',
+    'dispatch', 'vehicles', 'staff', 'attendance', 'payroll',
     'invoices', 'costing', 'expenses', 'vendors'
   ];
   const tabFromUrl = searchParams.get('tab') as CateringSubPage;
@@ -97,6 +103,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
       title: 'Kitchen',
       items: [
         { id: 'cooking', label: 'Cooking', icon: Flame, badge: 'Live Bhatthi' },
+        { id: 'live', label: 'Live', icon: Sparkles, badge: 'Counters' },
         { id: 'dishes', label: 'Dishes', icon: BookOpen, badge: 'Recipes' },
         { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Stockroom' },
         { id: 'grocery', label: 'Groceries', icon: ShoppingBag, badge: 'Auto Qty' },
@@ -111,6 +118,8 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
         { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Gate Pass' },
         { id: 'vehicles', label: 'Vehicles', icon: Car, badge: '3 Vans' },
         { id: 'staff', label: 'Staff', icon: Users, badge: '7 Staff' },
+        { id: 'attendance', label: 'Attendance', icon: UserCheck, badge: 'Daily' },
+        { id: 'payroll', label: 'Payroll', icon: DollarSign, badge: 'Salaries' },
       ],
     },
     {
@@ -373,9 +382,9 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
 
         {/* Dynamic Sub-Page View */}
         <div className="transition-all">
-          {activeSubPage === 'dashboard' && <CateringDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
+          {activeSubPage === 'dashboard' && <CateringDashboard onNavigate={(t) => setActiveSubPage(t as CateringSubPage)} onNotify={onNotify} />}
           {activeSubPage === 'targets' && <CateringTargets onNotify={onNotify} />}
-          {activeSubPage === 'events' && <CateringEvents onNotify={onNotify} />}
+          {activeSubPage === 'events' && <CateringEvents onNotify={onNotify || (() => {})} />}
           {activeSubPage === 'quotes' && <CateringQuotes onNotify={onNotify} />}
           {activeSubPage === 'menus' && <CateringMenus onNotify={onNotify} />}
           {activeSubPage === 'photos' && <CateringPhotos onNotify={onNotify} />}
@@ -383,6 +392,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
           {activeSubPage === 'tasting' && <CateringTasting onNotify={onNotify} />}
           {activeSubPage === 'complaints' && <CateringComplaints onNotify={onNotify} />}
           {activeSubPage === 'cooking' && <CateringCooking onNotify={onNotify} />}
+          {activeSubPage === 'live' && <CateringEventControl onNotify={onNotify} />}
           {activeSubPage === 'dishes' && <CateringDishes onNotify={onNotify} />}
           {activeSubPage === 'inventory' && <CateringInventory onNotify={onNotify} />}
           {activeSubPage === 'grocery' && <CateringGrocery onNotify={onNotify} />}
@@ -392,6 +402,8 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
           {activeSubPage === 'dispatch' && <CateringDispatch onNotify={onNotify} />}
           {activeSubPage === 'vehicles' && <CateringVehicles onNotify={onNotify} />}
           {activeSubPage === 'staff' && <CateringStaff onNotify={onNotify} />}
+          {activeSubPage === 'attendance' && <CateringPayroll onNotify={onNotify} initialTab="attendance" />}
+          {activeSubPage === 'payroll' && <CateringPayroll onNotify={onNotify} initialTab="salary" />}
           {activeSubPage === 'invoices' && <CateringInvoices onNotify={onNotify} />}
           {activeSubPage === 'costing' && <CateringCosting onNotify={onNotify} />}
           {activeSubPage === 'expenses' && <CateringExpenses onNotify={onNotify} />}

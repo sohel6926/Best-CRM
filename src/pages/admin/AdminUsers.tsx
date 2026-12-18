@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AdminUser, useAdmin } from '../../context/AdminContext';
 import { CRM_PRODUCTS } from '../../data/content';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminUsers() {
   const { users, toggleUserStatus, deleteUser, addUser, updateUser, role } = useAdmin();
@@ -129,7 +130,7 @@ export function AdminUsers() {
       {/* Users Table */}
       <div className="overflow-hidden rounded-2xl border border-[#EDE9FE] bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#EDE9FE] bg-[#FAF8FF] text-[#64748B]">
                 <th className="px-5 py-3.5 font-bold">Business & Customer</th>
@@ -251,7 +252,7 @@ export function AdminUsers() {
                 })
               )}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

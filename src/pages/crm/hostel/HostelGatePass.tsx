@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   ShieldAlert, Clock, CheckCircle2, XCircle, AlertTriangle, 
-  Search, Phone, Calendar, ArrowRight, UserCheck, MessageSquare
+  Search, Phone, Calendar, ArrowRight, UserCheck, MessageSquare, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface GatePassEntry {
   id: string;
@@ -72,6 +73,68 @@ export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({
     }
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<GatePassEntry | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<GatePassEntry>>({
+    residentName: '',
+    roomBed: '',
+    type: 'Daily Outing',
+    outTime: '06:00 PM',
+    expectedInTime: '09:30 PM',
+    reason: '',
+    parentConsentVerified: true,
+    parentPhone: '',
+    status: 'Approved & Out'
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.residentName || !formData.roomBed) return;
+    const newEntry: GatePassEntry = {
+      id: `gp-${Date.now()}`,
+      residentName: formData.residentName || 'Resident',
+      roomBed: formData.roomBed || 'Room 101',
+      type: (formData.type as any) || 'Daily Outing',
+      outTime: formData.outTime || '06:00 PM',
+      expectedInTime: formData.expectedInTime || '09:30 PM',
+      reason: formData.reason || 'Personal outing',
+      parentConsentVerified: formData.parentConsentVerified ?? true,
+      parentPhone: formData.parentPhone || '+91 98765 43210',
+      status: (formData.status as any) || 'Approved & Out'
+    };
+    setEntries(prev => [newEntry, ...prev]);
+    setShowAddModal(false);
+    setFormData({
+      residentName: '',
+      roomBed: '',
+      type: 'Daily Outing',
+      outTime: '06:00 PM',
+      expectedInTime: '09:30 PM',
+      reason: '',
+      parentConsentVerified: true,
+      parentPhone: '',
+      status: 'Approved & Out'
+    });
+    onNotify?.("Gate pass issued successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+    setEntries(prev => prev.map(item => item.id === editingItem.id ? editingItem : item));
+    setEditingItem(null);
+    onNotify?.("Gate pass updated successfully!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteItemId) return;
+    setEntries(prev => prev.filter(item => item.id !== deleteItemId));
+    setDeleteItemId(null);
+    onNotify?.("Gate pass entry deleted!");
+  };
+
   const verifyParentConsent = (id: string) => {
     setEntries(prev => 
       prev.map(e => e.id === id ? { ...e, parentConsentVerified: true, status: 'Approved & Out' } : e)
@@ -97,10 +160,10 @@ export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <button 
-          onClick={() => onNotify?.("Digital Gate Pass Creator opened")}
-          className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
+          onClick={() => setShowAddModal(true)}
+          className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer"
         >
-          + Issue Outing Gate Pass
+          <Plus className="w-4 h-4" /> Issue Outing Gate Pass
         </button>
       </div>
 
@@ -140,7 +203,7 @@ export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Resident</th>
@@ -193,20 +256,158 @@ export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-right">
-                    <button 
-                      onClick={() => onNotify?.(`Parent WhatsApp alert sent for ${e.residentName}`)}
-                      className="p-1.5 text-gray-400 hover:text-purple-700 rounded-lg"
-                      title="Send WhatsApp SMS"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button 
+                        onClick={() => onNotify?.(`Parent WhatsApp alert sent for ${e.residentName}`)}
+                        className="p-1.5 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
+                        title="Send WhatsApp SMS"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                      </button>
+                      <button 
+                        onClick={() => setEditingItem(e)}
+                        className="p-1.5 text-blue-600 hover:text-blue-800 rounded-lg hover:bg-blue-50"
+                        title="Edit Gate Pass"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button 
+                        onClick={() => setDeleteItemId(e.id)}
+                        className="p-1.5 text-red-500 hover:text-red-700 rounded-lg hover:bg-red-50"
+                        title="Delete Gate Pass"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Issue Outing Gate Pass</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Resident Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.residentName || ''} onChange={e => setFormData({ ...formData, residentName: e.target.value })} placeholder="e.g. Rahul Verma" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room / Bed</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomBed || ''} onChange={e => setFormData({ ...formData, roomBed: e.target.value })} placeholder="Room 201 - Bed B" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Pass Type</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.type || 'Daily Outing'} onChange={e => setFormData({ ...formData, type: e.target.value as any })}>
+                    <option value="Daily Outing">Daily Outing</option>
+                    <option value="Night Out / Home Leave">Night Out / Home Leave</option>
+                    <option value="Late Entry">Late Entry</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Out Time</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.outTime || ''} onChange={e => setFormData({ ...formData, outTime: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Curfew / Due Return</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.expectedInTime || ''} onChange={e => setFormData({ ...formData, expectedInTime: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Parent Phone</label>
+                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.parentPhone || ''} onChange={e => setFormData({ ...formData, parentPhone: e.target.value })} placeholder="+91 98765 43210" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Reason</label>
+                <textarea className="w-full mt-1 border rounded-lg p-2 text-xs" rows={2} value={formData.reason || ''} onChange={e => setFormData({ ...formData, reason: e.target.value })} placeholder="Reason for leave / outing" />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Issue Pass</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Gate Pass Entry</h3>
+              <button onClick={() => setEditingItem(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-gray-700">Resident Name</label>
+                <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.residentName} onChange={e => setEditingItem({ ...editingItem, residentName: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room / Bed</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.roomBed} onChange={e => setEditingItem({ ...editingItem, roomBed: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.status} onChange={e => setEditingItem({ ...editingItem, status: e.target.value as any })}>
+                    <option value="Approved & Out">Approved & Out</option>
+                    <option value="Returned On Time">Returned On Time</option>
+                    <option value="Curfew Violation">Curfew Violation</option>
+                    <option value="Pending Approval">Pending Approval</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Out Time</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.outTime} onChange={e => setEditingItem({ ...editingItem, outTime: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Curfew / Due Return</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingItem.expectedInTime} onChange={e => setEditingItem({ ...editingItem, expectedInTime: e.target.value })} />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700">Reason</label>
+                <textarea className="w-full mt-1 border rounded-lg p-2 text-xs" rows={2} value={editingItem.reason} onChange={e => setEditingItem({ ...editingItem, reason: e.target.value })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingItem(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteItemId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Gate Pass Record?</h3>
+            <p className="text-xs text-gray-500 mt-1">This record will be permanently removed from the register.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteItemId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -35,7 +35,7 @@ export const KaramDashboard: React.FC<KaramDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-white text-[#1E1B4B] hover:bg-purple-50 font-extrabold text-xs rounded-xl transition shadow-xs cursor-pointer flex items-center gap-1.5"
             >
               <Flame className="w-3.5 h-3.5 text-[#5B21B6]" />
-              <span>Roasting Batches</span>
+              <span>Batches</span>
             </button>
             <button
               type="button"
@@ -43,7 +43,7 @@ export const KaramDashboard: React.FC<KaramDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Finished Inventory</span>
+              <span>Inventory</span>
             </button>
             <button
               type="button"
@@ -51,7 +51,7 @@ export const KaramDashboard: React.FC<KaramDashboardProps> = ({ onNavigate, onNo
               className="px-4 py-2 bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs rounded-xl border border-purple-300/30 transition cursor-pointer flex items-center gap-1.5"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-300" />
-              <span>Targets & Growth</span>
+              <span>Targets</span>
             </button>
           </div>
         </div>
@@ -167,12 +167,12 @@ export const KaramDashboard: React.FC<KaramDashboardProps> = ({ onNavigate, onNo
           <h3 className="font-extrabold text-sm text-[#1E1B4B]">Quick Operations</h3>
           <div className="space-y-2">
             {[
-              { id: 'batches', label: 'Roasting Batches', icon: Flame, desc: 'Manage drum roasters & cooling' },
-              { id: 'inventory', label: 'Inventory & Stock', icon: Package, desc: 'Finished pouches & packaging' },
-              { id: 'orders', label: 'Live Orders Desk', icon: ShoppingCart, desc: 'Retail & direct consumer orders' },
-              { id: 'wholesale', label: 'Wholesale B2B', icon: Store, desc: 'Supermarkets & distributor POs' },
-              { id: 'tiffin-supply', label: 'Tiffin Contracts', icon: Coffee, desc: 'Weekly 125kg bulk supply' },
-              { id: 'export', label: 'Export Consignments', icon: Plane, desc: 'Air cargo to USA, UK & UAE' },
+              { id: 'batches', label: 'Batches', icon: Flame, desc: 'Drum roasters and cooling' },
+              { id: 'inventory', label: 'Inventory', icon: Package, desc: 'Finished pouches and packs' },
+              { id: 'orders', label: 'Orders', icon: ShoppingCart, desc: 'Retail and direct consumer orders' },
+              { id: 'wholesale', label: 'Wholesale', icon: Store, desc: 'Supermarkets and distributor POs' },
+              { id: 'tiffin-supply', label: 'Contracts', icon: Coffee, desc: 'Weekly 125kg bulk supply' },
+              { id: 'export', label: 'Exports', icon: Plane, desc: 'Air cargo to USA, UK, UAE' },
             ].map((tool) => {
               const Icon = tool.icon;
               return (

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   ShoppingCart, Send, CheckCircle2, Clock, 
-  Truck, Search, Filter, Share2, DollarSign, Package
+  Truck, Search, Filter, Share2, DollarSign, Package, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface PickleOrder {
@@ -55,27 +55,100 @@ export const PickleOrders: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
     {
       id: 'ord-3',
       orderNumber: 'ORD-PICKLE-8814',
-      customerName: 'Sanjay Deshmukh',
-      phone: '+91 96541 33201',
-      destinationCity: 'Nagpur, Maharashtra',
-      channel: 'Amazon India',
-      itemsSummary: '1x 1kg Mango Avakaya PET Jar',
-      totalAmount: 540,
+      customerName: 'Dr. Mohan Rao',
+      phone: '+91 94401 22891',
+      destinationCity: 'Chennai, Tamil Nadu',
+      channel: 'Direct WhatsApp Store',
+      itemsSummary: '4x 500g Cut Mango Bharani Pack',
+      totalAmount: 1180,
       paymentMode: 'Cash on Delivery (COD)',
-      cushionPackaging: 'Bubble Wrapped Double Corrugated Box',
+      cushionPackaging: 'Standard Corrugated Box',
       fulfillmentStatus: 'New Order',
-      orderDate: 'Today, 11:45 AM'
+      orderDate: 'Today, 11:00 AM'
     }
   ]);
 
-  const markDispatched = (id: string) => {
-    setOrders(prev => 
-      prev.map(o => o.id === id ? { ...o, fulfillmentStatus: 'Dispatched' } : o)
-    );
-    onNotify?.("Order dispatched with Delhivery Fragile Glass AWB tracking link sent via WhatsApp!");
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingOrder, setEditingOrder] = useState<PickleOrder | null>(null);
+  const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<PickleOrder, 'id'>>({
+    orderNumber: '',
+    customerName: '',
+    phone: '',
+    destinationCity: '',
+    channel: 'Direct WhatsApp Store',
+    itemsSummary: '',
+    totalAmount: 950,
+    paymentMode: 'Prepaid UPI',
+    cushionPackaging: 'Bubble Wrapped Double Corrugated Box',
+    fulfillmentStatus: 'New Order',
+    orderDate: 'Just now'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      orderNumber: `ORD-PICKLE-${Math.floor(8800 + Math.random() * 200)}`,
+      customerName: '',
+      phone: '+91 ',
+      destinationCity: '',
+      channel: 'Direct WhatsApp Store',
+      itemsSummary: '1x 500g Mango Avakaya, 1x 500g Gongura',
+      totalAmount: 850,
+      paymentMode: 'Prepaid UPI',
+      cushionPackaging: 'Bubble Wrapped Double Corrugated Box',
+      fulfillmentStatus: 'New Order',
+      orderDate: 'Just now'
+    });
+    setShowAddModal(true);
   };
 
-  const filtered = orders.filter(o => {
+  const handleOpenEdit = (o: PickleOrder) => {
+    setEditingOrder(o);
+    setFormData({
+      orderNumber: o.orderNumber,
+      customerName: o.customerName,
+      phone: o.phone,
+      destinationCity: o.destinationCity,
+      channel: o.channel,
+      itemsSummary: o.itemsSummary,
+      totalAmount: o.totalAmount,
+      paymentMode: o.paymentMode,
+      cushionPackaging: o.cushionPackaging,
+      fulfillmentStatus: o.fulfillmentStatus,
+      orderDate: o.orderDate
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.customerName.trim()) return;
+    const newO: PickleOrder = {
+      id: `ord-${Date.now()}`,
+      ...formData
+    };
+    setOrders([newO, ...orders]);
+    setShowAddModal(false);
+    onNotify?.(`Order "${newO.orderNumber}" created for ${newO.customerName}!`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingOrder || !formData.customerName.trim()) return;
+    setOrders(orders.map(o => o.id === editingOrder.id ? { ...o, ...formData } : o));
+    setEditingOrder(null);
+    onNotify?.(`Order "${formData.orderNumber}" updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteOrderId) return;
+    const o = orders.find(x => x.id === deleteOrderId);
+    setOrders(orders.filter(x => x.id !== deleteOrderId));
+    setDeleteOrderId(null);
+    onNotify?.(`Order "${o?.orderNumber || deleteOrderId}" removed.`);
+  };
+
+  const filteredOrders = orders.filter(o => {
     const matchesSearch = o.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           o.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           o.destinationCity.toLowerCase().includes(searchTerm.toLowerCase());
@@ -86,120 +159,250 @@ export const PickleOrders: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
             <ShoppingCart className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">D2C Customer Orders & Multi-Jar Bubble Packing</h2>
-            <p className="text-sm text-gray-500">Track online website, WhatsApp catalog & Amazon orders with heavy-duty glass cushion bubble wrapping</p>
+            <h2 className="text-xl font-bold text-gray-900">Direct Customer & WhatsApp Store Orders</h2>
+            <p className="text-sm text-gray-500">Zero glass breakage bubble pack, UPI verification, courier tracking and customer updates</p>
           </div>
         </div>
 
         <button 
-          onClick={() => onNotify?.("Batch Fragile Packing Manifest Printed")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
-          <Truck className="w-4 h-4" /> Print Fragile Glass Manifest
+          <Plus className="w-4 h-4" />
+          <span>New Customer Order</span>
         </button>
       </div>
 
-      {/* Orders Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
-          <div className="flex flex-wrap gap-2">
-            {['All', 'Direct WhatsApp Store', 'Website D2C', 'Amazon India'].map(ch => (
-              <button
-                key={ch}
-                onClick={() => setChannelFilter(ch)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  channelFilter === ch ? 'bg-[#5B21B6] text-white' : 'bg-purple-50 text-[#5B21B6] hover:bg-purple-100'
-                }`}
-              >
-                {ch}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            <input 
-              type="text" 
-              placeholder="Search customer, order # or city..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-3 py-1.5 text-xs border border-purple-200 rounded-xl text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600 w-64"
-            />
-          </div>
+      {/* Filter and Search Bar */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search order number, customer name, city..."
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl bg-white"
+          />
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Order ID & Date</th>
-                <th className="py-3 px-4">Customer & City</th>
-                <th className="py-3 px-4">Sales Channel</th>
-                <th className="py-3 px-4">Jars Ordered</th>
-                <th className="py-3 px-4 text-right">Order Total</th>
-                <th className="py-3 px-4 text-center">Packaging Cushion</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Dispatch</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {filtered.map(o => (
-                <tr key={o.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-mono font-bold text-gray-900">
-                    <div>{o.orderNumber}</div>
-                    <div className="text-[10px] text-gray-400 font-sans">{o.orderDate}</div>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-bold text-gray-900">{o.customerName}</div>
-                    <div className="text-[10px] text-gray-400">{o.destinationCity} • {o.phone}</div>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-100">
-                      {o.channel}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-700 max-w-xs">{o.itemsSummary}</td>
-                  <td className="py-3.5 px-4 text-right font-extrabold text-purple-950 text-sm">
-                    ₹{o.totalAmount}
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      Bubble Wrap Air-Pouch
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                      o.fulfillmentStatus === 'Dispatched' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
-                      o.fulfillmentStatus === 'Packed & Bubble Wrapped' ? 'bg-purple-100 text-purple-800' :
-                      'bg-amber-100 text-amber-800'
-                    }`}>
-                      {o.fulfillmentStatus}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    {o.fulfillmentStatus !== 'Dispatched' ? (
-                      <button 
-                        onClick={() => markDispatched(o.id)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm"
-                      >
-                        Dispatch
-                      </button>
-                    ) : (
-                      <span className="text-emerald-700 font-bold text-[11px]">Shipped</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <select
+          value={channelFilter}
+          onChange={e => setChannelFilter(e.target.value)}
+          className="text-xs border border-gray-200 rounded-xl bg-white px-3 py-2"
+        >
+          <option value="All">All Channels</option>
+          <option value="Direct WhatsApp Store">Direct WhatsApp Store</option>
+          <option value="Website D2C">Website D2C</option>
+          <option value="Amazon India">Amazon India</option>
+        </select>
       </div>
+
+      {/* Orders List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredOrders.map((ord) => (
+          <div key={ord.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                  {ord.orderNumber}
+                </span>
+                <h3 className="font-bold text-gray-900 text-sm mt-1">{ord.customerName}</h3>
+                <p className="text-xs text-gray-500">{ord.destinationCity} • {ord.phone}</p>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                ord.fulfillmentStatus === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                ord.fulfillmentStatus === 'Dispatched' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                ord.fulfillmentStatus === 'Packed & Bubble Wrapped' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}>
+                {ord.fulfillmentStatus}
+              </span>
+            </div>
+
+            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
+              <div className="text-gray-500 font-medium">Items:</div>
+              <div className="font-semibold text-gray-800">{ord.itemsSummary}</div>
+              <div className="text-gray-400 text-[11px] pt-1">{ord.cushionPackaging}</div>
+            </div>
+
+            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
+              <div>
+                <span className="font-bold text-gray-900 text-sm">₹{ord.totalAmount}</span>
+                <span className="text-[11px] text-gray-500 ml-1.5">({ord.paymentMode})</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(ord)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => setDeleteOrderId(ord.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add / Edit Modal */}
+      {(showAddModal || editingOrder) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingOrder ? 'Edit Order' : 'New Customer Order'}</h3>
+              <button onClick={() => { setShowAddModal(false); setEditingOrder(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingOrder ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Customer Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.customerName}
+                  onChange={e => setFormData({ ...formData, customerName: e.target.value })}
+                  placeholder="e.g. Anil Kumar Varma"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Phone</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.phone}
+                    onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Destination City</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.destinationCity}
+                    onChange={e => setFormData({ ...formData, destinationCity: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Items Ordered</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.itemsSummary}
+                  onChange={e => setFormData({ ...formData, itemsSummary: e.target.value })}
+                  placeholder="e.g. 2x 500g Avakaya, 1x 500g Chicken"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Total Amount (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.totalAmount}
+                    onChange={e => setFormData({ ...formData, totalAmount: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Payment Mode</label>
+                  <select
+                    value={formData.paymentMode}
+                    onChange={e => setFormData({ ...formData, paymentMode: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Prepaid UPI">Prepaid UPI</option>
+                    <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Fulfillment Status</label>
+                  <select
+                    value={formData.fulfillmentStatus}
+                    onChange={e => setFormData({ ...formData, fulfillmentStatus: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="New Order">New Order</option>
+                    <option value="Packed & Bubble Wrapped">Packed & Bubble Wrapped</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Delivered">Delivered</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Channel</label>
+                  <select
+                    value={formData.channel}
+                    onChange={e => setFormData({ ...formData, channel: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Direct WhatsApp Store">Direct WhatsApp Store</option>
+                    <option value="Website D2C">Website D2C</option>
+                    <option value="Amazon India">Amazon India</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setEditingOrder(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Order
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteOrderId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Order</h3>
+            <p className="text-gray-600">Remove order <span className="font-bold text-gray-900">{orders.find(o => o.id === deleteOrderId)?.orderNumber}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteOrderId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

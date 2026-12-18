@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Receipt, Plus, Search, Filter, Download, DollarSign, 
-  CheckCircle2, Clock, Calendar, FileText, ArrowDownRight, Tag
+  CheckCircle2, Clock, Calendar, FileText, ArrowDownRight, Tag, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 interface ExpenseRecord {
   id: string;
@@ -21,6 +22,8 @@ export const AdminExpenses: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
+  const [deleteExpenseId, setDeleteExpenseId] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -58,157 +61,146 @@ export const AdminExpenses: React.FC = () => {
       category: 'Fuel & Logistics',
       title: 'Delivery Van Diesel & ORR Toll Fastag Recharge',
       amount: 6800,
-      paidBy: 'Suresh (Fleet Lead)',
+      paidBy: 'Raju (Fleet Driver)',
       paymentMethod: 'UPI Corporate',
-      date: '2026-11-28',
-      branch: 'Fleet Depot (Gachibowli)',
-      receiptAttachment: 'Fuel_Voucher.jpg',
+      date: '2026-11-27',
+      branch: 'Madhapur Mega Depot',
+      receiptAttachment: 'Fuel_Slip_89.jpg',
       approvalStatus: 'Approved'
     },
     {
       id: 'EXP-904',
       category: 'Packaging & Boxes',
-      title: 'Bagasse Eco 5-Compartment Meal Trays (3,000 Pcs)',
-      amount: 21000,
-      paidBy: 'Sohel (Admin)',
+      title: '3-Compartment Biodegradable Meal Trays & Heat Seal Film',
+      amount: 18200,
+      paidBy: 'Imran (Depot Manager)',
       paymentMethod: 'Bank Transfer',
-      date: '2026-11-25',
-      branch: 'Central Godown (Shamshabad)',
-      receiptAttachment: 'Packaging_Inv_88.pdf',
+      date: '2026-11-26',
+      branch: 'Financial District Hub',
+      receiptAttachment: 'EcoPack_Invoice.pdf',
       approvalStatus: 'Approved'
-    },
-    {
-      id: 'EXP-905',
-      category: 'Petty Cash & Misc',
-      title: 'Dry Ice, Tissue Napkins & Mineral Water Cans for Wedding Event',
-      amount: 3450,
-      paidBy: 'Ramesh (Operations)',
-      paymentMethod: 'Cash / Petty Cash',
-      date: '2026-11-28',
-      branch: 'Events Unit (N Convention)',
-      approvalStatus: 'Pending Review'
     }
   ]);
 
-  // Modal State
-  const [title, setTitle] = useState('');
-  const [cat, setCat] = useState<'Raw Kirana & Mandi' | 'Fuel & Logistics' | 'Kitchen Utilities & Gas' | 'Packaging & Boxes' | 'Petty Cash & Misc'>('Raw Kirana & Mandi');
-  const [amount, setAmount] = useState(2500);
-  const [paidBy, setPaidBy] = useState('');
-  const [method, setMethod] = useState<'Bank Transfer' | 'UPI Corporate' | 'Cash / Petty Cash'>('UPI Corporate');
+  const [formData, setFormData] = useState<Omit<ExpenseRecord, 'id'>>({
+    category: 'Raw Kirana & Mandi',
+    title: '',
+    amount: 5000,
+    paidBy: '',
+    paymentMethod: 'UPI Corporate',
+    date: new Date().toISOString().split('T')[0],
+    branch: 'Main Kitchen (Madhapur)',
+    approvalStatus: 'Approved'
+  });
 
-  const handleAddExpense = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title || !paidBy) return;
-    const newExp: ExpenseRecord = {
-      id: `EXP-${Math.floor(100 + Math.random() * 900)}`,
-      category: cat,
-      title,
-      amount,
-      paidBy,
-      paymentMethod: method,
+  const handleOpenAdd = () => {
+    setFormData({
+      category: 'Raw Kirana & Mandi',
+      title: '',
+      amount: 5000,
+      paidBy: '',
+      paymentMethod: 'UPI Corporate',
       date: new Date().toISOString().split('T')[0],
-      branch: 'Central Operations Hub',
+      branch: 'Main Kitchen (Madhapur)',
       approvalStatus: 'Approved'
+    });
+    setShowModal(true);
+  };
+
+  const handleOpenEdit = (e: ExpenseRecord) => {
+    setEditingExpense(e);
+    setFormData({
+      category: e.category,
+      title: e.title,
+      amount: e.amount,
+      paidBy: e.paidBy,
+      paymentMethod: e.paymentMethod,
+      date: e.date,
+      branch: e.branch,
+      approvalStatus: e.approvalStatus
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title.trim()) return;
+    const newExp: ExpenseRecord = {
+      id: `EXP-${Math.floor(900 + Math.random() * 100)}`,
+      ...formData,
+      amount: Number(formData.amount)
     };
     setExpenses([newExp, ...expenses]);
     setShowModal(false);
-    setTitle('');
-    setPaidBy('');
-    notify(`Expense of ₹${amount.toLocaleString('en-IN')} logged and deducted from operating cash!`);
+    notify(`Expense of ₹${newExp.amount.toLocaleString('en-IN')} logged successfully`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingExpense || !formData.title.trim()) return;
+    setExpenses(expenses.map(x => x.id === editingExpense.id ? {
+      ...x,
+      ...formData,
+      amount: Number(formData.amount)
+    } : x));
+    setEditingExpense(null);
+    notify(`Expense #${editingExpense.id} updated successfully`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteExpenseId) return;
+    const item = expenses.find(x => x.id === deleteExpenseId);
+    setExpenses(expenses.filter(x => x.id !== deleteExpenseId));
+    setDeleteExpenseId(null);
+    notify(`Expense ${item?.id || deleteExpenseId} removed.`);
   };
 
   const filtered = expenses.filter(e => {
-    const matchesSearch = e.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          e.paidBy.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          e.paidBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          e.branch.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCat = selectedCat === 'ALL' || e.category === selectedCat;
     return matchesSearch && matchesCat;
   });
 
-  const totalExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
-
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {notification && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl shadow-xs flex items-center justify-between animate-in fade-in">
           <span>{notification}</span>
         </div>
       )}
 
-      {/* Module Title Card */}
+      {/* Header */}
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-purple-50 text-[#5B21B6]">
               <Receipt className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Operating Expenses & Petty Cash</h1>
+            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Corporate Expense Tracking & Petty Cash</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Track daily kitchen outlays, mandi kirana receipts, diesel logistics, and cash disbursements with voucher receipts.
+            Real-time procurement vouchers, diesel fuel slips, chef petty cash and central godown purchases.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => notify('Exported monthly expense audit sheet!')}
-            className="px-3.5 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-gray-500" />
-            <span>Expense Ledger</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Record Expense</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
+        >
+          <Plus className="w-4 h-4" />
+          <span>New Expense</span>
+        </button>
       </div>
 
-      {/* Scorecards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Monthly Operating Expenses</span>
-          <div className="text-xl font-extrabold text-[#1E1B4B] mt-1">
-            ₹{totalExpense.toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">Within ₹1.2L Budget Pacing</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Raw Kirana & Mandi</span>
-          <div className="text-xl font-extrabold text-amber-700 mt-1">
-            ₹{expenses.filter(e => e.category === 'Raw Kirana & Mandi').reduce((sum, e) => sum + e.amount, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">Largest Cost Center (49%)</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Fuel & Logistics</span>
-          <div className="text-xl font-extrabold text-[#5B21B6] mt-1">
-            ₹{expenses.filter(e => e.category === 'Fuel & Logistics').reduce((sum, e) => sum + e.amount, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-emerald-700 font-bold">Optimized Route Savings</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Pending Receipt Approvals</span>
-          <div className="text-xl font-extrabold text-red-600 mt-1">
-            {expenses.filter(e => e.approvalStatus === 'Pending Review').length} Vouchers
-          </div>
-          <span className="text-[11px] text-red-700 font-bold">Needs admin signature</span>
-        </div>
-      </div>
-
-      {/* Filter Bar */}
+      {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
           <input
             type="text"
-            placeholder="Search expense description or payer..."
+            placeholder="Search expense description, payee, branch..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
@@ -216,18 +208,18 @@ export const AdminExpenses: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
-          {['ALL', 'Raw Kirana & Mandi', 'Fuel & Logistics', 'Kitchen Utilities & Gas', 'Packaging & Boxes', 'Petty Cash & Misc'].map(c => (
+          {['ALL', 'Raw Kirana & Mandi', 'Fuel & Logistics', 'Kitchen Utilities & Gas', 'Packaging & Boxes'].map(cat => (
             <button
-              key={c}
+              key={cat}
               type="button"
-              onClick={() => setSelectedCat(c)}
+              onClick={() => setSelectedCat(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
-                selectedCat === c 
+                selectedCat === cat 
                   ? 'bg-[#5B21B6] text-white shadow-xs' 
                   : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
               }`}
             >
-              {c}
+              {cat}
             </button>
           ))}
         </div>
@@ -236,147 +228,205 @@ export const AdminExpenses: React.FC = () => {
       {/* Expenses Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
               <tr>
-                <th className="px-4 py-3">Expense Item & Purpose</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Paid By & Method</th>
-                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Expense Voucher</th>
+                <th className="px-4 py-3">Category & Branch</th>
+                <th className="px-4 py-3">Paid By / Method</th>
                 <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Audit Status</th>
-                <th className="px-4 py-3 text-right">Receipt Voucher</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 font-medium">
-              {filtered.map(e => (
-                <tr key={e.id} className="hover:bg-gray-50/80 transition">
+              {filtered.map(x => (
+                <tr key={x.id} className="hover:bg-gray-50/80 transition">
                   <td className="px-4 py-3">
-                    <div className="font-extrabold text-[#1E1B4B]">{e.title}</div>
-                    <div className="text-[11px] text-gray-400">{e.id} • {e.branch}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="font-bold text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-md">
-                      {e.category}
+                    <span className="font-mono text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
+                      {x.id}
                     </span>
+                    <div className="font-extrabold text-[#1E1B4B] mt-1">{x.title}</div>
+                    <div className="text-[11px] text-gray-400">{x.date}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-bold text-gray-800">{e.paidBy}</div>
-                    <div className="text-[10px] text-gray-400">{e.paymentMethod}</div>
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">{e.date}</td>
-                  <td className="px-4 py-3 font-extrabold text-red-600 text-sm">
-                    -₹{e.amount.toLocaleString('en-IN')}
+                    <div className="font-bold text-gray-800">{x.category}</div>
+                    <div className="text-[11px] text-gray-500">{x.branch}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                      e.approvalStatus === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                    <div className="font-bold text-gray-900">{x.paidBy}</div>
+                    <div className="text-[11px] text-gray-500">{x.paymentMethod}</div>
+                  </td>
+                  <td className="px-4 py-3 font-extrabold text-gray-900">
+                    ₹{x.amount.toLocaleString('en-IN')}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      x.approvalStatus === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                     }`}>
-                      {e.approvalStatus}
+                      {x.approvalStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right space-x-1.5">
                     <button
                       type="button"
-                      onClick={() => notify(`Opening verified voucher bill for ${e.id}`)}
-                      className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
+                      onClick={() => handleOpenEdit(x)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
+                      title="Edit Expense"
                     >
-                      {e.receiptAttachment ? 'View Voucher' : 'Attach Bill'}
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteExpenseId(x.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                      title="Delete Expense"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
-      {/* Modal: Record Expense */}
-      {showModal && (
+      {/* Add / Edit Modal */}
+      {(showModal || editingExpense) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900">Record Operating Expense</h3>
-            <form onSubmit={handleAddExpense} className="space-y-3">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingExpense ? 'Edit Expense' : 'Log New Expense'}</h3>
+              <button onClick={() => { setShowModal(false); setEditingExpense(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingExpense ? handleSaveEdit : handleSaveAdd} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Expense Description</label>
+                <label className="font-bold text-gray-700">Expense Title / Description</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Mandi Vegetable Purchase (500kg Tomatoes/Onions)"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={formData.title}
+                  onChange={e => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="e.g. Mandi Basmati Rice 25 Bags"
+                  className="w-full mt-1 p-2 border rounded-xl"
                 />
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Expense Category</label>
-                <select
-                  value={cat}
-                  onChange={(e) => setCat(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                >
-                  <option value="Raw Kirana & Mandi">Raw Kirana & Mandi</option>
-                  <option value="Fuel & Logistics">Fuel & Logistics</option>
-                  <option value="Kitchen Utilities & Gas">Kitchen Utilities & Gas</option>
-                  <option value="Packaging & Boxes">Packaging & Boxes</option>
-                  <option value="Petty Cash & Misc">Petty Cash & Misc</option>
-                </select>
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Amount (₹)</label>
-                  <input
-                    type="number"
-                    required
-                    value={amount}
-                    onChange={(e) => setAmount(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                  />
+                  <label className="font-bold text-gray-700">Category</label>
+                  <select
+                    value={formData.category}
+                    onChange={e => setFormData({ ...formData, category: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Raw Kirana & Mandi">Raw Kirana & Mandi</option>
+                    <option value="Fuel & Logistics">Fuel & Logistics</option>
+                    <option value="Kitchen Utilities & Gas">Kitchen Utilities & Gas</option>
+                    <option value="Packaging & Boxes">Packaging & Boxes</option>
+                    <option value="Petty Cash & Misc">Petty Cash & Misc</option>
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Paid By (Staff Name)</label>
+                  <label className="font-bold text-gray-700">Amount (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.amount}
+                    onChange={e => setFormData({ ...formData, amount: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Paid By / Claimant</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Ramesh"
-                    value={paidBy}
-                    onChange={(e) => setPaidBy(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                    value={formData.paidBy}
+                    onChange={e => setFormData({ ...formData, paidBy: e.target.value })}
+                    placeholder="e.g. Mahesh (Procurement)"
+                    className="w-full mt-1 p-2 border rounded-xl"
                   />
                 </div>
+                <div>
+                  <label className="font-bold text-gray-700">Payment Method</label>
+                  <select
+                    value={formData.paymentMethod}
+                    onChange={e => setFormData({ ...formData, paymentMethod: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="UPI Corporate">UPI Corporate</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash / Petty Cash">Cash / Petty Cash</option>
+                  </select>
+                </div>
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Payment Method</label>
-                <select
-                  value={method}
-                  onChange={(e) => setMethod(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                >
-                  <option value="UPI Corporate">Corporate UPI (PhonePe / GPay)</option>
-                  <option value="Bank Transfer">Direct Bank IMPS / NEFT</option>
-                  <option value="Cash / Petty Cash">Cash / Petty Cash Float</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Branch</label>
+                  <input
+                    type="text"
+                    value={formData.branch}
+                    onChange={e => setFormData({ ...formData, branch: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Status</label>
+                  <select
+                    value={formData.approvalStatus}
+                    onChange={e => setFormData({ ...formData, approvalStatus: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Approved">Approved</option>
+                    <option value="Pending Review">Pending Review</option>
+                  </select>
+                </div>
               </div>
-
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setShowModal(false); setEditingExpense(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl hover:bg-[#4C1D95] cursor-pointer"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
                 >
                   Save Expense
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteExpenseId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Expense</h3>
+            <p className="text-gray-600">Remove expense <span className="font-bold text-gray-900">{expenses.find(x => x.id === deleteExpenseId)?.title}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteExpenseId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

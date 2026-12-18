@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   FileText, QrCode, CreditCard, Share2, Printer, 
-  CheckCircle2, Clock, Split, Building2, DollarSign
+  CheckCircle2, Clock, Split, Building2, DollarSign, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface Folio {
@@ -21,6 +21,64 @@ interface Folio {
 }
 
 export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingFolio, setEditingFolio] = useState<Folio | null>(null);
+  const [deleteFolioId, setDeleteFolioId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Partial<Folio>>({
+    roomNumber: 'Room 301',
+    guestName: '',
+    corporateCompany: '',
+    corporateGstin: '',
+    nightsStayed: 2,
+    roomTariffTotal: 9600,
+    restaurantDiningTotal: 0,
+    laundryAndCabTotal: 0,
+    advanceDepositPaid: 5000,
+    gstRate: 12,
+    paymentStatus: 'Pending Checkout'
+  });
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.guestName) return;
+    const newFol: Folio = {
+      id: `fol-${Date.now()}`,
+      folioNumber: `FOL-2026-${Math.floor(100 + Math.random() * 900)}`,
+      roomNumber: formData.roomNumber || 'Room 101',
+      guestName: formData.guestName,
+      corporateCompany: formData.corporateCompany || 'Individual Guest',
+      corporateGstin: formData.corporateGstin || 'N/A',
+      nightsStayed: Number(formData.nightsStayed) || 1,
+      roomTariffTotal: Number(formData.roomTariffTotal) || 5000,
+      restaurantDiningTotal: Number(formData.restaurantDiningTotal) || 0,
+      laundryAndCabTotal: Number(formData.laundryAndCabTotal) || 0,
+      advanceDepositPaid: Number(formData.advanceDepositPaid) || 0,
+      gstRate: Number(formData.gstRate) || 12,
+      paymentStatus: (formData.paymentStatus as any) || 'Pending Checkout'
+    };
+    setFolios([newFol, ...folios]);
+    setSelectedFolio(newFol);
+    setShowAddModal(false);
+    onNotify?.("Guest master folio created successfully!");
+  };
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingFolio) return;
+    setFolios(prev => prev.map(f => f.id === editingFolio.id ? editingFolio : f));
+    if (selectedFolio.id === editingFolio.id) setSelectedFolio(editingFolio);
+    setEditingFolio(null);
+    onNotify?.("Folio details updated!");
+  };
+
+  const handleDelete = () => {
+    if (!deleteFolioId) return;
+    setFolios(prev => prev.filter(f => f.id !== deleteFolioId));
+    setDeleteFolioId(null);
+    onNotify?.("Folio deleted!");
+  };
+
   const [folios, setFolios] = useState<Folio[]>([
     {
       id: 'fol-101',
@@ -82,12 +140,20 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
           </div>
         </div>
 
-        <button 
-          onClick={() => onNotify?.("Corporate Split Folio (Company vs Guest Extras) Generated!")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
-        >
-          <Split className="w-4 h-4" /> Split Company Bill
-        </button>
+        <div className="flex gap-2">
+          <button 
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> New Guest Bill
+          </button>
+          <button 
+            onClick={() => onNotify?.("Corporate Split Folio (Company vs Guest Extras) Generated!")}
+            className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          >
+            <Split className="w-4 h-4" /> Split Bill
+          </button>
+        </div>
       </div>
 
       {/* Main Billing Grid */}
@@ -129,6 +195,24 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
                         ₹{(f.roomTariffTotal + f.restaurantDiningTotal + f.laundryAndCabTotal - f.advanceDepositPaid).toLocaleString()}
                       </div>
                       <div className="text-[10px] text-gray-400">Balance Pending</div>
+                      <div className="flex justify-end gap-1.5 mt-2">
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setEditingFolio(f); }}
+                          className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                          title="Edit Folio"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); setDeleteFolioId(f.id); }}
+                          className="p-1 text-red-500 hover:bg-red-50 rounded"
+                          title="Delete Folio"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -214,6 +298,122 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
           </div>
         </div>
       </div>
+
+      {/* Add Folio Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Create Guest Folio</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomNumber} onChange={e => setFormData({ ...formData, roomNumber: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.guestName} onChange={e => setFormData({ ...formData, guestName: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Company Name</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.corporateCompany} onChange={e => setFormData({ ...formData, corporateCompany: e.target.value })} placeholder="e.g. Infosys" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">GSTIN</label>
+                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.corporateGstin} onChange={e => setFormData({ ...formData, corporateGstin: e.target.value })} placeholder="Company GST" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Tariff (₹)</label>
+                  <input type="number" required className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.roomTariffTotal} onChange={e => setFormData({ ...formData, roomTariffTotal: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Advance Paid (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.advanceDepositPaid} onChange={e => setFormData({ ...formData, advanceDepositPaid: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Create Folio</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Folio Modal */}
+      {editingFolio && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl border border-gray-100">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-base font-bold text-gray-900">Edit Guest Folio</h3>
+              <button onClick={() => setEditingFolio(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdate} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Number</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.roomNumber} onChange={e => setEditingFolio({ ...editingFolio, roomNumber: e.target.value })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Guest Name</label>
+                  <input required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.guestName} onChange={e => setEditingFolio({ ...editingFolio, guestName: e.target.value })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Room Tariff (₹)</label>
+                  <input type="number" required className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.roomTariffTotal} onChange={e => setEditingFolio({ ...editingFolio, roomTariffTotal: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Dining Total (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.restaurantDiningTotal} onChange={e => setEditingFolio({ ...editingFolio, restaurantDiningTotal: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Advance Paid (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.advanceDepositPaid} onChange={e => setEditingFolio({ ...editingFolio, advanceDepositPaid: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Status</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={editingFolio.paymentStatus} onChange={e => setEditingFolio({ ...editingFolio, paymentStatus: e.target.value as any })}>
+                    <option value="Pending Checkout">Pending Checkout</option>
+                    <option value="Settled & Paid">Settled & Paid</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingFolio(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Update Folio</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Modal */}
+      {deleteFolioId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Guest Folio?</h3>
+            <p className="text-xs text-gray-500 mt-1">This billing folio will be permanently deleted.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteFolioId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDelete} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

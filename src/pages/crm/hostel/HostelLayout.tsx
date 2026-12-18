@@ -31,6 +31,8 @@ import { HostelGatePass } from './HostelGatePass';
 import { HostelDeposits } from './HostelDeposits';
 import { HostelComplaints } from './HostelComplaints';
 import { HostelStaff } from './HostelStaff';
+import { HostelPayroll } from './HostelPayroll';
+import { UserCheck, DollarSign } from 'lucide-react';
 
 export function HostelLayout() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,6 +60,8 @@ export function HostelLayout() {
     { id: 'deposits', label: 'Deposits', icon: ShieldCheck, badge: 'No Dues' },
     { id: 'complaints', label: 'Maintenance', icon: Wrench, badge: '2 Open' },
     { id: 'staff', label: 'Staff', icon: UserCog, badge: '5 Staff' },
+    { id: 'attendance', label: 'Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Payroll', icon: DollarSign, badge: 'Salaries' },
   ];
 
   const currentNav = navItems.find(n => n.id === currentTab) || navItems[0];
@@ -221,6 +225,8 @@ export function HostelLayout() {
           {currentTab === 'deposits' && <HostelDeposits onNotify={showNotification} />}
           {currentTab === 'complaints' && <HostelComplaints onNotify={showNotification} />}
           {currentTab === 'staff' && <HostelStaff onNotify={showNotification} />}
+          {currentTab === 'attendance' && <HostelPayroll onNotify={showNotification} initialTab="attendance" />}
+          {currentTab === 'payroll' && <HostelPayroll onNotify={showNotification} initialTab="salary" />}
         </main>
       </div>
     </div>

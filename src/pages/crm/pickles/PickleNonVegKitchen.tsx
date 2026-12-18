@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   ShieldCheck, AlertTriangle, CheckCircle2, Clock, 
-  Flame, Plus, Printer, Thermometer, Droplet
+  Flame, Plus, Printer, Thermometer, Droplet, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface NonVegBatch {
@@ -9,7 +9,7 @@ interface NonVegBatch {
   batchCode: string;
   meatType: 'Boneless Tender Chicken' | 'Tender Boneless Mutton' | 'Jumbo Sea Tiger Prawns' | 'Boneless Vanjaram Fish';
   meatWeightKg: number;
-  fryingOilTempC: number; // 160-175°C
+  fryingOilTempC: number;
   moistureTestStatus: 'Zero Moisture (Deep Fried Crisp)' | 'Testing in Lab';
   gingerGarlicRoastScore: string;
   vinegarPreservativeRatio: string;
@@ -53,126 +53,312 @@ export const PickleNonVegKitchen: React.FC<{ onNotify?: (msg: string) => void }>
       id: 'nv-3',
       batchCode: 'NV-MUT-2026-083',
       meatType: 'Tender Boneless Mutton',
-      meatWeightKg: 50,
-      fryingOilTempC: 175,
+      meatWeightKg: 60,
+      fryingOilTempC: 168,
       moistureTestStatus: 'Testing in Lab',
-      gingerGarlicRoastScore: 'Slow Fire Roasted (Zero Raw Smell)',
-      vinegarPreservativeRatio: 'Traditional Spices & Lemon 4.5%',
-      packagedJars500g: 100,
-      chefMaster: 'Rahim Khan',
+      gingerGarlicRoastScore: 'Fresh Mustard & Clove Blend',
+      vinegarPreservativeRatio: 'Lemon Salt 4.5%',
+      packagedJars500g: 120,
+      chefMaster: 'Chef Srinivas',
       status: 'Frying & Sterilization',
-      mfgDate: '26 Nov 2026'
+      mfgDate: '28 Nov 2026'
     }
   ]);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<NonVegBatch | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<NonVegBatch, 'id'>>({
+    batchCode: '',
+    meatType: 'Boneless Tender Chicken',
+    meatWeightKg: 50,
+    fryingOilTempC: 170,
+    moistureTestStatus: 'Zero Moisture (Deep Fried Crisp)',
+    gingerGarlicRoastScore: 'Golden Brown Roasted (100%)',
+    vinegarPreservativeRatio: 'Apple Cider Vinegar 4.5%',
+    packagedJars500g: 100,
+    chefMaster: 'Ustaad Basha',
+    status: 'Ready for Bottling',
+    mfgDate: '28 Nov 2026'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      batchCode: `NV-${Math.floor(100 + Math.random() * 900)}-${Date.now().toString().slice(-4)}`,
+      meatType: 'Boneless Tender Chicken',
+      meatWeightKg: 50,
+      fryingOilTempC: 170,
+      moistureTestStatus: 'Zero Moisture (Deep Fried Crisp)',
+      gingerGarlicRoastScore: 'Golden Brown Roasted (100%)',
+      vinegarPreservativeRatio: 'Apple Cider Vinegar 4.5%',
+      packagedJars500g: 100,
+      chefMaster: 'Ustaad Basha',
+      status: 'Ready for Bottling',
+      mfgDate: 'Today'
+    });
+    setShowAddModal(true);
+  };
+
+  const handleOpenEdit = (b: NonVegBatch) => {
+    setEditingItem(b);
+    setFormData({
+      batchCode: b.batchCode,
+      meatType: b.meatType,
+      meatWeightKg: b.meatWeightKg,
+      fryingOilTempC: b.fryingOilTempC,
+      moistureTestStatus: b.moistureTestStatus,
+      gingerGarlicRoastScore: b.gingerGarlicRoastScore,
+      vinegarPreservativeRatio: b.vinegarPreservativeRatio,
+      packagedJars500g: b.packagedJars500g,
+      chefMaster: b.chefMaster,
+      status: b.status,
+      mfgDate: b.mfgDate
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newB: NonVegBatch = {
+      id: `nv-${Date.now()}`,
+      ...formData
+    };
+    setBatches([newB, ...batches]);
+    setShowAddModal(false);
+    onNotify?.(`Non-veg batch "${newB.batchCode}" added successfully!`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+    setBatches(batches.map(b => b.id === editingItem.id ? { ...b, ...formData } : b));
+    setEditingItem(null);
+    onNotify?.(`Batch "${formData.batchCode}" updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteItemId) return;
+    const b = batches.find(x => x.id === deleteItemId);
+    setBatches(batches.filter(x => x.id !== deleteItemId));
+    setDeleteItemId(null);
+    onNotify?.(`Batch "${b?.batchCode || deleteItemId}" removed.`);
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
+          <div className="p-2.5 bg-red-100 text-red-600 rounded-xl">
             <Flame className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Non-Veg Meat Pickle Kitchen & Sterilization Vault</h2>
-            <p className="text-sm text-gray-500">Dedicated segregated kitchen for Chicken, Mutton & Prawn pickles with zero moisture deep-fry safety controls</p>
+            <h2 className="text-xl font-bold text-gray-900">Non-Veg Specialty Kitchen & Zero-Moisture Frying</h2>
+            <p className="text-sm text-gray-500">Chicken, Prawn & Mutton deep frying (170°C+), ginger-garlic moisture checks & 90-day shelf life</p>
           </div>
         </div>
 
         <button 
-          onClick={() => onNotify?.("HACCP Meat Sterilization & Food Safety Certificate Printed")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
-          <Printer className="w-4 h-4" /> Print HACCP Safety Certificate
+          <Plus className="w-4 h-4" />
+          <span>New Kitchen Batch</span>
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Meat Pickle Batches Today</div>
-          <div className="text-2xl font-bold text-purple-950 mt-1">175 kg Meat</div>
-          <div className="text-[11px] text-purple-600 mt-0.5">Chicken, Prawns & Mutton</div>
-        </div>
+      {/* Batches Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {batches.map((batch) => (
+          <div key={batch.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                  {batch.batchCode}
+                </span>
+                <h3 className="font-bold text-gray-900 text-sm mt-1">{batch.meatType}</h3>
+                <p className="text-xs text-gray-500">{batch.meatWeightKg} kg Meat • {batch.packagedJars500g} Jars (500g)</p>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                batch.status === 'Ready for Bottling' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}>
+                {batch.status}
+              </span>
+            </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Moisture Elimination Test</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">0.0% Water</div>
-          <div className="text-[11px] text-emerald-600 font-medium">Deep-fried crisp (Zero spoilage)</div>
-        </div>
+            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Frying Temp:</span>
+                <span className="font-bold text-red-600">{batch.fryingOilTempC}°C</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Moisture Test:</span>
+                <span className="font-semibold text-emerald-700">{batch.moistureTestStatus}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Master Chef:</span>
+                <span className="font-medium text-gray-800">{batch.chefMaster}</span>
+              </div>
+            </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Frying Temperature Target</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">170°C</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">High heat flash sterilization</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Non-Veg Shelf Life</div>
-          <div className="text-2xl font-bold text-gray-900 mt-1">6 Months</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">100% Preserved in pure oil</div>
-        </div>
+            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
+              <span className="text-gray-400 text-[11px]">Date: {batch.mfgDate}</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(batch)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => setDeleteItemId(batch.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Meat Batches Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Batch Code & Meat Variety</th>
-                <th className="py-3 px-4 text-center">Meat Weight</th>
-                <th className="py-3 px-4">Frying Oil Temp</th>
-                <th className="py-3 px-4 text-center">Moisture Quality Test</th>
-                <th className="py-3 px-4">Roast & Preservative Blend</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {batches.map(b => (
-                <tr key={b.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">
-                    <div>{b.meatType}</div>
-                    <div className="text-[10px] text-[#5B21B6] font-mono">{b.batchCode} • {b.mfgDate}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-center font-bold text-purple-950 text-sm">{b.meatWeightKg} kg</td>
-                  <td className="py-3.5 px-4 text-gray-700 font-medium">
-                    <span className="flex items-center gap-1">
-                      <Thermometer className="w-3.5 h-3.5 text-amber-600" /> {b.fryingOilTempC}°C Sterilization
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      <ShieldCheck className="w-3 h-3" /> {b.moistureTestStatus}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-600 max-w-xs text-[11px]">
-                    <div>{b.gingerGarlicRoastScore}</div>
-                    <div className="text-[10px] text-gray-400">{b.vinegarPreservativeRatio}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                      b.status === 'Ready for Bottling' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                      'bg-amber-100 text-amber-800'
-                    }`}>
-                      {b.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button 
-                      onClick={() => onNotify?.(`Transferring ${b.meatType} to 500g glass bottling line!`)}
-                      className="text-[#5B21B6] hover:underline font-bold text-xs"
-                    >
-                      Fill Jars
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Add / Edit Modal */}
+      {(showAddModal || editingItem) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingItem ? 'Edit Batch' : 'New Kitchen Batch'}</h3>
+              <button onClick={() => { setShowAddModal(false); setEditingItem(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingItem ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Batch Code</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.batchCode}
+                  onChange={e => setFormData({ ...formData, batchCode: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Meat Type</label>
+                  <select
+                    value={formData.meatType}
+                    onChange={e => setFormData({ ...formData, meatType: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Boneless Tender Chicken">Boneless Tender Chicken</option>
+                    <option value="Tender Boneless Mutton">Tender Boneless Mutton</option>
+                    <option value="Jumbo Sea Tiger Prawns">Jumbo Sea Tiger Prawns</option>
+                    <option value="Boneless Vanjaram Fish">Boneless Vanjaram Fish</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Meat Weight (kg)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.meatWeightKg}
+                    onChange={e => setFormData({ ...formData, meatWeightKg: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Frying Temp (°C)</label>
+                  <input
+                    type="number"
+                    min="140"
+                    max="200"
+                    value={formData.fryingOilTempC}
+                    onChange={e => setFormData({ ...formData, fryingOilTempC: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Expected 500g Jars</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.packagedJars500g}
+                    onChange={e => setFormData({ ...formData, packagedJars500g: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Master Chef</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.chefMaster}
+                    onChange={e => setFormData({ ...formData, chefMaster: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Ready for Bottling">Ready for Bottling</option>
+                    <option value="Frying & Sterilization">Frying & Sterilization</option>
+                    <option value="Spicing & Marination">Spicing & Marination</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setEditingItem(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Batch
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteItemId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Batch</h3>
+            <p className="text-gray-600">Remove batch <span className="font-bold text-gray-900">{batches.find(b => b.id === deleteItemId)?.batchCode}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteItemId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -541,6 +541,7 @@ export const CRM_PRODUCTS: CrmProduct[] = [
       },
     ],
   },
+  /* Commented out Karam Podi CRM for now
   {
     id: 'karam-podi-crm',
     name: 'Karam Podi CRM',
@@ -659,6 +660,7 @@ export const CRM_PRODUCTS: CrmProduct[] = [
       },
     ],
   },
+  */
   {
     id: 'pickles-sales-crm',
     name: 'Pickle Sales CRM',
@@ -779,11 +781,11 @@ export const CRM_PRODUCTS: CrmProduct[] = [
   },
   {
     id: 'lunch-box-crm',
-    name: 'Lunch Boxes CRM',
+    name: 'Tiffin CRM',
     shortDesc:
-      'Manage daily and monthly lunch subscribers, menus, delivery routes, pauses and payments.',
+      'Manage daily morning and evening tiffin subscriptions, meal slots, counter token POS, routes, and renewals.',
     fullDesc:
-      'Made for tiffin services, home kitchens, and corporate lunch box subscriptions. Handle daily meal pauses without billing errors, publish rotating weekly menus, optimize rider delivery routes, and track monthly renewals.',
+      'Designed specifically for tiffin centers and daily meal services. Track morning/afternoon/evening/night tiffin slots, walk-in counter token billing, subscriber pauses, delivery routes, and staff attendance.',
     tags: ['Subscriber plans', 'Delivery routes', 'Daily menu'],
     highlights: [
       'Active, paused, and expiring subscription status board',
@@ -891,6 +893,90 @@ export const CRM_PRODUCTS: CrmProduct[] = [
           { label: 'HITEC City', valueLabel: '92 Boxes', percent: 92 },
           { label: 'Gachibowli', valueLabel: '84 Boxes', percent: 84 },
           { label: 'Madhapur & Kondapur', valueLabel: '136 Boxes', percent: 95 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cloud-kitchen-crm',
+    name: 'Cloud Kitchen CRM',
+    shortDesc:
+      'Manage multi-brand virtual kitchens, aggregator orders, recipe BOM, prep stations, and rider dispatch.',
+    fullDesc:
+      'Built for cloud kitchens running multiple virtual brands from one central kitchen. Track aggregator orders, sub-recipes, batch yields, stockroom FEFO, and staff attendance in real time.',
+    tags: ['Multi-brand KDS', 'Recipe BOM', 'Rider dispatch'],
+    highlights: [
+      'Live multi-brand order queue (Swiggy, Zomato & Direct)',
+      'Recipe BOM & sub-recipe costing per portion',
+      'FEFO raw material stockroom & waste >8% alerts',
+      'Kitchen staff attendance & shift salary tracking',
+    ],
+    icon: 'flame',
+    showcasePages: [
+      {
+        id: 'overview',
+        navLabel: 'Kitchen Live',
+        pageTitle: 'Cloud Kitchen Live Orders',
+        pageSubtitle: 'Multi-brand prep stations and dispatch status',
+        actionLabel: '+ New Order',
+        kpis: [
+          { label: 'Orders Today', value: '412', delta: '+19%' },
+          { label: 'Avg Prep Time', value: '14 min', delta: 'On SLA' },
+          { label: 'Kitchen Margin', value: '36.8%', delta: '+2.4%' },
+        ],
+        tableTitle: 'Active Virtual Brands',
+        rows: [
+          { title: 'Biryani House Express', meta: '164 Orders · Madhapur Hub', metric: '₹68,400', status: 'Live', tone: 'green' },
+          { title: 'Healthy Bowl Co.', meta: '128 Orders · Gachibowli', metric: '₹44,800', status: 'Live', tone: 'purple' },
+          { title: 'Midnight Chinese Wok', meta: '120 Orders · Kondapur', metric: '₹39,200', status: 'Prep', tone: 'amber' },
+        ],
+        widgetTitle: 'Brand Order Share',
+        widgetBars: [
+          { label: 'Biryani House', valueLabel: '40%', percent: 85 },
+          { label: 'Healthy Bowl', valueLabel: '31%', percent: 68 },
+          { label: 'Midnight Wok', valueLabel: '29%', percent: 62 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bakery-canteen-crm',
+    name: 'Bakery & Canteens CRM',
+    shortDesc:
+      'Manage daily bakery bakes, custom cake orders, office/college canteen meals, POS billing, and stock.',
+    fullDesc:
+      'Designed for bakeries, sweet shops, and corporate/college canteens. Manage batch baking, shelf-life expiry, counter POS, corporate canteen meal counts, and staff payroll.',
+    tags: ['Batch baking', 'Canteen meals', 'Counter POS'],
+    highlights: [
+      'Daily bake batches with expiry & FEFO lock',
+      'Custom cake & festival pre-order tracker',
+      'Office/college canteen meal count & billing',
+      'Staff attendance, advances & salary payouts',
+    ],
+    icon: 'packageCheck',
+    showcasePages: [
+      {
+        id: 'overview',
+        navLabel: 'Bake & Counter',
+        pageTitle: 'Bakery & Canteen Daily Operations',
+        pageSubtitle: 'Fresh batches, custom cakes, and canteen meal counters',
+        actionLabel: '+ New Batch',
+        kpis: [
+          { label: 'Daily Meals & Bakes', value: '1,240', delta: '+15%' },
+          { label: 'Custom Cake Orders', value: '28', delta: '100% On Time' },
+          { label: 'Waste Rate', value: '3.1%', delta: 'Under 8%' },
+        ],
+        tableTitle: 'Active Counters & Canteens',
+        rows: [
+          { title: 'Main Bakery Counter', meta: 'Cakes, Puffs & Pastries', metric: '₹54,200', status: 'Open', tone: 'green' },
+          { title: 'TechCampus Canteen', meta: '650 Lunches · Contract', metric: '₹78,000', status: 'Served', tone: 'purple' },
+          { title: 'Festival Sweet Boxes', meta: '180 Boxes · Pre-Booked', metric: '₹92,000', status: 'Packing', tone: 'blue' },
+        ],
+        widgetTitle: 'Counter Sales Mix',
+        widgetBars: [
+          { label: 'Canteen Contracts', valueLabel: '48%', percent: 88 },
+          { label: 'Bakery Counter', valueLabel: '32%', percent: 70 },
+          { label: 'Custom Cakes', valueLabel: '20%', percent: 52 },
         ],
       },
     ],

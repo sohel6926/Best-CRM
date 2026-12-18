@@ -1,10 +1,64 @@
 import React, { useState } from 'react';
 import { 
   Calculator, PieChart, TrendingUp, AlertCircle, 
-  CheckCircle, ArrowUpRight, DollarSign, Sliders, ShieldCheck
+  CheckCircle, ArrowUpRight, DollarSign, Sliders, ShieldCheck,
+  Plus, Edit3, Trash2, X, Save, Bookmark
 } from 'lucide-react';
 
+interface CostPreset {
+  id: string;
+  name: string;
+  targetPax: number;
+  quotedRate: number;
+  rawGrocery: number;
+  dairyGhee: number;
+  halwaiLabour: number;
+  serviceWaiters: number;
+  lpgFuel: number;
+  notes: string;
+}
+
+const DEFAULT_PRESETS: CostPreset[] = [
+  {
+    id: 'PR-01',
+    name: 'Grand Wedding Royal (1,200 Pax)',
+    targetPax: 1200,
+    quotedRate: 950,
+    rawGrocery: 320,
+    dairyGhee: 110,
+    halwaiLabour: 85,
+    serviceWaiters: 55,
+    lpgFuel: 30,
+    notes: 'Full 5-course royal menu with dry fruits and silver foil desserts',
+  },
+  {
+    id: 'PR-02',
+    name: 'Corporate Gala Buffet (400 Pax)',
+    targetPax: 400,
+    quotedRate: 750,
+    rawGrocery: 260,
+    dairyGhee: 80,
+    halwaiLabour: 65,
+    serviceWaiters: 45,
+    lpgFuel: 20,
+    notes: 'Live counters + continental pasta & biryani station',
+  },
+  {
+    id: 'PR-03',
+    name: 'Muhurtham Breakfast & Lunch (800 Pax)',
+    targetPax: 800,
+    quotedRate: 550,
+    rawGrocery: 210,
+    dairyGhee: 60,
+    halwaiLabour: 50,
+    serviceWaiters: 40,
+    lpgFuel: 18,
+    notes: 'Traditional banana leaf lunch + South Indian tiffin breakfast',
+  },
+];
+
 export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [presets, setPresets] = useState<CostPreset[]>(DEFAULT_PRESETS);
   const [plates, setPlates] = useState<number>(500);
   const [quotedRatePerPlate, setQuotedRatePerPlate] = useState<number>(850);
 
@@ -18,6 +72,64 @@ export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [crockeryWashCost, setCrockeryWashCost] = useState<number>(6500); // flat
   const [dryIceWaterNapkins, setDryIceWaterNapkins] = useState<number>(7000); // flat
   const [bufferContingencyPercent, setBufferContingencyPercent] = useState<number>(5);
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingPreset, setEditingPreset] = useState<CostPreset | null>(null);
+  const [deletePresetId, setDeletePresetId] = useState<string | null>(null);
+
+  const [newPresetName, setNewPresetName] = useState('');
+  const [newPresetNotes, setNewPresetNotes] = useState('');
+
+  const loadPreset = (p: CostPreset) => {
+    setPlates(p.targetPax);
+    setQuotedRatePerPlate(p.quotedRate);
+    setRawGroceryPerPlate(p.rawGrocery);
+    setDairyGheePerPlate(p.dairyGhee);
+    setHalwaiLabourPerPlate(p.halwaiLabour);
+    setServiceWaitersPerPlate(p.serviceWaiters);
+    setLpgFuelPerPlate(p.lpgFuel);
+    onNotify?.(`Loaded costing template "${p.name}"!`);
+  };
+
+  const handleAddPreset = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPresetName.trim()) return;
+
+    const created: CostPreset = {
+      id: `PR-0${presets.length + 1}`,
+      name: newPresetName,
+      targetPax: plates,
+      quotedRate: quotedRatePerPlate,
+      rawGrocery: rawGroceryPerPlate,
+      dairyGhee: dairyGheePerPlate,
+      halwaiLabour: halwaiLabourPerPlate,
+      serviceWaiters: serviceWaitersPerPlate,
+      lpgFuel: lpgFuelPerPlate,
+      notes: newPresetNotes || 'Saved customized costing template',
+    };
+
+    setPresets(prev => [created, ...prev]);
+    setShowAddModal(false);
+    setNewPresetName('');
+    setNewPresetNotes('');
+    onNotify?.(`Saved cost model "${created.name}"!`);
+  };
+
+  const handleUpdatePreset = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPreset) return;
+
+    setPresets(prev => prev.map(p => p.id === editingPreset.id ? editingPreset : p));
+    setEditingPreset(null);
+    onNotify?.(`Cost template "${editingPreset.name}" updated!`);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    const p = presets.find(item => item.id === id);
+    setPresets(prev => prev.filter(item => item.id !== id));
+    setDeletePresetId(null);
+    onNotify?.(`Removed template "${p?.name || id}".`);
+  };
 
   // Math
   const variableCostPerPlate = rawGroceryPerPlate + dairyGheePerPlate + halwaiLabourPerPlate + serviceWaitersPerPlate + lpgFuelPerPlate;
@@ -49,12 +161,82 @@ export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = (
           </div>
         </div>
 
-        <button
-          onClick={() => onNotify?.(`Exported Cost Audit Sheet for ${plates} plates at ₹${quotedRatePerPlate}/plate`)}
-          className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
-        >
-          Export Cost Audit PDF
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-purple-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm"
+          >
+            <Plus className="w-4 h-4" /> Save as Template
+          </button>
+          <button
+            type="button"
+            onClick={() => onNotify?.(`Exported Cost Audit Sheet for ${plates} plates at ₹${quotedRatePerPlate}/plate`)}
+            className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
+          >
+            Export Cost Audit PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Saved Costing Templates Bar */}
+      <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Bookmark className="w-4 h-4 text-[#5B21B6]" />
+            <span className="text-xs font-extrabold text-[#1E1B4B] uppercase tracking-wider">
+              Saved Menu Costing Templates ({presets.length})
+            </span>
+          </div>
+          <span className="text-[11px] text-gray-500">Click any template to apply its rates to the calculator</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {presets.map(p => (
+            <div
+              key={p.id}
+              className="p-3.5 rounded-xl border border-gray-100 bg-gray-50/70 hover:bg-purple-50/60 hover:border-purple-200 transition group flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="font-extrabold text-xs text-[#1E1B4B]">{p.name}</h4>
+                  <div className="flex items-center gap-1 opacity-90 group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => setEditingPreset(p)}
+                      className="p-1 text-gray-400 hover:text-[#5B21B6] hover:bg-white rounded-md"
+                      title="Edit Template"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletePresetId(p.id)}
+                      className="p-1 text-gray-400 hover:text-red-600 hover:bg-white rounded-md"
+                      title="Delete Template"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mt-1.5 text-[11px] text-gray-600">
+                  <span className="font-bold text-[#5B21B6]">₹{p.quotedRate}/plate</span>
+                  <span>•</span>
+                  <span>{p.targetPax} Plates</span>
+                </div>
+                <p className="text-[10px] text-gray-500 line-clamp-1 mt-1">{p.notes}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => loadPreset(p)}
+                className="mt-3 w-full py-1.5 px-3 bg-white border border-purple-200 hover:bg-[#5B21B6] hover:text-white rounded-lg text-[11px] font-bold text-[#5B21B6] transition"
+              >
+                Apply to Calculator
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Top Banner KPI Scorecard */}
@@ -291,6 +473,202 @@ export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = (
           </div>
         </div>
       </div>
+
+      {/* Add Preset Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddPreset} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Save Costing Template</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Template Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Traditional Wedding Gold (1000 Pax)"
+                  value={newPresetName}
+                  onChange={e => setNewPresetName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="p-3 bg-purple-50 rounded-xl space-y-1 text-gray-700">
+                <p><span className="font-bold">Quoted Rate:</span> ₹{quotedRatePerPlate}/plate ({plates} plates)</p>
+                <p><span className="font-bold">Calculated True Cost:</span> ₹{trueCostPerPlate}/plate</p>
+                <p><span className="font-bold">Net Margin:</span> {netMarginPercent}% (₹{netProfitPerPlate}/plate)</p>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Description / Notes</label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Includes live counter costs, 5-course lunch with dry fruit dessert"
+                  value={newPresetNotes}
+                  onChange={e => setNewPresetNotes(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Save Template
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit Preset Modal */}
+      {editingPreset && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleUpdatePreset} className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Edit Costing Template</h3>
+              <button
+                type="button"
+                onClick={() => setEditingPreset(null)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Template Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingPreset.name}
+                  onChange={e => setEditingPreset({ ...editingPreset, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Plates</label>
+                  <input
+                    type="number"
+                    value={editingPreset.targetPax}
+                    onChange={e => setEditingPreset({ ...editingPreset, targetPax: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Quoted Rate (₹/plate)</label>
+                  <input
+                    type="number"
+                    value={editingPreset.quotedRate}
+                    onChange={e => setEditingPreset({ ...editingPreset, quotedRate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Raw Grocery (₹)</label>
+                  <input
+                    type="number"
+                    value={editingPreset.rawGrocery}
+                    onChange={e => setEditingPreset({ ...editingPreset, rawGrocery: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Dairy & Ghee (₹)</label>
+                  <input
+                    type="number"
+                    value={editingPreset.dairyGhee}
+                    onChange={e => setEditingPreset({ ...editingPreset, dairyGhee: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Notes / Description</label>
+                <textarea
+                  rows={2}
+                  value={editingPreset.notes}
+                  onChange={e => setEditingPreset({ ...editingPreset, notes: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingPreset(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-4 h-4" /> Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletePresetId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Delete Costing Template?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove this cost template? You can always save a new one anytime.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletePresetId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeletePreset(deletePresetId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

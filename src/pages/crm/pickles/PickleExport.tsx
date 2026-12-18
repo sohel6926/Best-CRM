@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Plane, Globe, ShieldCheck, DollarSign, CheckCircle2, 
-  FileText, Plus, Share2, PackageCheck, Printer
+  FileText, Plus, Share2, PackageCheck, Printer, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface NriPickleBox {
@@ -61,116 +61,429 @@ export const PickleExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
     }
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<NriPickleBox | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<NriPickleBox, 'id'>>({
+    exportInvoiceNo: '',
+    nriCustomer: '',
+    destinationCountry: 'United States (USA)',
+    destinationCity: '',
+    jarsSelected: '',
+    currency: 'USD ($)',
+    invoiceAmount: 120,
+    vacuumBagSealTested: true,
+    airlineBaggageSafe: true,
+    status: 'In Transit / Flight'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      exportInvoiceNo: `EXP-PCKL-2026-${Math.floor(900 + Math.random() * 100)}`,
+      nriCustomer: '',
+      destinationCountry: 'United States (USA)',
+      destinationCity: '',
+      jarsSelected: '2x 500g Avakaya, 1x 500g Gongura',
+      currency: 'USD ($)',
+      invoiceAmount: 120,
+      vacuumBagSealTested: true,
+      airlineBaggageSafe: true,
+      status: 'In Transit / Flight'
+    });
+    setShowAddModal(true);
+  };
+
+  const handleOpenEdit = (item: NriPickleBox) => {
+    setEditingItem(item);
+    setFormData({
+      exportInvoiceNo: item.exportInvoiceNo,
+      nriCustomer: item.nriCustomer,
+      destinationCountry: item.destinationCountry,
+      destinationCity: item.destinationCity,
+      jarsSelected: item.jarsSelected,
+      currency: item.currency,
+      invoiceAmount: item.invoiceAmount,
+      vacuumBagSealTested: item.vacuumBagSealTested,
+      airlineBaggageSafe: item.airlineBaggageSafe,
+      status: item.status
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.nriCustomer.trim()) return;
+    const newItem: NriPickleBox = {
+      id: `nri-p-${Date.now()}`,
+      ...formData
+    };
+    setExportBoxes([newItem, ...exportBoxes]);
+    setShowAddModal(false);
+    onNotify?.(`NRI Consignment "${newItem.exportInvoiceNo}" booked for ${newItem.nriCustomer}!`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem || !formData.nriCustomer.trim()) return;
+    setExportBoxes(exportBoxes.map(b => b.id === editingItem.id ? {
+      ...b,
+      ...formData
+    } : b));
+    setEditingItem(null);
+    onNotify?.(`Consignment "${formData.exportInvoiceNo}" updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteItemId) return;
+    const item = exportBoxes.find(b => b.id === deleteItemId);
+    setExportBoxes(exportBoxes.filter(b => b.id !== deleteItemId));
+    setDeleteItemId(null);
+    onNotify?.(`Consignment "${item?.exportInvoiceNo || deleteItemId}" removed.`);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
             <Plane className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">NRI Airline-Baggage Vacuum Packing & Global Air Cargo</h2>
-            <p className="text-sm text-gray-500">Triple-layer leak-proof vacuum heat sealing for check-in baggage, customs commercial invoices & multi-currency billing</p>
+            <h2 className="text-xl font-bold text-gray-900">NRI International Courier & Customs Packing</h2>
+            <p className="text-sm text-gray-500">Multi-layer vacuum pouches, PET jar replacements for flight baggage, and US/UK shipping</p>
           </div>
         </div>
 
         <button 
-          onClick={() => onNotify?.("International Customs Food Declaration Invoice Printed!")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
-          <FileText className="w-4 h-4" /> Print Customs Bill
+          <Plus className="w-4 h-4" />
+          <span>New NRI Export</span>
         </button>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Export Destinations</div>
-          <div className="text-2xl font-bold text-purple-950 mt-1">5 Countries</div>
-          <div className="text-[11px] text-purple-600 mt-0.5">USA, UK, UAE, Canada, Australia</div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs">
+          <div className="text-xs text-gray-500 font-medium">International Dispatches</div>
+          <div className="text-2xl font-bold text-purple-950 mt-1">{exportBoxes.length} Shipments</div>
+          <div className="text-[11px] text-emerald-600 font-semibold mt-0.5">USA, UK, UAE, Canada, Australia</div>
         </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Triple Vacuum Seal Integrity</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">100% Leak-Proof</div>
-          <div className="text-[11px] text-emerald-600 font-medium">Flight cabin & baggage certified</div>
+        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs">
+          <div className="text-xs text-gray-500 font-medium">Packaging Compliance</div>
+          <div className="text-2xl font-bold text-emerald-600 mt-1">100% Leakproof</div>
+          <div className="text-[11px] text-gray-500 mt-0.5">Triple Vacuum Sealed Food Grade</div>
         </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Customs Clearance Record</div>
-          <div className="text-2xl font-bold text-gray-900 mt-1">100% Passed</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">Zero oil odor or confiscation</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Global Express Courier</div>
-          <div className="text-2xl font-bold text-[#5B21B6] mt-1">DHL / FedEx</div>
-          <div className="text-[11px] text-[#5B21B6] mt-0.5">Door delivery in 3-5 days</div>
+        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs">
+          <div className="text-xs text-gray-500 font-medium">Export Revenue</div>
+          <div className="text-2xl font-bold text-purple-950 mt-1">$4,850 USD</div>
+          <div className="text-[11px] text-purple-600 font-semibold mt-0.5">Current Season NRI Inflow</div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Export Invoice No</th>
-                <th className="py-3 px-4">NRI Customer & City</th>
-                <th className="py-3 px-4">Country</th>
-                <th className="py-3 px-4">Pickle Hamper Details</th>
-                <th className="py-3 px-4 text-right">Invoice Value</th>
-                <th className="py-3 px-4 text-center">Luggage Vacuum Seal</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {exportBoxes.map(b => (
-                <tr key={b.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-mono font-bold text-gray-900">{b.exportInvoiceNo}</td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-bold text-gray-900">{b.nriCustomer}</div>
-                    <div className="text-[10px] text-gray-400">{b.destinationCity}</div>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-900 border border-purple-100">
-                      {b.destinationCountry}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-700 max-w-xs">{b.jarsSelected}</td>
-                  <td className="py-3.5 px-4 text-right font-extrabold text-purple-950 text-sm">
-                    {b.currency} {b.invoiceAmount}
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      <ShieldCheck className="w-3 h-3" /> Triple Vacuumed
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                      b.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                      b.status === 'Customs Cleared' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
-                      'bg-purple-100 text-purple-800'
-                    }`}>
-                      {b.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button 
-                      onClick={() => onNotify?.(`Export invoice PDF printed for ${b.exportInvoiceNo}`)}
-                      className="text-[#5B21B6] hover:underline font-bold text-xs"
-                    >
-                      Export PDF
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {/* Consignments List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {exportBoxes.map((box) => (
+          <div key={box.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3 relative">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                  {box.exportInvoiceNo}
+                </span>
+                <h3 className="font-bold text-gray-900 text-sm mt-1">{box.nriCustomer}</h3>
+                <p className="text-xs text-gray-500">{box.destinationCity}, {box.destinationCountry}</p>
+              </div>
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                box.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                box.status === 'Customs Cleared' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}>
+                {box.status}
+              </span>
+            </div>
+
+            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
+              <div className="text-gray-500 font-medium">Contents:</div>
+              <div className="font-semibold text-gray-800">{box.jarsSelected}</div>
+            </div>
+
+            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
+              <span className="font-bold text-gray-900 text-sm">{box.currency} {box.invoiceAmount}</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(box)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                  title="Edit Box"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => setDeleteItemId(box.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                  title="Delete Box"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">New NRI Consignment</h3>
+              <button onClick={() => setShowAddModal(false)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Customer Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.nriCustomer}
+                  onChange={e => setFormData({ ...formData, nriCustomer: e.target.value })}
+                  placeholder="e.g. Dr. Venkat Raghuveer"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Destination Country</label>
+                  <select
+                    value={formData.destinationCountry}
+                    onChange={e => setFormData({ ...formData, destinationCountry: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="United States (USA)">United States (USA)</option>
+                    <option value="United Kingdom (UK)">United Kingdom (UK)</option>
+                    <option value="United Arab Emirates (UAE)">United Arab Emirates (UAE)</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Australia">Australia</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Destination City</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.destinationCity}
+                    onChange={e => setFormData({ ...formData, destinationCity: e.target.value })}
+                    placeholder="e.g. Dallas, Texas"
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Jars / Varieties Selected</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.jarsSelected}
+                  onChange={e => setFormData({ ...formData, jarsSelected: e.target.value })}
+                  placeholder="e.g. 3x 500g Avakaya, 2x 500g Gongura"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Currency</label>
+                  <select
+                    value={formData.currency}
+                    onChange={e => setFormData({ ...formData, currency: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="USD ($)">USD ($)</option>
+                    <option value="GBP (£)">GBP (£)</option>
+                    <option value="AED">AED</option>
+                    <option value="CAD ($)">CAD ($)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Amount</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.invoiceAmount}
+                    onChange={e => setFormData({ ...formData, invoiceAmount: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Status</label>
+                <select
+                  value={formData.status}
+                  onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                >
+                  <option value="In Transit / Flight">In Transit / Flight</option>
+                  <option value="Customs Cleared">Customs Cleared</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Book Export Box
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">Edit NRI Consignment</h3>
+              <button onClick={() => setEditingItem(null)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Customer Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.nriCustomer}
+                  onChange={e => setFormData({ ...formData, nriCustomer: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Destination Country</label>
+                  <select
+                    value={formData.destinationCountry}
+                    onChange={e => setFormData({ ...formData, destinationCountry: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="United States (USA)">United States (USA)</option>
+                    <option value="United Kingdom (UK)">United Kingdom (UK)</option>
+                    <option value="United Arab Emirates (UAE)">United Arab Emirates (UAE)</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Australia">Australia</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Destination City</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.destinationCity}
+                    onChange={e => setFormData({ ...formData, destinationCity: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Jars / Varieties</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.jarsSelected}
+                  onChange={e => setFormData({ ...formData, jarsSelected: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Currency</label>
+                  <select
+                    value={formData.currency}
+                    onChange={e => setFormData({ ...formData, currency: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="USD ($)">USD ($)</option>
+                    <option value="GBP (£)">GBP (£)</option>
+                    <option value="AED">AED</option>
+                    <option value="CAD ($)">CAD ($)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Amount</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.invoiceAmount}
+                    onChange={e => setFormData({ ...formData, invoiceAmount: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Status</label>
+                <select
+                  value={formData.status}
+                  onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                >
+                  <option value="In Transit / Flight">In Transit / Flight</option>
+                  <option value="Customs Cleared">Customs Cleared</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteItemId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Consignment</h3>
+            <p className="text-gray-600">Remove consignment <span className="font-bold text-gray-900">{exportBoxes.find(b => b.id === deleteItemId)?.exportInvoiceNo}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteItemId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

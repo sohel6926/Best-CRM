@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   FileText, Plus, Search, Filter, Send, Download, 
-  CheckCircle2, Clock, XCircle, ArrowRight, DollarSign, Calculator, Eye
+  CheckCircle2, Clock, XCircle, ArrowRight, DollarSign, Calculator, Eye, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 interface QuotationRecord {
   id: string;
@@ -18,13 +19,17 @@ interface QuotationRecord {
   gstAmount: number;
   totalQuoteAmount: number;
   estimatedMarginPercent: number;
-  status: 'Draft' | 'Sent' | 'Accepted' | 'Declined' | 'Expired';
+  version?: number;
+  acceptedMeta?: string;
+  status: 'Draft' | 'Sent' | 'Viewed' | 'Accepted' | 'Declined' | 'Expired';
 }
 
 export const AdminQuotations: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
+  const [editingQuote, setEditingQuote] = useState<QuotationRecord | null>(null);
+  const [deleteQuoteId, setDeleteQuoteId] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -44,7 +49,7 @@ export const AdminQuotations: React.FC = () => {
       totalGuestsOrUnits: 1600,
       ratePerUnit: 550,
       subtotal: 880000,
-      gstAmount: 44000, // 5% catering GST
+      gstAmount: 44000,
       totalQuoteAmount: 924000,
       estimatedMarginPercent: 38.5,
       status: 'Accepted'
@@ -67,78 +72,111 @@ export const AdminQuotations: React.FC = () => {
     },
     {
       id: 'QT-2026-110',
-      clientName: 'Vijetha Supermarkets Khata Supply',
-      phone: '+91 99881 22334',
-      businessOrEvent: 'Monthly Podi & Pickle Retail Jars (20 Outlets)',
-      dateCreated: '2026-11-20',
-      validUntil: '2026-11-30',
-      itemsOrScope: 'Assorted 250g Glass Jars (Avakaya + Nalla Karam 1,500 units)',
-      totalGuestsOrUnits: 1500,
-      ratePerUnit: 140,
-      subtotal: 210000,
-      gstAmount: 25200, // 12% GST
-      totalQuoteAmount: 235200,
-      estimatedMarginPercent: 32.0,
-      status: 'Accepted'
-    },
-    {
-      id: 'QT-2026-111',
-      clientName: 'Dr. Suresh Reddy (Housewarming)',
-      phone: '+91 94411 33221',
-      businessOrEvent: 'Griha Pravesham Traditional Lunch (Gandipet)',
+      clientName: 'Dr. Anand Rao (Housewarming Lunch)',
+      phone: '+91 94401 22890',
+      businessOrEvent: 'Gruhapravesam Feast (Kokapet Villa)',
       dateCreated: '2026-11-28',
-      validUntil: '2026-12-03',
-      itemsOrScope: 'Traditional Plantain Leaf Feast (Brahmin Style Pure Veg)',
+      validUntil: '2026-12-08',
+      itemsOrScope: 'Traditional Plantain Leaf Bhojanam (14 Items)',
       totalGuestsOrUnits: 250,
       ratePerUnit: 420,
       subtotal: 105000,
       gstAmount: 5250,
       totalQuoteAmount: 110250,
-      estimatedMarginPercent: 36.0,
+      estimatedMarginPercent: 40.0,
       status: 'Draft'
     }
   ]);
 
-  // Modal Calculator Form State
-  const [client, setClient] = useState('');
-  const [phone, setPhone] = useState('');
-  const [scope, setScope] = useState('');
-  const [units, setUnits] = useState(500);
-  const [unitRate, setUnitRate] = useState(480);
-  const [gstPercent, setGstPercent] = useState(5);
+  const [formData, setFormData] = useState<Omit<QuotationRecord, 'id' | 'subtotal' | 'gstAmount' | 'totalQuoteAmount'>>({
+    clientName: '',
+    phone: '+91 ',
+    businessOrEvent: '',
+    dateCreated: new Date().toISOString().split('T')[0],
+    validUntil: '2026-12-15',
+    itemsOrScope: '',
+    totalGuestsOrUnits: 500,
+    ratePerUnit: 500,
+    estimatedMarginPercent: 38,
+    status: 'Draft'
+  });
 
-  const subtotalCalc = units * unitRate;
-  const gstCalc = Math.round((subtotalCalc * gstPercent) / 100);
-  const totalCalc = subtotalCalc + gstCalc;
+  const handleOpenAdd = () => {
+    setFormData({
+      clientName: '',
+      phone: '+91 ',
+      businessOrEvent: '',
+      dateCreated: new Date().toISOString().split('T')[0],
+      validUntil: '2026-12-15',
+      itemsOrScope: 'Royal Buffet (16 Items + 2 Live Counters)',
+      totalGuestsOrUnits: 500,
+      ratePerUnit: 500,
+      estimatedMarginPercent: 38,
+      status: 'Draft'
+    });
+    setShowModal(true);
+  };
 
-  const handleCreateQuote = (e: React.FormEvent) => {
+  const handleOpenEdit = (q: QuotationRecord) => {
+    setEditingQuote(q);
+    setFormData({
+      clientName: q.clientName,
+      phone: q.phone,
+      businessOrEvent: q.businessOrEvent,
+      dateCreated: q.dateCreated,
+      validUntil: q.validUntil,
+      itemsOrScope: q.itemsOrScope,
+      totalGuestsOrUnits: q.totalGuestsOrUnits,
+      ratePerUnit: q.ratePerUnit,
+      estimatedMarginPercent: q.estimatedMarginPercent,
+      status: q.status
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!client || !phone) return;
+    if (!formData.clientName.trim()) return;
+    const subtotal = formData.totalGuestsOrUnits * formData.ratePerUnit;
+    const gstAmount = Math.round(subtotal * 0.05);
     const newQ: QuotationRecord = {
       id: `QT-2026-${Math.floor(100 + Math.random() * 900)}`,
-      clientName: client,
-      phone,
-      businessOrEvent: scope || 'Commercial Quote',
-      dateCreated: new Date().toISOString().split('T')[0],
-      validUntil: new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0],
-      itemsOrScope: 'Standard Industry Scope & Inclusions',
-      totalGuestsOrUnits: units,
-      ratePerUnit: unitRate,
-      subtotal: subtotalCalc,
-      gstAmount: gstCalc,
-      totalQuoteAmount: totalCalc,
-      estimatedMarginPercent: 37.5,
-      status: 'Sent'
+      ...formData,
+      subtotal,
+      gstAmount,
+      totalQuoteAmount: subtotal + gstAmount
     };
     setQuotes([newQ, ...quotes]);
     setShowModal(false);
-    setClient('');
-    setPhone('');
-    notify(`Quotation ${newQ.id} for ₹${totalCalc.toLocaleString('en-IN')} created and sent via WhatsApp!`);
+    notify(`Quotation ${newQ.id} created for ${newQ.clientName}`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuote || !formData.clientName.trim()) return;
+    const subtotal = formData.totalGuestsOrUnits * formData.ratePerUnit;
+    const gstAmount = Math.round(subtotal * 0.05);
+    setQuotes(quotes.map(q => q.id === editingQuote.id ? {
+      ...q,
+      ...formData,
+      subtotal,
+      gstAmount,
+      totalQuoteAmount: subtotal + gstAmount
+    } : q));
+    setEditingQuote(null);
+    notify(`Quotation ${editingQuote.id} updated successfully`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteQuoteId) return;
+    const q = quotes.find(x => x.id === deleteQuoteId);
+    setQuotes(quotes.filter(x => x.id !== deleteQuoteId));
+    setDeleteQuoteId(null);
+    notify(`Quotation ${q?.id || deleteQuoteId} removed.`);
   };
 
   const filtered = quotes.filter(q => {
-    const matchesSearch = q.clientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const matchesSearch = q.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          q.businessOrEvent.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           q.id.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'ALL' || q.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -146,30 +184,29 @@ export const AdminQuotations: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {notification && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl shadow-xs flex items-center justify-between animate-in fade-in">
           <span>{notification}</span>
         </div>
       )}
 
-      {/* Module Title Card */}
+      {/* Header */}
       <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-purple-50 text-[#5B21B6]">
               <FileText className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Quotation & Proposal Engine</h1>
+            <h1 className="text-xl font-extrabold text-[#1E1B4B]">Quotation Management & Cost Estimator</h1>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            Create professional business quotations with automatic plate costing, GST tax breakdown, and instant WhatsApp PDF sharing.
+            Build bespoke event proposals with dynamic margin simulation, 5% / 18% GST calculation, and instant PDF delivery.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={handleOpenAdd}
           className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold rounded-xl flex items-center gap-2 transition cursor-pointer shadow-xs"
         >
           <Plus className="w-4 h-4" />
@@ -177,43 +214,13 @@ export const AdminQuotations: React.FC = () => {
         </button>
       </div>
 
-      {/* Summary Scorecards */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Pipeline Quote Value</span>
-          <div className="text-xl font-extrabold text-[#1E1B4B] mt-1">
-            ₹{quotes.reduce((sum, q) => sum + q.totalQuoteAmount, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-gray-400">{quotes.length} Total Quotes</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Accepted & Booked</span>
-          <div className="text-xl font-extrabold text-emerald-700 mt-1">
-            ₹{quotes.filter(q => q.status === 'Accepted').reduce((sum, q) => sum + q.totalQuoteAmount, 0).toLocaleString('en-IN')}
-          </div>
-          <span className="text-[11px] text-emerald-700 font-bold">High 67% Win Rate</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Awaiting Client Response</span>
-          <div className="text-xl font-extrabold text-[#5B21B6] mt-1">
-            {quotes.filter(q => q.status === 'Sent').length} Active Proposals
-          </div>
-          <span className="text-[11px] text-gray-400">Follow-up due</span>
-        </div>
-        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
-          <span className="text-xs font-bold text-gray-500">Average Blended Margin</span>
-          <div className="text-xl font-extrabold text-gray-900 mt-1">37.1%</div>
-          <span className="text-[11px] text-emerald-700 font-bold">Above 35% target</span>
-        </div>
-      </div>
-
-      {/* Filter Bar */}
+      {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by client or Quote ID..."
+            placeholder="Search quotation ID, client name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
@@ -241,14 +248,13 @@ export const AdminQuotations: React.FC = () => {
       {/* Quotations Table */}
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
               <tr>
-                <th className="px-4 py-3">Quote #</th>
-                <th className="px-4 py-3">Client & Event / Scope</th>
-                <th className="px-4 py-3">Volume / Units</th>
-                <th className="px-4 py-3">Quote Value (with GST)</th>
-                <th className="px-4 py-3">Margin %</th>
+                <th className="px-4 py-3">Quote ID & Client</th>
+                <th className="px-4 py-3">Event / Service Scope</th>
+                <th className="px-4 py-3">Rate Breakdown</th>
+                <th className="px-4 py-3">Total Amount</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -257,171 +263,231 @@ export const AdminQuotations: React.FC = () => {
               {filtered.map(q => (
                 <tr key={q.id} className="hover:bg-gray-50/80 transition">
                   <td className="px-4 py-3">
-                    <div className="font-extrabold text-[#5B21B6]">{q.id}</div>
-                    <div className="text-[10px] text-gray-400">Valid: {q.validUntil}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
+                        {q.id}
+                      </span>
+                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700">
+                        v{q.version || 1}
+                      </span>
+                    </div>
+                    <div className="font-extrabold text-[#1E1B4B] mt-1">{q.clientName}</div>
+                    <div className="text-[11px] text-gray-400">{q.phone}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-extrabold text-gray-900">{q.clientName}</div>
-                    <div className="text-[11px] text-gray-500 max-w-xs truncate">{q.businessOrEvent}</div>
+                    <div className="font-bold text-gray-900">{q.businessOrEvent}</div>
+                    <div className="text-[11px] text-gray-500 truncate max-w-xs">{q.itemsOrScope}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-bold text-gray-800">{q.totalGuestsOrUnits.toLocaleString('en-IN')} units</div>
-                    <div className="text-[10px] text-gray-400">@ ₹{q.ratePerUnit}/unit</div>
-                  </td>
-                  <td className="px-4 py-3 font-extrabold text-gray-900">
-                    <div>₹{q.totalQuoteAmount.toLocaleString('en-IN')}</div>
-                    <div className="text-[10px] text-gray-400">GST: ₹{q.gstAmount.toLocaleString('en-IN')}</div>
+                    <div className="font-bold text-gray-900">{q.totalGuestsOrUnits} units @ ₹{q.ratePerUnit}</div>
+                    <div className={`text-[11px] font-semibold ${q.estimatedMarginPercent < 20 ? 'text-rose-600' : 'text-purple-700'}`}>
+                      {q.estimatedMarginPercent}% Margin {q.estimatedMarginPercent < 20 ? '• Needs Approval' : ''}
+                    </div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-                      {q.estimatedMarginPercent}%
-                    </span>
+                    <div className="font-extrabold text-gray-900">₹{q.totalQuoteAmount.toLocaleString('en-IN')}</div>
+                    <div className="text-[11px] text-gray-400">GST: ₹{q.gstAmount.toLocaleString('en-IN')}</div>
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
                       q.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800' :
-                      q.status === 'Sent' ? 'bg-purple-100 text-[#5B21B6]' :
-                      q.status === 'Draft' ? 'bg-amber-100 text-amber-800' :
-                      'bg-red-100 text-red-800'
+                      q.status === 'Sent' ? 'bg-blue-100 text-blue-800' :
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {q.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2">
+                  <td className="px-4 py-3 text-right space-x-1">
+                    {q.status !== 'Accepted' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuotes(quotes.map(x => x.id === q.id ? { ...x, status: 'Accepted', acceptedMeta: `Accepted online by ${q.clientName} (${new Date().toLocaleDateString('en-IN')})` } : x));
+                          notify(`Quotation ${q.id} v${q.version || 1} accepted online & frozen!`);
+                        }}
+                        className="px-2 py-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg cursor-pointer"
+                        title="Simulate Customer Online Acceptance"
+                      >
+                        Accept Link
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => notify(`PDF Proposal voucher sent via WhatsApp to ${q.clientName} (${q.phone})`)}
-                      className="text-xs font-bold text-[#25D366] hover:underline cursor-pointer"
+                      onClick={() => {
+                        const nextVer = (q.version || 1) + 1;
+                        setQuotes([{ ...q, id: `${q.id.split('-v')[0]}-v${nextVer}`, version: nextVer, status: 'Draft' }, ...quotes]);
+                        notify(`Created v${nextVer} of ${q.id} (old version preserved)`);
+                      }}
+                      className="px-2 py-1 text-[10px] font-bold text-[#5B21B6] bg-purple-50 hover:bg-purple-100 rounded-lg cursor-pointer"
+                      title="Create New Version"
                     >
-                      WhatsApp
+                      +v{(q.version || 1) + 1}
                     </button>
                     <button
                       type="button"
-                      onClick={() => notify(`Downloaded quote PDF file for ${q.id}`)}
-                      className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
+                      onClick={() => handleOpenEdit(q)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
+                      title="Edit Quote"
                     >
-                      PDF
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteQuoteId(q.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                      title="Delete Quote"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 
-      {/* Modal: New Quote */}
-      {showModal && (
+      {/* Add / Edit Modal */}
+      {(showModal || editingQuote) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-[#5B21B6]" />
-              Generate Commercial Quotation
-            </h3>
-            <form onSubmit={handleCreateQuote} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Client / Company Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Hyderabad Pharma Conclave"
-                    value={client}
-                    onChange={(e) => setClient(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">WhatsApp Phone</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98480 00000"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                  />
-                </div>
-              </div>
-
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingQuote ? 'Edit Quotation' : 'New Quotation'}</h3>
+              <button onClick={() => { setShowModal(false); setEditingQuote(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingQuote ? handleSaveEdit : handleSaveAdd} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Event / Contract Scope Description</label>
+                <label className="font-bold text-gray-700">Client / Event Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 500 Plates Wedding Dinner with Live Counters"
-                  value={scope}
-                  onChange={(e) => setScope(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={formData.clientName}
+                  onChange={e => setFormData({ ...formData, clientName: e.target.value })}
+                  placeholder="e.g. Srikanth & Deepthi Wedding"
+                  className="w-full mt-1 p-2 border rounded-xl"
                 />
               </div>
-
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Plates / Units</label>
+                  <label className="font-bold text-gray-700">Phone</label>
                   <input
-                    type="number"
-                    value={units}
-                    onChange={(e) => setUnits(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                    type="text"
+                    required
+                    value={formData.phone}
+                    onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Rate / Unit (₹)</label>
+                  <label className="font-bold text-gray-700">Event / Context</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.businessOrEvent}
+                    onChange={e => setFormData({ ...formData, businessOrEvent: e.target.value })}
+                    placeholder="e.g. Grand Reception (N Convention)"
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Items / Scope Summary</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.itemsOrScope}
+                  onChange={e => setFormData({ ...formData, itemsOrScope: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Units / Pax</label>
                   <input
                     type="number"
-                    value={unitRate}
-                    onChange={(e) => setUnitRate(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                    min="1"
+                    value={formData.totalGuestsOrUnits}
+                    onChange={e => setFormData({ ...formData, totalGuestsOrUnits: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">GST Tax Slab</label>
-                  <select
-                    value={gstPercent}
-                    onChange={(e) => setGstPercent(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
-                  >
-                    <option value={5}>5% (Catering / Food)</option>
-                    <option value={12}>12% (Pickles / Hotel)</option>
-                    <option value={18}>18% (Software / Event)</option>
-                    <option value={0}>0% (Tax Exempt)</option>
-                  </select>
+                  <label className="font-bold text-gray-700">Rate / Unit (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.ratePerUnit}
+                    onChange={e => setFormData({ ...formData, ratePerUnit: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Margin (%)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={formData.estimatedMarginPercent}
+                    onChange={e => setFormData({ ...formData, estimatedMarginPercent: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
                 </div>
               </div>
-
-              {/* Instant Auto-Calculation Card */}
-              <div className="p-3 bg-purple-50 rounded-xl border border-purple-100 text-xs space-y-1">
-                <div className="flex justify-between text-gray-600">
-                  <span>Taxable Subtotal:</span>
-                  <span className="font-bold text-gray-900">₹{subtotalCalc.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>GST Tax ({gstPercent}%):</span>
-                  <span className="font-bold text-purple-800">+₹{gstCalc.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-sm font-extrabold text-[#1E1B4B] pt-1 border-t border-purple-200">
-                  <span>Grand Total Quote:</span>
-                  <span>₹{totalCalc.toLocaleString('en-IN')}</span>
-                </div>
+              <div>
+                <label className="font-bold text-gray-700">Status</label>
+                <select
+                  value={formData.status}
+                  onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                >
+                  <option value="Draft">Draft</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Declined">Declined</option>
+                </select>
               </div>
-
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
+                  onClick={() => { setShowModal(false); setEditingQuote(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl hover:bg-[#4C1D95] cursor-pointer"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
                 >
-                  Create & Send WhatsApp
+                  Save Quote
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteQuoteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Quotation</h3>
+            <p className="text-gray-600">Remove quote <span className="font-bold text-gray-900">{quotes.find(q => q.id === deleteQuoteId)?.clientName}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteQuoteId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

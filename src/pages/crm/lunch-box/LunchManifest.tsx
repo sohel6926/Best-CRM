@@ -3,6 +3,7 @@ import {
   Utensils, Clock, CheckCircle2, AlertTriangle, Printer, 
   Flame, Sparkles, ChefHat, RefreshCw, Send, Check, Plus, Edit3, Trash2, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 export interface MealCategory {
   id: string;
@@ -195,7 +196,7 @@ export const LunchManifest: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
               <tr>
                 <th className="p-3 font-bold">Meal Tier & Configuration</th>
@@ -261,7 +262,7 @@ export const LunchManifest: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

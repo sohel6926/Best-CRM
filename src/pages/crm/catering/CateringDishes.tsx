@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Plus, Sparkles, ChefHat, 
-  Utensils, Clock, Flame, CheckCircle2, ChevronRight, Eye
+  Utensils, Clock, Flame, CheckCircle2, ChevronRight, Eye,
+  Edit3, Trash2, X, Save
 } from 'lucide-react';
 
 interface DishRecipe {
@@ -105,6 +106,8 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRecipe, setActiveRecipe] = useState<DishRecipe | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingDish, setEditingDish] = useState<DishRecipe | null>(null);
+  const [deleteDishId, setDeleteDishId] = useState<string | null>(null);
 
   const [newDish, setNewDish] = useState({
     name: '',
@@ -137,6 +140,22 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
     setRecipes(prev => [dish, ...prev]);
     setShowAddModal(false);
     onNotify?.(`New dish "${dish.name}" added to master learning dictionary!`);
+  };
+
+  const handleUpdateDish = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDish) return;
+
+    setRecipes(prev => prev.map(d => d.id === editingDish.id ? editingDish : d));
+    setEditingDish(null);
+    onNotify?.(`Dish "${editingDish.name}" updated successfully!`);
+  };
+
+  const handleDeleteDish = (id: string) => {
+    const dish = recipes.find(d => d.id === id);
+    setRecipes(prev => prev.filter(d => d.id !== id));
+    setDeleteDishId(null);
+    onNotify?.(`Dish "${dish?.name || id}" removed from catalogue!`);
   };
 
   const filteredRecipes = recipes.filter(r => {
@@ -256,14 +275,32 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
                 {dish.prepTimeMinutes + dish.cookingTimeMinutes}m Total
               </span>
 
-              <button
-                type="button"
-                onClick={() => setActiveRecipe(dish)}
-                className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold text-xs flex items-center gap-1 transition"
-              >
-                <span>Full Recipe SOP</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveRecipe(dish)}
+                  className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold text-xs flex items-center gap-1 transition"
+                >
+                  <span>SOP</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingDish(dish)}
+                  className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6]"
+                  title="Edit Dish"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteDishId(dish.id)}
+                  className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600"
+                  title="Delete Dish"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -460,6 +497,152 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Edit Recipe Modal */}
+      {editingDish && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <form onSubmit={handleUpdateDish} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Dish Recipe: {editingDish.name}</h3>
+              <button
+                type="button"
+                onClick={() => setEditingDish(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Dish Name (English)</label>
+                <input
+                  type="text"
+                  required
+                  value={editingDish.name}
+                  onChange={e => setEditingDish({ ...editingDish, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Regional Script / Telugu Name</label>
+                <input
+                  type="text"
+                  value={editingDish.regionalName}
+                  onChange={e => setEditingDish({ ...editingDish, regionalName: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <select
+                    value={editingDish.category}
+                    onChange={e => setEditingDish({ ...editingDish, category: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Biryani">Biryani</option>
+                    <option value="Curry & Gravy">Curry & Gravy</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Dessert">Dessert</option>
+                    <option value="Tiffin & Bread">Tiffin & Bread</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Spice Profile</label>
+                  <select
+                    value={editingDish.spiceLevel}
+                    onChange={e => setEditingDish({ ...editingDish, spiceLevel: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Mild">Mild</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Authentic Spicy">Authentic Spicy</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Per 100 Pax Ratio</label>
+                  <input
+                    type="text"
+                    value={editingDish.per100paxYield}
+                    onChange={e => setEditingDish({ ...editingDish, per100paxYield: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Cost / Plate (₹)</label>
+                  <input
+                    type="number"
+                    value={editingDish.costPerPlateEstimate}
+                    onChange={e => setEditingDish({ ...editingDish, costPerPlateEstimate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Ustaad Cooking Technique</label>
+                <textarea
+                  rows={2}
+                  value={editingDish.secretTechnique}
+                  onChange={e => setEditingDish({ ...editingDish, secretTechnique: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingDish(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800 flex items-center gap-1.5"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Save Changes</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteDishId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-extrabold text-base text-gray-900">Confirm Deletion</h3>
+            <p className="text-xs text-gray-600">
+              Are you sure you want to remove this dish recipe from the catalogue?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteDishId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteDish(deleteDishId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Delete Recipe
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

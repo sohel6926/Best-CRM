@@ -60,15 +60,23 @@ import { AdminTasks } from './AdminTasks';
 import { AdminBookings } from './AdminBookings';
 import { AdminInventory } from './AdminInventory';
 import { AdminPayroll } from './AdminPayroll';
+import { AdminItemMaster } from './AdminItemMaster';
+import { AdminPurchaseWorkflow } from './AdminPurchaseWorkflow';
+import { AdminApprovals } from './AdminApprovals';
+import { AdminAgentsCenter } from './AdminAgentsCenter';
+import { AdminPlatformCenter } from './AdminPlatformCenter';
 import { CRM_PRODUCTS } from '../../data/content';
+import { useRbac } from '../../context/RbacContext';
 
 const STANDALONE_CRM_URLS: Record<string, string> = {
   'catering-crm': '/catering-crm',
   'hostel-crm': '/hostel-crm',
   'hotel-crm': '/hotel-crm',
-  'karam-podi-crm': '/karampodi-crm',
+  // 'karam-podi-crm': '/karampodi-crm',
   'pickles-sales-crm': '/picklesales-crm',
-  'lunch-box-crm': '/lunchboxes-crm',
+  'lunch-box-crm': '/tiffin-crm',
+  'cloud-kitchen-crm': '/cloud-kitchen-crm',
+  'bakery-canteen-crm': '/bakery-canteen-crm',
 };
 
 export function AdminLayout() {
@@ -78,6 +86,7 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { role, setRole, leads, tickets } = useAdmin();
+  const { practiceMode, offlineMode, t } = useRbac();
   const navigate = useNavigate();
 
   const setTab = (tab: string) => {
@@ -118,10 +127,15 @@ export function AdminLayout() {
         { id: 'tasks', label: 'Tasks', icon: CheckSquare },
         { id: 'bookings', label: 'Bookings', icon: Calendar },
         { id: 'inventory', label: 'Inventory', icon: Package },
+        { id: 'item_master', label: 'Items', icon: Package },
+        { id: 'purchasing', label: 'Purchasing', icon: Receipt },
+        { id: 'approvals', label: 'Approvals', icon: ShieldCheck },
         { id: 'payroll', label: 'Payroll', icon: Users },
         { id: 'users', label: 'Users', icon: Users },
         { id: 'branches', label: 'Branches', icon: Building2 },
         { id: 'excel_import', label: 'Import', icon: FileSpreadsheet },
+        { id: 'agents_center', label: 'Agents', icon: Zap },
+        { id: 'platform_center', label: 'Platform', icon: Sliders },
         { id: 'audit', label: 'History', icon: History },
         { id: 'support', label: 'Support', icon: LifeBuoy, badge: openTicketsCount },
         { id: 'app_control', label: 'Website', icon: Sliders },
@@ -387,6 +401,20 @@ export function AdminLayout() {
 
         {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          {(practiceMode || offlineMode) && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {practiceMode && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs font-bold text-amber-900">
+                  {t('practice_banner')}
+                </div>
+              )}
+              {offlineMode && (
+                <div className="rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2 text-xs font-bold text-sky-900">
+                  {t('offline_banner')}
+                </div>
+              )}
+            </div>
+          )}
           {currentTab === 'dashboard' && <AdminDashboard onNavigate={setTab} />}
           {currentTab === 'targets' && <AdminTargets />}
           {currentTab === 'leads' && <AdminLeads />}
@@ -403,6 +431,11 @@ export function AdminLayout() {
           {currentTab === 'tasks' && <AdminTasks />}
           {currentTab === 'bookings' && <AdminBookings />}
           {currentTab === 'inventory' && <AdminInventory />}
+          {currentTab === 'item_master' && <AdminItemMaster />}
+          {currentTab === 'purchasing' && <AdminPurchaseWorkflow />}
+          {currentTab === 'approvals' && <AdminApprovals />}
+          {currentTab === 'agents_center' && <AdminAgentsCenter />}
+          {currentTab === 'platform_center' && <AdminPlatformCenter />}
           {currentTab === 'payroll' && <AdminPayroll />}
           {currentTab === 'users' && <AdminUsers />}
           {currentTab === 'branches' && <AdminBranches />}
@@ -416,7 +449,7 @@ export function AdminLayout() {
               <div>
                 <h1 className="text-2xl font-extrabold text-[#1E1B4B]">Industry CRM Workspaces Hub</h1>
                 <p className="text-xs sm:text-sm text-[#64748B]">
-                  Access and test the full daily operations dashboards for all 6 target industries.
+                  Access and test the full daily operations dashboards for all 8 target industries.
                 </p>
               </div>
 

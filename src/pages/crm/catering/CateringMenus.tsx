@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Utensils, Plus, Trash2, Edit3, CheckCircle, 
-  Sparkles, DollarSign, ChefHat, Eye, Download, Copy, Search
+  Sparkles, DollarSign, ChefHat, Eye, Download, Copy, Search, X
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface MenuItem {
   id: string;
@@ -46,6 +47,74 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     { id: '14', name: 'Live Tawa Ice Cream Roll Station', category: 'Live Counters', cuisine: 'Continental', diet: 'Veg', approxCostPerPlate: 40 },
     { id: '15', name: 'Blue Curacao & Virgin Mojito Shots', category: 'Welcome Drinks', cuisine: 'Continental', diet: 'Veg', approxCostPerPlate: 16 },
   ]);
+
+  // Dish Modal State
+  const [showAddDish, setShowAddDish] = useState(false);
+  const [editingDish, setEditingDish] = useState<MenuItem | null>(null);
+  const [deleteDishId, setDeleteDishId] = useState<string | null>(null);
+
+  const [dishForm, setDishForm] = useState<Omit<MenuItem, 'id'>>({
+    name: '',
+    category: 'Starters',
+    cuisine: 'North Indian',
+    diet: 'Veg',
+    approxCostPerPlate: 30
+  });
+
+  const handleOpenAddDish = () => {
+    setDishForm({
+      name: '',
+      category: 'Starters',
+      cuisine: 'North Indian',
+      diet: 'Veg',
+      approxCostPerPlate: 30
+    });
+    setShowAddDish(true);
+  };
+
+  const handleOpenEditDish = (it: MenuItem) => {
+    setEditingDish(it);
+    setDishForm({
+      name: it.name,
+      category: it.category,
+      cuisine: it.cuisine,
+      diet: it.diet,
+      approxCostPerPlate: it.approxCostPerPlate
+    });
+  };
+
+  const handleSaveAddDish = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dishForm.name.trim()) return;
+    const newIt: MenuItem = {
+      id: `${Date.now()}`,
+      ...dishForm,
+      approxCostPerPlate: Number(dishForm.approxCostPerPlate)
+    };
+    setItems([newIt, ...items]);
+    setShowAddDish(false);
+    onNotify?.(`New dish "${newIt.name}" added to master library!`);
+  };
+
+  const handleSaveEditDish = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDish || !dishForm.name.trim()) return;
+    setItems(items.map(it => it.id === editingDish.id ? {
+      ...it,
+      ...dishForm,
+      approxCostPerPlate: Number(dishForm.approxCostPerPlate)
+    } : it));
+    setEditingDish(null);
+    onNotify?.(`Dish "${dishForm.name}" updated successfully!`);
+  };
+
+  const handleDeleteDish = () => {
+    if (!deleteDishId) return;
+    const it = items.find(x => x.id === deleteDishId);
+    setItems(items.filter(x => x.id !== deleteDishId));
+    setDeleteDishId(null);
+    onNotify?.(`Dish "${it?.name || deleteDishId}" deleted.`);
+  };
 
   // Pre-configured packages
   const [packages, setPackages] = useState<MenuPackage[]>([
@@ -459,8 +528,8 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                 />
               </div>
               <button 
-                onClick={() => onNotify?.("Dish creation dialog opened")}
-                className="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5"
+                onClick={handleOpenAddDish}
+                className="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Dish
               </button>
@@ -468,7 +537,7 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <PaginatedTable className="w-full text-left text-xs">
               <thead className="bg-purple-50/60 text-purple-900 font-semibold border-b border-purple-100">
                 <tr>
                   <th className="py-3 px-4">Dish Name</th>
@@ -494,17 +563,148 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                     </td>
                     <td className="py-3 px-4 font-semibold text-purple-900">₹{it.approxCostPerPlate} / plate</td>
                     <td className="py-3 px-4 text-right">
-                      <button 
-                        onClick={() => onNotify?.(`Editing ${it.name}`)}
-                        className="p-1 text-gray-400 hover:text-purple-700"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button 
+                          onClick={() => handleOpenEditDish(it)}
+                          className="p-1.5 text-gray-400 hover:text-purple-700 hover:bg-purple-100 rounded-lg transition"
+                          title="Edit Dish"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button 
+                          onClick={() => setDeleteDishId(it.id)}
+                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                          title="Delete Dish"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </PaginatedTable>
+          </div>
+        </div>
+      )}
+
+      {/* Add / Edit Dish Modal */}
+      {(showAddDish || editingDish) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingDish ? 'Edit Dish' : 'Add New Culinary Dish'}</h3>
+              <button onClick={() => { setShowAddDish(false); setEditingDish(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingDish ? handleSaveEditDish : handleSaveAddDish} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Dish Name</label>
+                <input
+                  type="text"
+                  required
+                  value={dishForm.name}
+                  onChange={e => setDishForm({ ...dishForm, name: e.target.value })}
+                  placeholder="e.g. Paneer Butter Masala"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Category</label>
+                  <select
+                    value={dishForm.category}
+                    onChange={e => setDishForm({ ...dishForm, category: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Welcome Drinks">Welcome Drinks</option>
+                    <option value="Starters">Starters</option>
+                    <option value="Main Course">Main Course</option>
+                    <option value="Breads & Rice">Breads & Rice</option>
+                    <option value="Desserts">Desserts</option>
+                    <option value="Live Counters">Live Counters</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Cuisine</label>
+                  <select
+                    value={dishForm.cuisine}
+                    onChange={e => setDishForm({ ...dishForm, cuisine: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="North Indian">North Indian</option>
+                    <option value="South Indian">South Indian</option>
+                    <option value="Mughlai">Mughlai</option>
+                    <option value="Continental">Continental</option>
+                    <option value="Chinese">Chinese</option>
+                    <option value="Gujarati/Rajasthani">Gujarati/Rajasthani</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Diet Type</label>
+                  <select
+                    value={dishForm.diet}
+                    onChange={e => setDishForm({ ...dishForm, diet: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Veg">Veg</option>
+                    <option value="Non-Veg">Non-Veg</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Benchmark Cost / Plate (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={dishForm.approxCostPerPlate}
+                    onChange={e => setDishForm({ ...dishForm, approxCostPerPlate: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddDish(false); setEditingDish(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-purple-700 text-white rounded-xl font-bold"
+                >
+                  Save Dish
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Dish Confirmation */}
+      {deleteDishId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Dish</h3>
+            <p className="text-gray-600">Remove dish <span className="font-bold text-gray-900">{items.find(x => x.id === deleteDishId)?.name}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteDishId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteDish}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

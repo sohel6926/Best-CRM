@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   ShoppingBag, Truck, MapPin, DollarSign, CheckCircle2, 
-  Plus, Search, AlertCircle, TrendingUp, Droplets
+  Plus, Search, AlertCircle, TrendingUp, Droplets, Edit3, Trash2, X
 } from 'lucide-react';
 
 interface HarvestBatch {
@@ -48,129 +48,297 @@ export const PickleProcurement: React.FC<{ onNotify?: (msg: string) => void }> =
       cropName: 'Fresh Gongura (Red Sorrel Leaves)',
       mandiSource: 'Guntur Rural Farms, AP',
       varietySpec: 'Red Stem High-Tang Gongura',
-      procuredWeightKg: 300,
+      procuredWeightKg: 280,
       ratePerKg: 35,
-      firmnessAcidityScore: 'Sun-Dehydrated (Zero Moisture)',
-      vendorName: 'Guntur Green Leaf Cooperative',
-      vendorPhone: '+91 97112 00418',
+      firmnessAcidityScore: 'Sun Dried Moisture Free',
+      vendorName: 'Guntur Vegetable Commission Agent',
+      vendorPhone: '+91 94401 88712',
       purchaseDate: '24 Nov 2026'
-    },
-    {
-      id: 'harv-4',
-      cropName: 'Kashmiri & Guntur Red Chili Powder (Aava Mix)',
-      mandiSource: 'Guntur APMC Yard, AP',
-      varietySpec: 'Special Stemless Bright Red Chili Powder',
-      procuredWeightKg: 250,
-      ratePerKg: 280,
-      firmnessAcidityScore: 'Pungency Level: High (SHU 40,000)',
-      vendorName: 'Guntur Spices Syndicate',
-      vendorPhone: '+91 94401 88921',
-      purchaseDate: '25 Nov 2026'
     }
   ]);
 
-  const totalRawWeight = procurements.reduce((sum, p) => sum + p.procuredWeightKg, 0);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingItem, setEditingItem] = useState<HarvestBatch | null>(null);
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<HarvestBatch, 'id'>>({
+    cropName: '',
+    mandiSource: '',
+    varietySpec: '',
+    procuredWeightKg: 500,
+    ratePerKg: 45,
+    firmnessAcidityScore: '9.0 / 10 (High Quality)',
+    vendorName: '',
+    vendorPhone: '+91 ',
+    purchaseDate: 'Today'
+  });
+
+  const handleOpenAdd = () => {
+    setFormData({
+      cropName: '',
+      mandiSource: 'Guntur Mandi, AP',
+      varietySpec: 'Grade A Export Quality',
+      procuredWeightKg: 300,
+      ratePerKg: 50,
+      firmnessAcidityScore: '9.2 / 10',
+      vendorName: '',
+      vendorPhone: '+91 ',
+      purchaseDate: 'Today'
+    });
+    setShowAddModal(true);
+  };
+
+  const handleOpenEdit = (b: HarvestBatch) => {
+    setEditingItem(b);
+    setFormData({
+      cropName: b.cropName,
+      mandiSource: b.mandiSource,
+      varietySpec: b.varietySpec,
+      procuredWeightKg: b.procuredWeightKg,
+      ratePerKg: b.ratePerKg,
+      firmnessAcidityScore: b.firmnessAcidityScore,
+      vendorName: b.vendorName,
+      vendorPhone: b.vendorPhone,
+      purchaseDate: b.purchaseDate
+    });
+  };
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.cropName.trim()) return;
+    const newB: HarvestBatch = {
+      id: `harv-${Date.now()}`,
+      ...formData
+    };
+    setProcurements([newB, ...procurements]);
+    setShowAddModal(false);
+    onNotify?.(`Raw commodity "${newB.cropName}" procurement recorded!`);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem || !formData.cropName.trim()) return;
+    setProcurements(procurements.map(b => b.id === editingItem.id ? { ...b, ...formData } : b));
+    setEditingItem(null);
+    onNotify?.(`Commodity "${formData.cropName}" updated successfully!`);
+  };
+
+  const handleDelete = () => {
+    if (!deleteItemId) return;
+    const b = procurements.find(x => x.id === deleteItemId);
+    setProcurements(procurements.filter(x => x.id !== deleteItemId));
+    setDeleteItemId(null);
+    onNotify?.(`Commodity batch "${b?.cropName || deleteItemId}" removed.`);
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Raw Harvest Procurement & Farmgate Mandi Hub</h2>
-            <p className="text-sm text-gray-500">Seasonal raw mangoes from Nuzvid, cold-pressed gingelly oil from Tenali, and red-stem Gongura leaves</p>
+            <h2 className="text-xl font-bold text-gray-900">Mandi Raw Procurement & Seasonal Harvest</h2>
+            <p className="text-sm text-gray-500">Nuzvid mango orchards, Guntur chilli mandis & Tenali cold-pressed sesame oil sourcing</p>
           </div>
         </div>
 
         <button 
-          onClick={() => onNotify?.("Farmgate Mandi Purchase Order PO-PICKLE-2026-11 Issued!")}
-          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+          onClick={handleOpenAdd}
+          className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
-          <Plus className="w-4 h-4" /> Issue Mandi Purchase Order
+          <Plus className="w-4 h-4" />
+          <span>New Mandi Inflow</span>
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Raw Materials In Godown</div>
-          <div className="text-2xl font-bold text-purple-950 mt-1">{totalRawWeight.toLocaleString()} <span className="text-xs font-normal text-gray-500">kg</span></div>
-          <div className="text-[11px] text-purple-600 mt-0.5">Mangoes, oils & gongura stock</div>
-        </div>
+      {/* Procurement Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {procurements.map((p) => (
+          <div key={p.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                  {p.id}
+                </span>
+                <h3 className="font-bold text-gray-900 text-sm mt-1">{p.cropName}</h3>
+                <p className="text-xs text-gray-500">{p.mandiSource}</p>
+              </div>
+              <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                ₹{p.ratePerKg}/kg
+              </span>
+            </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Wood-Pressed Gingelly Oil</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1">450 Litres</div>
-          <div className="text-[11px] text-amber-600 mt-0.5 font-medium">100% Unrefined Tenali Mills</div>
-        </div>
+            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Weight:</span>
+                <span className="font-bold text-gray-900">{p.procuredWeightKg} kg</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Total Mandi Value:</span>
+                <span className="font-bold text-[#5B21B6]">₹{(p.procuredWeightKg * p.ratePerKg).toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Quality Score:</span>
+                <span className="font-semibold text-emerald-700">{p.firmnessAcidityScore}</span>
+              </div>
+            </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Raw Mango Firmness Quality</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1">9.4 / 10</div>
-          <div className="text-[11px] text-emerald-600 font-medium">Hard kernel, zero fiber pulp</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm">
-          <div className="text-xs text-gray-500 font-medium">Direct Farmgate Sourcing</div>
-          <div className="text-2xl font-bold text-gray-900 mt-1">4 Cooperatives</div>
-          <div className="text-[11px] text-gray-500 mt-0.5">100% Pesticide residue tested</div>
-        </div>
+            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
+              <div className="text-gray-500 text-[11px] truncate max-w-[150px]">
+                {p.vendorName}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => handleOpenEdit(p)}
+                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => setDeleteItemId(p.id)}
+                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
-              <tr>
-                <th className="py-3 px-4">Raw Ingredient</th>
-                <th className="py-3 px-4">Farmgate Mandi Origin</th>
-                <th className="py-3 px-4 text-center">Batch Weight</th>
-                <th className="py-3 px-4 text-right">Mandi Rate</th>
-                <th className="py-3 px-4">Quality & Acidity Index</th>
-                <th className="py-3 px-4">Farmer Syndicate Vendor</th>
-                <th className="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-purple-50">
-              {procurements.map(p => (
-                <tr key={p.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">
-                    <div>{p.cropName}</div>
-                    <div className="text-[10px] text-gray-400">{p.varietySpec}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-gray-600 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#5B21B6]" />
-                    <span>{p.mandiSource}</span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center font-bold text-purple-950 text-sm">
-                    {p.procuredWeightKg} kg
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-gray-900">
-                    ₹{p.ratePerKg} / kg
-                  </td>
-                  <td className="py-3.5 px-4 text-emerald-800 font-semibold">{p.firmnessAcidityScore}</td>
-                  <td className="py-3.5 px-4 text-gray-700">
-                    <div>{p.vendorName}</div>
-                    <div className="text-[10px] text-gray-400 font-mono">{p.vendorPhone}</div>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <button 
-                      onClick={() => onNotify?.(`Procurement Invoice printed for ${p.cropName}`)}
-                      className="text-[#5B21B6] hover:underline font-bold text-xs"
-                    >
-                      Mandi Bill
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Add / Edit Modal */}
+      {(showAddModal || editingItem) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">{editingItem ? 'Edit Mandi Inflow' : 'New Raw Procurement'}</h3>
+              <button onClick={() => { setShowAddModal(false); setEditingItem(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={editingItem ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Crop / Commodity Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.cropName}
+                  onChange={e => setFormData({ ...formData, cropName: e.target.value })}
+                  placeholder="e.g. Raw Sour Mangoes (Kachha Aam)"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Mandi Source</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.mandiSource}
+                    onChange={e => setFormData({ ...formData, mandiSource: e.target.value })}
+                    placeholder="e.g. Nuzvid Orchards, AP"
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Variety Spec</label>
+                  <input
+                    type="text"
+                    value={formData.varietySpec}
+                    onChange={e => setFormData({ ...formData, varietySpec: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Weight (kg)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.procuredWeightKg}
+                    onChange={e => setFormData({ ...formData, procuredWeightKg: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Rate (₹/kg)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.ratePerKg}
+                    onChange={e => setFormData({ ...formData, ratePerKg: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Vendor Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.vendorName}
+                    onChange={e => setFormData({ ...formData, vendorName: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Quality Score</label>
+                  <input
+                    type="text"
+                    value={formData.firmnessAcidityScore}
+                    onChange={e => setFormData({ ...formData, firmnessAcidityScore: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setShowAddModal(false); setEditingItem(null); }}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Inflow
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteItemId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Commodity</h3>
+            <p className="text-gray-600">Remove procurement entry <span className="font-bold text-gray-900">{procurements.find(p => p.id === deleteItemId)?.cropName}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteItemId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Bell, UserCheck, ShieldCheck, Search, Plus, Calendar, Clock, 
-  Send, Phone, MessageSquare, AlertCircle, FileText, CheckCircle2 
+  Send, Phone, MessageSquare, AlertCircle, FileText, CheckCircle2, Edit3, Trash2, X 
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface NoticeItem {
   id: string;
@@ -158,6 +159,41 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     onNotify?.(`Visitor entry logged for ${newVisName}!`);
   };
 
+  const [editingNotice, setEditingNotice] = useState<NoticeItem | null>(null);
+  const [deleteNoticeId, setDeleteNoticeId] = useState<string | null>(null);
+  const [editingVisitor, setEditingVisitor] = useState<VisitorItem | null>(null);
+  const [deleteVisitorId, setDeleteVisitorId] = useState<string | null>(null);
+
+  const handleUpdateNotice = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingNotice) return;
+    setNotices(prev => prev.map(n => n.id === editingNotice.id ? editingNotice : n));
+    setEditingNotice(null);
+    onNotify?.("Notice updated successfully!");
+  };
+
+  const handleDeleteNotice = () => {
+    if (!deleteNoticeId) return;
+    setNotices(prev => prev.filter(n => n.id !== deleteNoticeId));
+    setDeleteNoticeId(null);
+    onNotify?.("Notice deleted successfully!");
+  };
+
+  const handleUpdateVisitor = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingVisitor) return;
+    setVisitors(prev => prev.map(v => v.id === editingVisitor.id ? editingVisitor : v));
+    setEditingVisitor(null);
+    onNotify?.("Visitor record updated successfully!");
+  };
+
+  const handleDeleteVisitor = () => {
+    if (!deleteVisitorId) return;
+    setVisitors(prev => prev.filter(v => v.id !== deleteVisitorId));
+    setDeleteVisitorId(null);
+    onNotify?.("Visitor entry removed!");
+  };
+
   const handleCheckOutVisitor = (id: string) => {
     setVisitors(visitors.map(v => v.id === id ? {
       ...v,
@@ -264,14 +300,32 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                     <span className="text-[11px] text-gray-500 font-semibold">
                       Target: <span className="text-gray-800">{notice.targetAudience}</span>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onNotify?.(`Notice shared to WhatsApp resident broadcast group!`)}
-                      className="text-[#5B21B6] hover:text-[#4C1D95] font-bold text-xs flex items-center gap-1 cursor-pointer"
-                    >
-                      <Send className="w-3 h-3" />
-                      WhatsApp Broadcast
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingNotice(notice)}
+                        className="text-blue-600 hover:text-blue-800 p-1 rounded-md hover:bg-blue-50"
+                        title="Edit Notice"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteNoticeId(notice.id)}
+                        className="text-red-500 hover:text-red-700 p-1 rounded-md hover:bg-red-50"
+                        title="Delete Notice"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNotify?.(`Notice shared to WhatsApp resident broadcast group!`)}
+                        className="text-[#5B21B6] hover:text-[#4C1D95] font-bold text-xs flex items-center gap-1 cursor-pointer"
+                      >
+                        <Send className="w-3 h-3" />
+                        Broadcast
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -304,7 +358,7 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
 
           <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <PaginatedTable className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-600 font-extrabold uppercase tracking-wider text-[10px] border-b border-gray-200">
                   <tr>
                     <th className="px-4 py-3">Visitor Name</th>
@@ -343,22 +397,40 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          {vis.status === 'In Campus' ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            {vis.status === 'In Campus' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleCheckOutVisitor(vis.id)}
+                                className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold cursor-pointer transition"
+                              >
+                                Check Out
+                              </button>
+                            ) : (
+                              <span className="text-[10px] text-gray-400 italic">Completed</span>
+                            )}
                             <button
                               type="button"
-                              onClick={() => handleCheckOutVisitor(vis.id)}
-                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold cursor-pointer transition"
+                              onClick={() => setEditingVisitor(vis)}
+                              className="text-blue-600 hover:text-blue-800 p-1 rounded-md hover:bg-blue-50"
+                              title="Edit Visitor"
                             >
-                              Check Out
+                              <Edit3 className="w-3.5 h-3.5" />
                             </button>
-                          ) : (
-                            <span className="text-[11px] text-gray-400 italic">Completed</span>
-                          )}
+                            <button
+                              type="button"
+                              onClick={() => setDeleteVisitorId(vis.id)}
+                              className="text-red-500 hover:text-red-700 p-1 rounded-md hover:bg-red-50"
+                              title="Delete Visitor"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
                 </tbody>
-              </table>
+              </PaginatedTable>
             </div>
           </div>
         </div>
@@ -425,82 +497,151 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         </div>
       )}
 
-      {/* Modal: New Visitor */}
-      {showVisitorModal && (
+      {/* Modal: Edit Notice */}
+      {editingNotice && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in">
-            <h3 className="font-extrabold text-base text-gray-900">Log Campus Visitor</h3>
-            <form onSubmit={handleAddVisitor} className="space-y-3">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Announcement</h3>
+              <button onClick={() => setEditingNotice(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdateNotice} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Visitor Full Name</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Notice Title</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Ramesh Kumar"
-                  value={newVisName}
-                  onChange={(e) => setNewVisName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number</label>
-                <input
-                  type="tel"
-                  placeholder="+91 98480 00000"
-                  value={newVisPhone}
-                  onChange={(e) => setNewVisPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                  value={editingNotice.title}
+                  onChange={(e) => setEditingNotice({ ...editingNotice, title: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Category</label>
+                  <select
+                    value={editingNotice.category}
+                    onChange={(e) => setEditingNotice({ ...editingNotice, category: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                  >
+                    <option value="General">General</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Event">Event</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Target Audience</label>
+                  <select
+                    value={editingNotice.targetAudience}
+                    onChange={(e) => setEditingNotice({ ...editingNotice, targetAudience: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                  >
+                    <option value="All Residents">All Residents</option>
+                    <option value="Girls Wing">Girls Wing</option>
+                    <option value="Boys Wing">Boys Wing</option>
+                    <option value="Block A">Block A</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Notice Content</label>
+                <textarea
+                  required
+                  rows={3}
+                  value={editingNotice.body}
+                  onChange={(e) => setEditingNotice({ ...editingNotice, body: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingNotice(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold">Update Notice</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Notice Modal */}
+      {deleteNoticeId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Announcement?</h3>
+            <p className="text-xs text-gray-500 mt-1">This announcement will be removed from all resident notice boards.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteNoticeId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteNotice} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Visitor Modal */}
+      {editingVisitor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-base text-gray-900">Edit Visitor Entry</h3>
+              <button onClick={() => setEditingVisitor(null)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleUpdateVisitor} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Visitor Name</label>
+                <input required value={editingVisitor.visitorName} onChange={(e) => setEditingVisitor({ ...editingVisitor, visitorName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone</label>
+                  <input value={editingVisitor.phone} onChange={(e) => setEditingVisitor({ ...editingVisitor, phone: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Status</label>
+                  <select value={editingVisitor.status} onChange={(e) => setEditingVisitor({ ...editingVisitor, status: e.target.value as any })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs">
+                    <option value="In Campus">In Campus</option>
+                    <option value="Checked Out">Checked Out</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Resident to Meet</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Rohan Sharma"
-                    value={newVisResident}
-                    onChange={(e) => setNewVisResident(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                  />
+                  <input required value={editingVisitor.residentName} onChange={(e) => setEditingVisitor({ ...editingVisitor, residentName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Room / Bed</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Room 101"
-                    value={newVisRoom}
-                    onChange={(e) => setNewVisRoom(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                  />
+                  <input value={editingVisitor.roomBed} onChange={(e) => setEditingVisitor({ ...editingVisitor, roomBed: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">Purpose of Visit</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Family visit"
-                  value={newVisPurpose}
-                  onChange={(e) => setNewVisPurpose(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                />
+                <input value={editingVisitor.purpose} onChange={(e) => setEditingVisitor({ ...editingVisitor, purpose: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs" />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowVisitorModal(false)}
-                  className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl hover:bg-gray-50 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white text-xs font-bold rounded-xl hover:bg-[#4C1D95] cursor-pointer"
-                >
-                  Save Entry
-                </button>
+                <button type="button" onClick={() => setEditingVisitor(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl text-xs font-bold">Update Entry</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Visitor Modal */}
+      {deleteVisitorId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-gray-100 text-center">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto text-red-600 mb-3">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-gray-900">Delete Visitor Log?</h3>
+            <p className="text-xs text-gray-500 mt-1">This record will be permanently deleted from security gate archives.</p>
+            <div className="flex justify-center gap-3 mt-5">
+              <button onClick={() => setDeleteVisitorId(null)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
+              <button onClick={handleDeleteVisitor} className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold">Delete</button>
+            </div>
           </div>
         </div>
       )}

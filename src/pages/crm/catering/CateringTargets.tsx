@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { 
   Trophy, TrendingUp, Target, Calendar, CheckCircle2, 
-  AlertCircle, Edit3, ArrowUpRight, DollarSign, Sparkles
+  AlertCircle, Edit3, ArrowUpRight, DollarSign, Sparkles,
+  Plus, Trash2, X, Save
 } from 'lucide-react';
 
 interface MonthlyTarget {
@@ -33,12 +34,62 @@ const INITIAL_MONTHS: MonthlyTarget[] = [
 export const CateringTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [months, setMonths] = useState<MonthlyTarget[]>(INITIAL_MONTHS);
   const [editingTarget, setEditingTarget] = useState<MonthlyTarget | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteMonthId, setDeleteMonthId] = useState<string | null>(null);
+
+  const [newMonth, setNewMonth] = useState({
+    month: '',
+    seasonTheme: '',
+    targetRevenue: 2000000,
+    achievedRevenue: 0,
+    targetPlates: 4000,
+    achievedPlates: 0,
+    weddingContracts: 0,
+  });
 
   const totalTargetRevenue = months.reduce((acc, m) => acc + m.targetRevenue, 0);
   const totalAchievedRevenue = months.reduce((acc, m) => acc + m.achievedRevenue, 0);
   const totalTargetPlates = months.reduce((acc, m) => acc + m.targetPlates, 0);
   const totalAchievedPlates = months.reduce((acc, m) => acc + m.achievedPlates, 0);
-  const overallPercentage = Math.round((totalAchievedRevenue / totalTargetRevenue) * 100);
+  const overallPercentage = totalTargetRevenue > 0 ? Math.round((totalAchievedRevenue / totalTargetRevenue) * 100) : 0;
+
+  const handleAddMonth = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMonth.month.trim()) return;
+
+    const pct = newMonth.targetRevenue > 0 ? Math.round((newMonth.achievedRevenue / newMonth.targetRevenue) * 100) : 0;
+    const status: MonthlyTarget['status'] = pct >= 100 ? 'Exceeded' : pct >= 90 ? 'On Track' : 'Action Needed';
+
+    const created: MonthlyTarget = {
+      month: newMonth.month,
+      seasonTheme: newMonth.seasonTheme || 'Seasonal Wedding Quota',
+      targetRevenue: Number(newMonth.targetRevenue) || 1000000,
+      achievedRevenue: Number(newMonth.achievedRevenue) || 0,
+      targetPlates: Number(newMonth.targetPlates) || 2000,
+      achievedPlates: Number(newMonth.achievedPlates) || 0,
+      weddingContracts: Number(newMonth.weddingContracts) || 0,
+      status,
+    };
+
+    setMonths(prev => [...prev, created]);
+    setShowAddModal(false);
+    setNewMonth({
+      month: '',
+      seasonTheme: '',
+      targetRevenue: 2000000,
+      achievedRevenue: 0,
+      targetPlates: 4000,
+      achievedPlates: 0,
+      weddingContracts: 0,
+    });
+    onNotify?.(`New target quota added for ${created.month}!`);
+  };
+
+  const handleDeleteMonth = (monthName: string) => {
+    setMonths(prev => prev.filter(m => m.month !== monthName));
+    setDeleteMonthId(null);
+    onNotify?.(`Target month ${monthName} removed.`);
+  };
 
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,10 +123,20 @@ export const CateringTargets: React.FC<{ onNotify?: (msg: string) => void }> = (
           </p>
         </div>
 
-        <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/20 text-center">
-          <span className="text-[10px] uppercase font-bold text-purple-200">Fiscal Year Target</span>
-          <p className="text-xl font-black text-amber-300">₹{(totalTargetRevenue / 10000000).toFixed(2)} Cr</p>
-          <span className="text-[10px] text-white">Achieved: ₹{(totalAchievedRevenue / 10000000).toFixed(2)} Cr ({overallPercentage}%)</span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 font-bold text-xs text-purple-950 flex items-center gap-1.5 shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" />
+            Add Month Target
+          </button>
+          <div className="bg-white/10 backdrop-blur-xs p-3 rounded-xl border border-white/20 text-center">
+            <span className="text-[10px] uppercase font-bold text-purple-200">Fiscal Year Target</span>
+            <p className="text-xl font-black text-amber-300">₹{(totalTargetRevenue / 10000000).toFixed(2)} Cr</p>
+            <span className="text-[10px] text-white">Achieved: ₹{(totalAchievedRevenue / 10000000).toFixed(2)} Cr ({overallPercentage}%)</span>
+          </div>
         </div>
       </div>
 
@@ -166,14 +227,24 @@ export const CateringTargets: React.FC<{ onNotify?: (msg: string) => void }> = (
 
                 <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                   <span className="text-[10px] text-gray-400 font-bold">{m.weddingContracts} Weddings Booked</span>
-                  <button
-                    type="button"
-                    onClick={() => setEditingTarget({ ...m })}
-                    className="p-1 rounded-lg text-purple-700 hover:bg-purple-50 flex items-center gap-1 text-xs font-bold cursor-pointer"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Adjust</span>
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingTarget({ ...m })}
+                      className="p-1 rounded-lg text-purple-700 hover:bg-purple-50 flex items-center gap-1 text-xs font-bold cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Adjust</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteMonthId(m.month)}
+                      className="p-1 rounded-lg text-red-600 hover:bg-red-50 flex items-center gap-1 text-xs font-bold cursor-pointer"
+                      title="Remove Target Month"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -258,6 +329,140 @@ export const CateringTargets: React.FC<{ onNotify?: (msg: string) => void }> = (
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Add Month Target Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <form onSubmit={handleAddMonth} className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+              <h3 className="font-extrabold text-[#1E1B4B] text-lg">Add Month Target</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Month & Year</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. April 2027"
+                  value={newMonth.month}
+                  onChange={e => setNewMonth({ ...newMonth, month: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Seasonal Theme / Focus</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Summer Weddings & Mango Festival"
+                  value={newMonth.seasonTheme}
+                  onChange={e => setNewMonth({ ...newMonth, seasonTheme: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Revenue (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    value={newMonth.targetRevenue}
+                    onChange={e => setNewMonth({ ...newMonth, targetRevenue: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Achieved (₹)</label>
+                  <input
+                    type="number"
+                    value={newMonth.achievedRevenue}
+                    onChange={e => setNewMonth({ ...newMonth, achievedRevenue: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Target Plates</label>
+                  <input
+                    type="number"
+                    value={newMonth.targetPlates}
+                    onChange={e => setNewMonth({ ...newMonth, targetPlates: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Weddings Quota</label>
+                  <input
+                    type="number"
+                    value={newMonth.weddingContracts}
+                    onChange={e => setNewMonth({ ...newMonth, weddingContracts: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-amber-500 text-purple-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Add Target Quota
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteMonthId && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="font-extrabold text-red-600 text-lg flex items-center gap-2">
+              <Trash2 className="w-5 h-5" /> Remove Target Quota?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Are you sure you want to remove target tracking for <strong className="text-gray-900">{deleteMonthId}</strong>?
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteMonthId(null)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteMonth(deleteMonthId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-700"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

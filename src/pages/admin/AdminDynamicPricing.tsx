@@ -10,11 +10,15 @@ import {
   History,
   Plus,
   Trash2,
+  Edit2,
+  X,
 } from 'lucide-react';
 import { DynamicPricingRule, useAdmin } from '../../context/AdminContext';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminDynamicPricing() {
-  const { rules, addRule, toggleRule, deleteRule, priceLogs, rollbackPriceChange } = useAdmin();
+  const { rules, addRule, updateRule, toggleRule, deleteRule, priceLogs, rollbackPriceChange } = useAdmin();
+  const [editingRule, setEditingRule] = useState<DynamicPricingRule | null>(null);
   const [newTitle, setNewTitle] = useState('');
   const [ruleType, setRuleType] = useState<DynamicPricingRule['ruleType']>('season');
   const [targetPlan, setTargetPlan] = useState<DynamicPricingRule['targetPlan']>('all');
@@ -97,8 +101,17 @@ export function AdminDynamicPricing() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => setEditingRule(rule)}
+                      className="p-1 text-gray-400 hover:text-purple-600"
+                      title="Edit Rule"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => deleteRule(rule.id)}
                       className="p-1 text-gray-400 hover:text-red-600"
+                      title="Delete Rule"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -234,7 +247,7 @@ export function AdminDynamicPricing() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#EDE9FE] bg-[#FAF8FF] text-[#64748B]">
                 <th className="px-4 py-3 font-bold">Timestamp & Admin</th>
@@ -273,9 +286,111 @@ export function AdminDynamicPricing() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Edit Rule Modal */}
+      {editingRule && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+              <h3 className="text-base font-bold text-[#1E1B4B]">Edit Pricing Rule</h3>
+              <button
+                type="button"
+                onClick={() => setEditingRule(null)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                updateRule(editingRule.id, editingRule);
+                setEditingRule(null);
+              }}
+              className="mt-4 space-y-3 text-xs"
+            >
+              <div>
+                <label className="font-semibold text-gray-700">Rule Campaign Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingRule.title}
+                  onChange={(e) => setEditingRule({ ...editingRule, title: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold text-gray-700">Discount (%)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="90"
+                    required
+                    value={editingRule.discountPercentage}
+                    onChange={(e) => setEditingRule({ ...editingRule, discountPercentage: Number(e.target.value) })}
+                    className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B]"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-gray-700">Target Plan</label>
+                  <select
+                    value={editingRule.targetPlan}
+                    onChange={(e) => setEditingRule({ ...editingRule, targetPlan: e.target.value as any })}
+                    className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B]"
+                  >
+                    <option value="all">All Plans</option>
+                    <option value="starter">Starter</option>
+                    <option value="professional">Professional</option>
+                    <option value="enterprise">Enterprise</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold text-gray-700">Start Date</label>
+                  <input
+                    type="date"
+                    value={editingRule.startDate}
+                    onChange={(e) => setEditingRule({ ...editingRule, startDate: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B]"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-gray-700">End Date</label>
+                  <input
+                    type="date"
+                    value={editingRule.endDate}
+                    onChange={(e) => setEditingRule({ ...editingRule, endDate: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B]"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5 flex justify-end gap-2 pt-3 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingRule(null)}
+                  className="rounded-xl border border-gray-300 px-4 py-2 font-bold text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#7C3AED] px-4 py-2 font-bold text-white hover:bg-[#6D28D9]"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

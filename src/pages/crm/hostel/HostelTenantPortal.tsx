@@ -1,8 +1,30 @@
 import React, { useState } from 'react';
 import { 
   Smartphone, CreditCard, Download, Wrench, Utensils, Bell, 
-  CheckCircle2, Clock, QrCode, FileText, Send, AlertTriangle, ShieldCheck
+  CheckCircle2, Clock, QrCode, FileText, Send, AlertTriangle, ShieldCheck, Edit3, Trash2, X
 } from 'lucide-react';
+
+interface TenantTicket {
+  id: string;
+  subject: string;
+  date: string;
+  status: 'In Progress' | 'Resolved';
+}
+
+interface TenantProfile {
+  name: string;
+  room: string;
+  joined: string;
+  depositPaid: number;
+  monthlyRent: number;
+  powerUnits: number;
+  powerBill: number;
+  messDues: number;
+  totalDue: number;
+  dueDate: string;
+  status: string;
+  tickets: TenantTicket[];
+}
 
 export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [selectedResident, setSelectedResident] = useState<'rohan' | 'sneha' | 'karthik'>('rohan');
@@ -12,8 +34,11 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
   const [ticketDescription, setTicketDescription] = useState('');
   const [paymentDone, setPaymentDone] = useState(false);
 
+  const [editingTicket, setEditingTicket] = useState<TenantTicket | null>(null);
+  const [deleteTicketId, setDeleteTicketId] = useState<string | null>(null);
+
   // Resident profiles
-  const residentsData = {
+  const [residents, setResidents] = useState<Record<'rohan' | 'sneha' | 'karthik', TenantProfile>>({
     rohan: {
       name: 'Rohan Sharma',
       room: 'Room 101 - Bed A (2-Sharing AC)',
@@ -61,9 +86,9 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
       status: 'Overdue (3 Weeks)',
       tickets: []
     }
-  };
+  });
 
-  const current = residentsData[selectedResident];
+  const current = residents[selectedResident];
 
   const handlePayRent = () => {
     setPaymentDone(true);
@@ -72,10 +97,50 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
 
   const handleCreateTicket = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ticketSubject) return;
+    if (!ticketSubject.trim()) return;
+    const newT: TenantTicket = {
+      id: `TKT-${Math.floor(100 + Math.random() * 900)}`,
+      subject: ticketSubject.trim(),
+      date: new Date().toISOString().split('T')[0],
+      status: 'In Progress'
+    };
+    setResidents({
+      ...residents,
+      [selectedResident]: {
+        ...current,
+        tickets: [newT, ...current.tickets]
+      }
+    });
     onNotify?.(`Maintenance ticket "${ticketSubject}" logged for ${current.room}! Warden alerted.`);
     setTicketSubject('');
     setTicketDescription('');
+  };
+
+  const handleSaveEditTicket = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTicket) return;
+    setResidents({
+      ...residents,
+      [selectedResident]: {
+        ...current,
+        tickets: current.tickets.map(t => t.id === editingTicket.id ? editingTicket : t)
+      }
+    });
+    setEditingTicket(null);
+    onNotify?.(`Ticket #${editingTicket.id} updated!`);
+  };
+
+  const handleDeleteTicket = () => {
+    if (!deleteTicketId) return;
+    setResidents({
+      ...residents,
+      [selectedResident]: {
+        ...current,
+        tickets: current.tickets.filter(t => t.id !== deleteTicketId)
+      }
+    });
+    setDeleteTicketId(null);
+    onNotify?.('Ticket deleted.');
   };
 
   return (
@@ -103,156 +168,97 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
               setSelectedResident(e.target.value as any);
               setPaymentDone(false);
             }}
-            className="px-3 py-1.5 border border-purple-200 bg-purple-50 text-[#5B21B6] font-bold text-xs rounded-xl focus:ring-2 focus:ring-[#5B21B6]"
+            className="px-3 py-1.5 border border-purple-200 rounded-xl text-xs font-bold text-[#5B21B6] bg-purple-50/50 cursor-pointer"
           >
-            <option value="rohan">Rohan Sharma (Room 101 - Due ₹8,995)</option>
-            <option value="sneha">Sneha Patel (Room 202 - All Clear)</option>
-            <option value="karthik">Karthik Raja (Room 102 - Overdue ₹13,380)</option>
+            <option value="rohan">Rohan Sharma (Room 101 - AC)</option>
+            <option value="sneha">Sneha Patel (Room 202 - Non-AC)</option>
+            <option value="karthik">Karthik Raja (Room 102 - Premium)</option>
           </select>
         </div>
       </div>
 
-      {/* Mobile App Device Frame Mockup */}
-      <div className="max-w-md mx-auto bg-white rounded-3xl border-4 border-gray-800 shadow-2xl overflow-hidden">
-        {/* Phone Notch Bar */}
-        <div className="bg-gray-800 px-6 py-2.5 flex justify-between items-center text-white text-[11px] font-bold">
-          <span>09:41 AM</span>
-          <div className="w-16 h-4 bg-black rounded-full" />
-          <div className="flex items-center gap-1">
-            <span className="text-[10px]">5G</span>
-            <span>100%</span>
+      {/* Mobile App Canvas Wrapper */}
+      <div className="max-w-md mx-auto bg-gray-50 rounded-3xl border-8 border-gray-900 shadow-2xl overflow-hidden">
+        {/* App Status Bar */}
+        <div className="bg-gray-900 text-white px-5 py-2.5 flex justify-between items-center text-[11px] font-bold">
+          <span>09:41</span>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>HostelOS Live</span>
           </div>
         </div>
 
-        {/* In-App Header */}
-        <div className="bg-gradient-to-r from-[#1E1B4B] to-[#5B21B6] text-white p-5 space-y-3">
-          <div className="flex items-center justify-between">
+        {/* Resident Header */}
+        <div className="bg-[#5B21B6] text-white p-5 space-y-3">
+          <div className="flex justify-between items-start">
             <div>
-              <span className="text-[10px] text-purple-200 font-extrabold uppercase tracking-wider">Hostel Resident App</span>
-              <h3 className="text-base font-extrabold">{current.name}</h3>
-              <p className="text-xs text-purple-100">{current.room}</p>
+              <span className="text-[10px] font-bold text-purple-200 uppercase tracking-wider">Resident Pass</span>
+              <h3 className="text-lg font-extrabold">{current.name}</h3>
+              <p className="text-xs text-purple-200 mt-0.5">{current.room}</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center font-extrabold text-sm">
-              {current.name[0]}
-            </div>
+            <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+              current.status === 'Paid' ? 'bg-emerald-400 text-gray-900' : 'bg-amber-400 text-gray-900'
+            }`}>
+              {paymentDone ? 'Paid (Verified)' : current.status}
+            </span>
           </div>
 
-          {/* Quick Sub-navigation within mobile app */}
-          <div className="flex items-center justify-between bg-white/10 backdrop-blur-md rounded-xl p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              className={`flex-1 py-1.5 rounded-lg font-bold text-center transition cursor-pointer ${activeTab === 'overview' ? 'bg-white text-[#5B21B6] shadow-xs' : 'text-purple-100'}`}
-            >
-              Summary
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('rent')}
-              className={`flex-1 py-1.5 rounded-lg font-bold text-center transition cursor-pointer ${activeTab === 'rent' ? 'bg-white text-[#5B21B6] shadow-xs' : 'text-purple-100'}`}
-            >
-              Pay Rent
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('tickets')}
-              className={`flex-1 py-1.5 rounded-lg font-bold text-center transition cursor-pointer ${activeTab === 'tickets' ? 'bg-white text-[#5B21B6] shadow-xs' : 'text-purple-100'}`}
-            >
-              Tickets
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('mess')}
-              className={`flex-1 py-1.5 rounded-lg font-bold text-center transition cursor-pointer ${activeTab === 'mess' ? 'bg-white text-[#5B21B6] shadow-xs' : 'text-purple-100'}`}
-            >
-              Mess
-            </button>
+          <div className="flex justify-between text-xs pt-2 border-t border-purple-400/30">
+            <span>Security Deposit: <b>₹{current.depositPaid.toLocaleString()}</b></span>
+            <span>Stay Since: <b>{current.joined}</b></span>
           </div>
         </div>
 
-        {/* In-App Content Body */}
-        <div className="p-4 space-y-4 bg-gray-50 min-h-[420px]">
+        {/* Tab Navigation */}
+        <div className="flex border-b border-gray-200 bg-white text-xs font-bold text-gray-600">
+          {(['overview', 'rent', 'tickets', 'mess'] as const).map(tab => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`flex-1 py-2.5 text-center capitalize transition cursor-pointer ${
+                activeTab === tab ? 'text-[#5B21B6] border-b-2 border-[#5B21B6] bg-purple-50/30' : 'hover:bg-gray-50'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab Content */}
+        <div className="p-4 space-y-4 min-h-[380px]">
           {activeTab === 'overview' && (
-            <div className="space-y-3">
-              {/* Payment Status Card */}
-              <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-gray-500">Rent Status</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                    paymentDone || current.totalDue === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
-                  }`}>
-                    {paymentDone || current.totalDue === 0 ? 'Fully Paid' : current.status}
+            <div className="space-y-3 text-xs">
+              <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs space-y-2">
+                <span className="font-bold text-gray-500 uppercase text-[10px]">Monthly Summary</span>
+                <div className="flex justify-between text-gray-800">
+                  <span>Room Bed Rent:</span>
+                  <span className="font-bold">₹{current.monthlyRent.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-gray-800">
+                  <span>Electricity Submeter:</span>
+                  <span className="font-bold">₹{current.powerBill} ({current.powerUnits} units)</span>
+                </div>
+                <div className="pt-2 border-t border-gray-100 flex justify-between font-extrabold text-sm text-[#1E1B4B]">
+                  <span>Total Payable:</span>
+                  <span className={current.totalDue > 0 ? 'text-red-600' : 'text-emerald-600'}>
+                    ₹{paymentDone ? 0 : current.totalDue.toLocaleString()}
                   </span>
-                </div>
-
-                <div className="text-xl font-extrabold text-gray-900">
-                  {paymentDone || current.totalDue === 0 ? '₹0 Pending' : `₹${current.totalDue.toLocaleString('en-IN')}`}
-                </div>
-
-                <div className="text-[11px] text-gray-500 space-y-1 border-t border-gray-100 pt-2">
-                  <div className="flex justify-between">
-                    <span>Base Room Rent:</span>
-                    <span className="font-bold text-gray-800">₹{current.monthlyRent.toLocaleString('en-IN')}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Electricity ({current.powerUnits} units):</span>
-                    <span className="font-bold text-gray-800">₹{current.powerBill}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Security Deposit in Trust:</span>
-                    <span className="font-bold text-emerald-700">₹{current.depositPaid.toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
-
-                {!(paymentDone || current.totalDue === 0) ? (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('rent')}
-                    className="w-full py-2.5 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition"
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    <span>Pay ₹{current.totalDue.toLocaleString('en-IN')} Now</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onNotify?.(`Rent receipt PDF downloaded!`)}
-                    className="w-full py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download Paid Receipt</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Quick Wi-Fi & Gate Info */}
-              <div className="bg-white p-3.5 rounded-2xl border border-gray-200 shadow-2xs space-y-2 text-xs">
-                <div className="flex items-center gap-2 font-bold text-gray-800">
-                  <ShieldCheck className="w-4 h-4 text-[#5B21B6]" />
-                  <span>Hostel Living Amenities</span>
-                </div>
-                <div className="text-[11px] text-gray-600 space-y-1">
-                  <div>High-Speed Wi-Fi: <span className="font-bold text-gray-900">Hostel_Guest_5G</span></div>
-                  <div>Gate Curfew: <span className="font-bold text-red-600">09:30 PM Nightly</span></div>
-                  <div>Warden Desk: <span className="font-bold text-gray-900">+91 98480 11223</span></div>
                 </div>
               </div>
             </div>
           )}
 
           {activeTab === 'rent' && (
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs space-y-4 text-center">
-              <h4 className="font-extrabold text-sm text-gray-900">UPI Instant Rent Payment</h4>
-              <p className="text-[11px] text-gray-500">Scan using PhonePe, Google Pay, or Paytm</p>
-
-              {/* QR Simulation Box */}
-              <div className="w-44 h-44 mx-auto bg-gray-50 rounded-2xl border-2 border-dashed border-purple-300 flex flex-col items-center justify-center p-3">
+            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs text-center space-y-3 text-xs">
+              <span className="font-bold text-gray-700">Scan UPI QR to Pay Rent</span>
+              <div className="p-4 bg-gray-50 rounded-2xl inline-flex flex-col items-center">
                 <QrCode className="w-24 h-24 text-[#5B21B6]" />
                 <span className="text-[10px] font-extrabold text-gray-700 mt-2">bestcrm.hostel@icici</span>
               </div>
 
               <div className="text-base font-extrabold text-gray-900">
-                Amount: ₹{current.totalDue.toLocaleString('en-IN')}
+                Amount: ₹{paymentDone ? 0 : current.totalDue.toLocaleString('en-IN')}
               </div>
 
               <button
@@ -275,17 +281,35 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
             <div className="space-y-3">
               {/* Active Tickets List */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-gray-700">My Maintenance Tickets</span>
+                <span className="text-xs font-bold text-gray-700">My Maintenance Tickets ({current.tickets.length})</span>
                 {current.tickets.length > 0 ? (
                   current.tickets.map(t => (
                     <div key={t.id} className="bg-white p-3 rounded-xl border border-gray-200 shadow-2xs text-xs space-y-1">
                       <div className="flex justify-between items-start">
                         <span className="font-extrabold text-gray-900">{t.subject}</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
-                          t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                        }`}>
-                          {t.status}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
+                            t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {t.status}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingTicket(t)}
+                            className="p-1 text-gray-400 hover:text-[#5B21B6]"
+                            title="Edit"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTicketId(t.id)}
+                            className="p-1 text-gray-400 hover:text-red-600"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
                       </div>
                       <div className="text-[10px] text-gray-400">Ref #{t.id} • {t.date}</div>
                     </div>
@@ -355,6 +379,82 @@ export const HostelTenantPortal: React.FC<{ onNotify?: (msg: string) => void }> 
           )}
         </div>
       </div>
+
+      {/* Edit Ticket Modal */}
+      {editingTicket && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-sm text-gray-900">Edit Ticket</h3>
+              <button onClick={() => setEditingTicket(null)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveEditTicket} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Subject</label>
+                <input
+                  type="text"
+                  required
+                  value={editingTicket.subject}
+                  onChange={e => setEditingTicket({ ...editingTicket, subject: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Status</label>
+                <select
+                  value={editingTicket.status}
+                  onChange={e => setEditingTicket({ ...editingTicket, status: e.target.value as any })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                >
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingTicket(null)}
+                  className="px-3 py-1.5 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Ticket Confirmation */}
+      {deleteTicketId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3 text-xs">
+            <h3 className="font-bold text-sm text-gray-900">Delete Ticket</h3>
+            <p className="text-gray-600">Remove ticket <span className="font-bold text-gray-900">{deleteTicketId}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTicketId(null)}
+                className="px-3 py-1.5 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteTicket}
+                className="px-3 py-1.5 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

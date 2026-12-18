@@ -20,6 +20,8 @@ import { PickleAnalytics } from './PickleAnalytics';
 import { PickleCatalogue } from './PickleCatalogue';
 import { PickleBilling } from './PickleBilling';
 import { PickleMarketing } from './PickleMarketing';
+import { PicklePayroll } from './PicklePayroll';
+import { UserCheck, DollarSign } from 'lucide-react';
 
 export type PickleSubPage = 
   | 'dashboard'
@@ -35,6 +37,8 @@ export type PickleSubPage =
   | 'analytics'
   | 'catalogue'
   | 'billing'
+  | 'attendance'
+  | 'payroll'
   | 'marketing';
 
 export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
@@ -43,7 +47,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
   const validTabs: PickleSubPage[] = [
     'dashboard', 'targets', 'curing', 'inventory', 'orders', 'wholesale', 'procurement', 
     'non-veg', 'shipping', 'export', 'analytics',
-    'catalogue', 'billing', 'marketing'
+    'catalogue', 'billing', 'attendance', 'payroll', 'marketing'
   ];
   const tabFromUrl = searchParams.get('tab') as PickleSubPage;
   const activeSubPage: PickleSubPage = validTabs.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
@@ -314,6 +318,8 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
           {activeSubPage === 'analytics' && <PickleAnalytics onNotify={onNotify} />}
           {activeSubPage === 'catalogue' && <PickleCatalogue onNotify={onNotify} />}
           {activeSubPage === 'billing' && <PickleBilling onNotify={onNotify} />}
+          {activeSubPage === 'attendance' && <PicklePayroll onNotify={onNotify} initialTab="attendance" />}
+          {activeSubPage === 'payroll' && <PicklePayroll onNotify={onNotify} initialTab="salary" />}
           {activeSubPage === 'marketing' && <PickleMarketing onNotify={onNotify} />}
         </div>
       </main>

@@ -3,6 +3,7 @@ import {
   Package, Printer, Search, Plus, Edit3, Trash2, X, Save, 
   AlertTriangle, CheckCircle2, DollarSign, ShieldCheck, QrCode
 } from 'lucide-react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 interface PickleSku {
   id: string;
@@ -228,7 +229,7 @@ export const PickleInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] text-[#475569] font-bold border-b border-[#E2E8F0]">
               <tr>
                 <th className="py-3 px-4">Pickle Variety</th>
@@ -317,7 +318,7 @@ export const PickleInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
                 );
               })}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
 

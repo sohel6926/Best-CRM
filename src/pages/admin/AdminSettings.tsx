@@ -12,9 +12,32 @@ import {
   Activity,
 } from 'lucide-react';
 import { AdminRole, useAdmin } from '../../context/AdminContext';
+import {
+  ALL_17_ROLES,
+  ALL_10_ACTIONS,
+  useRbac,
+  AppLanguage,
+} from '../../context/RbacContext';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminSettings() {
   const { role, setRole, auditLogs, logAuditAction } = useAdmin();
+  const {
+    currentRole,
+    setCurrentRole,
+    hideSensitiveFigures,
+    setHideSensitiveFigures,
+    segregationOfDuties,
+    setSegregationOfDuties,
+    language,
+    setLanguage,
+    practiceMode,
+    setPracticeMode,
+    offlineMode,
+    setOfflineMode,
+    gstInclusive,
+    setGstInclusive,
+  } = useRbac();
   const [razorpayKey, setRazorpayKey] = useState('rzp_live_928374829103847');
   const [gstRate, setGstRate] = useState(18);
   const [savedSettings, setSavedSettings] = useState(false);
@@ -191,6 +214,107 @@ export function AdminSettings() {
         </div>
       </div>
 
+      {/* 17-Role RBAC, Segregation of Duties & Platform Modes (Points 19, 20, 22) */}
+      <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-[#1E1B4B]">
+              17 Job Roles, Segregation of Duties & Language Controls
+            </h2>
+            <p className="text-xs text-[#64748B]">
+              Switch active role to preview hidden salary/profit figures, permission matrix, and Telugu/Hindi UI.
+            </p>
+          </div>
+          <select
+            value={currentRole}
+            onChange={(e) => setCurrentRole(e.target.value as any)}
+            className="rounded-xl border border-[#7C3AED] bg-[#FAF8FF] px-3 py-2 text-xs font-bold text-[#5B21B6]"
+          >
+            {ALL_17_ROLES.map((r) => (
+              <option key={r} value={r}>
+                Active Role: {r}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <label className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 cursor-pointer">
+            <span className="font-bold text-[#1E1B4B]">Segregation (Buyer ≠ Receiver ≠ Payer)</span>
+            <input
+              type="checkbox"
+              checked={segregationOfDuties}
+              onChange={(e) => setSegregationOfDuties(e.target.checked)}
+              className="accent-[#7C3AED]"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 cursor-pointer">
+            <span className="font-bold text-[#1E1B4B]">Hide Sensitive Figures (Salary / Profit)</span>
+            <input
+              type="checkbox"
+              checked={hideSensitiveFigures}
+              onChange={(e) => setHideSensitiveFigures(e.target.checked)}
+              className="accent-[#7C3AED]"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 cursor-pointer">
+            <span className="font-bold text-[#1E1B4B]">GST Inclusive Pricing</span>
+            <input
+              type="checkbox"
+              checked={gstInclusive}
+              onChange={(e) => setGstInclusive(e.target.checked)}
+              className="accent-[#7C3AED]"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 cursor-pointer">
+            <span className="font-bold text-[#1E1B4B]">Practice Mode (Safe Sandbox)</span>
+            <input
+              type="checkbox"
+              checked={practiceMode}
+              onChange={(e) => setPracticeMode(e.target.checked)}
+              className="accent-[#7C3AED]"
+            />
+          </label>
+          <label className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 cursor-pointer">
+            <span className="font-bold text-[#1E1B4B]">Offline Sync Queue Mode</span>
+            <input
+              type="checkbox"
+              checked={offlineMode}
+              onChange={(e) => setOfflineMode(e.target.checked)}
+              className="accent-[#7C3AED]"
+            />
+          </label>
+          <div className="flex items-center justify-between rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3">
+            <span className="font-bold text-[#1E1B4B]">App Language</span>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as AppLanguage)}
+              className="rounded-lg border border-[#EDE9FE] bg-white px-2 py-1 text-xs font-bold text-[#5B21B6]"
+            >
+              <option value="en">English</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-[#EDE9FE] p-3 bg-[#FAF8FF]/50">
+          <div className="text-[11px] font-bold text-[#5B21B6] mb-2">
+            10 Standard Actions Enabled in Matrix:
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {ALL_10_ACTIONS.map((act) => (
+              <span
+                key={act}
+                className="rounded-md bg-white border border-[#EDE9FE] px-2.5 py-1 text-[11px] font-bold text-[#1E1B4B]"
+              >
+                {act}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Audit Trail & Activity Logs */}
       <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
@@ -202,7 +326,7 @@ export function AdminSettings() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#EDE9FE] bg-[#FAF8FF] text-[#64748B]">
                 <th className="px-4 py-3 font-bold">Timestamp</th>
@@ -223,7 +347,7 @@ export function AdminSettings() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
     </div>

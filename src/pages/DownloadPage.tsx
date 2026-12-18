@@ -104,6 +104,30 @@ export function DownloadPage() {
             ))}
           </StaggerGrid>
         </section>
+
+        {/* Point 20: 24 Mobile Screens, Offline Sync & Safe Posting */}
+        <section className="mt-10 rounded-[20px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-xs">
+          <h2 className="text-xl font-bold text-[#1E1B4B]">
+            24 Role-Based Mobile Screens, Offline Mode & Double-Click Guard
+          </h2>
+          <p className="mt-1.5 text-sm text-[#475569]">
+            Field captains, drivers, storekeepers, and owners get role-specific mobile screens that work without internet and sync automatically when back online.
+          </p>
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div className="rounded-2xl bg-[#FAF8FF] border border-[#EDE9FE] p-4">
+              <div className="font-extrabold text-[#5B21B6]">Offline Queue & Sync</div>
+              <p className="mt-1 text-[#475569]">Record attendance, GRN receipts, and guest counts offline with automatic conflict-free sync.</p>
+            </div>
+            <div className="rounded-2xl bg-[#FAF8FF] border border-[#EDE9FE] p-4">
+              <div className="font-extrabold text-[#5B21B6]">Double-Click Protection</div>
+              <p className="mt-1 text-[#475569]">Idempotent posting prevents duplicate payments, duplicate stock issues, or double entries.</p>
+            </div>
+            <div className="rounded-2xl bg-[#FAF8FF] border border-[#EDE9FE] p-4">
+              <div className="font-extrabold text-[#5B21B6]">Telugu, Hindi & English</div>
+              <p className="mt-1 text-[#475569]">Instant language switching for kitchen staff, delivery riders, and floor supervisors.</p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { 
   History, User, Clock, ShieldCheck, Filter, 
-  FileEdit, AlertTriangle, ArrowRight, Search 
+  FileEdit, AlertTriangle, ArrowRight, Search, Plus, Trash2, X, Edit2
 } from 'lucide-react';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
 interface AuditLog {
   id: string;
@@ -16,7 +17,7 @@ interface AuditLog {
 }
 
 export function AdminAuditHistory() {
-  const [logs] = useState<AuditLog[]>([
+  const [logs, setLogs] = useState<AuditLog[]>([
     {
       id: 'AUD-901',
       action: 'Plate Price Override Approved',
@@ -59,6 +60,44 @@ export function AdminAuditHistory() {
     },
   ]);
 
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingLog, setEditingLog] = useState<AuditLog | null>(null);
+  const [deleteLogId, setDeleteLogId] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState<Omit<AuditLog, 'id' | 'timestamp' | 'ipAddress'>>({
+    action: '',
+    category: 'Price Override',
+    performedBy: 'Super Admin',
+    role: 'Super Admin',
+    details: ''
+  });
+
+  const handleSaveAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.action.trim()) return;
+    const newLog: AuditLog = {
+      id: `AUD-${Math.floor(900 + Math.random() * 100)}`,
+      ...formData,
+      timestamp: 'Just now',
+      ipAddress: '182.74.192.4'
+    };
+    setLogs([newLog, ...logs]);
+    setShowAddModal(false);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingLog || !editingLog.action.trim()) return;
+    setLogs(logs.map(l => l.id === editingLog.id ? editingLog : l));
+    setEditingLog(null);
+  };
+
+  const handleDelete = () => {
+    if (!deleteLogId) return;
+    setLogs(logs.filter(l => l.id !== deleteLogId));
+    setDeleteLogId(null);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -71,21 +110,37 @@ export function AdminAuditHistory() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-semibold">2,840 Historical Logs Saved</span>
+          <button
+            type="button"
+            onClick={() => {
+              setFormData({
+                action: '',
+                category: 'Price Override',
+                performedBy: 'Super Admin',
+                role: 'Super Admin',
+                details: ''
+              });
+              setShowAddModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Record Audit Event</span>
+          </button>
         </div>
       </div>
 
       {/* Audit Log Table */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-extrabold text-sm text-[#1E1B4B]">Recent Admin Activity Logs</h3>
+          <h3 className="font-extrabold text-sm text-[#1E1B4B]">Recent Admin Activity Logs ({logs.length})</h3>
           <span className="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">
             Audit Retention: 7 Years
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
               <tr>
                 <th className="p-3 font-bold">Log ID</th>
@@ -94,6 +149,7 @@ export function AdminAuditHistory() {
                 <th className="p-3 font-bold">Timestamp</th>
                 <th className="p-3 font-bold">IP Address</th>
                 <th className="p-3 font-bold">Audit Details</th>
+                <th className="p-3 font-bold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -111,12 +167,209 @@ export function AdminAuditHistory() {
                   <td className="p-3 text-gray-600">{l.timestamp}</td>
                   <td className="p-3 font-mono text-gray-500">{l.ipAddress}</td>
                   <td className="p-3 text-gray-700 max-w-xs">{l.details}</td>
+                  <td className="p-3 text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingLog(l)}
+                        className="p-1.5 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
+                        title="Edit Entry"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteLogId(l.id)}
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                        title="Delete Entry"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </PaginatedTable>
         </div>
       </div>
+
+      {/* Add Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">Record Audit Event</h3>
+              <button onClick={() => setShowAddModal(false)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveAdd} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Action Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.action}
+                  onChange={e => setFormData({ ...formData, action: e.target.value })}
+                  placeholder="e.g. Tariff Revision Approved"
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Category</label>
+                  <select
+                    value={formData.category}
+                    onChange={e => setFormData({ ...formData, category: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Price Override">Price Override</option>
+                    <option value="Menu Edit">Menu Edit</option>
+                    <option value="Invoice Generated">Invoice Generated</option>
+                    <option value="User Role Changed">User Role Changed</option>
+                    <option value="Discount Applied">Discount Applied</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Performed By</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.performedBy}
+                    onChange={e => setFormData({ ...formData, performedBy: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Details</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={formData.details}
+                  onChange={e => setFormData({ ...formData, details: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Entry
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingLog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-2 border-b">
+              <h3 className="font-bold text-base text-gray-900">Edit Audit Entry</h3>
+              <button onClick={() => setEditingLog(null)}><X className="w-4 h-4 text-gray-500" /></button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="space-y-3">
+              <div>
+                <label className="font-bold text-gray-700">Action Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingLog.action}
+                  onChange={e => setEditingLog({ ...editingLog, action: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Category</label>
+                  <select
+                    value={editingLog.category}
+                    onChange={e => setEditingLog({ ...editingLog, category: e.target.value as any })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  >
+                    <option value="Price Override">Price Override</option>
+                    <option value="Menu Edit">Menu Edit</option>
+                    <option value="Invoice Generated">Invoice Generated</option>
+                    <option value="User Role Changed">User Role Changed</option>
+                    <option value="Discount Applied">Discount Applied</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Performed By</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingLog.performedBy}
+                    onChange={e => setEditingLog({ ...editingLog, performedBy: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Details</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingLog.details}
+                  onChange={e => setEditingLog({ ...editingLog, details: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded-xl"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingLog(null)}
+                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteLogId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
+            <h3 className="font-bold text-base text-gray-900">Delete Audit Entry</h3>
+            <p className="text-gray-600">Remove entry <span className="font-bold text-gray-900">{deleteLogId}</span>?</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteLogId(null)}
+                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
