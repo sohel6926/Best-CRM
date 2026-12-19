@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../../config/prisma.js';
 import {
@@ -407,12 +408,90 @@ const id = String(req.params.id);
   res.json({ deleted: true, id: existing.id });
 });
 
-// --- Users / Subscriber Accounts ---
+// --- Users / Subscriber Accounts & Subscriptions ---
 adminRouter.get('/users', requirePermission('View'), async (req: Request, res: Response) => {
-  const users = await prisma.user.findMany({
-    where: { tenantId: req.user!.tenantId },
+  const isSuperAdmin = req.user!.jobRole === 'Super Admin';
+  const [users, subscriptions] = await Promise.all([
+    prisma.user.findMany({
+      where: isSuperAdmin ? {} : { tenantId: req.user!.tenantId },
+      select: {
+        id: true,
+        tenantId: true,
+        name: true,
+        email: true,
+        phone: true,
+        jobRole: true,
+        businessName: true,
+        crmId: true,
+        planId: true,
+        billingCycle: true,
+        status: true,
+        region: true,
+        allowedModules: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.crmEntityRecord.findMany({
+      where: {
+        ...(isSuperAdmin ? {} : { tenantId: req.user!.tenantId }),
+        moduleKey: 'subscription',
+        archivedAt: null,
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+  ]);
+
+  res.json({ users, subscriptions });
+});
+
+adminRouter.post('/users', requirePermission('Create'), async (req: Request, res: Response) => {
+  const schema = z.object({
+    name: z.string().min(2),
+    email: z.string().email(),
+    phone: z.string().min(8).optional(),
+    password: z.string().min(6).default('Welcome@123'),
+    businessName: z.string().min(2),
+    crmId: z.string().default('catering-crm'),
+    planId: z.enum(['starter', 'professional', 'enterprise']).default('professional'),
+    billingCycle: z.enum(['monthly', 'quarterly', 'yearly']).default('yearly'),
+    jobRole: z.string().default('Owner'),
+    allowedModules: z.array(z.string()).optional(),
+    region: z.string().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid user payload', details: parsed.error.flatten() });
+    return;
+  }
+
+  const email = parsed.data.email.toLowerCase().trim();
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    res.status(409).json({ error: 'An account with this email already exists' });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+  const user = await prisma.user.create({
+    data: {
+      tenantId: req.user!.tenantId,
+      name: parsed.data.name,
+      email,
+      phone: parsed.data.phone,
+      passwordHash,
+      jobRole: parsed.data.jobRole,
+      businessName: parsed.data.businessName,
+      crmId: parsed.data.crmId,
+      planId: parsed.data.planId,
+      billingCycle: parsed.data.billingCycle,
+      region: parsed.data.region,
+      allowedModules: parsed.data.allowedModules ? (parsed.data.allowedModules as object) : undefined,
+      status: 'active',
+    },
     select: {
       id: true,
+      tenantId: true,
       name: true,
       email: true,
       phone: true,
@@ -423,18 +502,112 @@ adminRouter.get('/users', requirePermission('View'), async (req: Request, res: R
       billingCycle: true,
       status: true,
       region: true,
+      allowedModules: true,
       createdAt: true,
     },
-    orderBy: { createdAt: 'desc' },
   });
-  res.json({ users });
+
+  const startDate = new Date();
+  const endDate = new Date(startDate);
+  if (parsed.data.billingCycle === 'yearly') {
+    endDate.setFullYear(endDate.getFullYear() + 1);
+  } else {
+    endDate.setMonth(endDate.getMonth() + 1);
+  }
+
+  await prisma.crmEntityRecord.create({
+    data: {
+      tenantId: req.user!.tenantId,
+      crmId: parsed.data.crmId,
+      moduleKey: 'subscription',
+      code: `SUB-${Date.now().toString().slice(-5)}`,
+      status: 'Active',
+      data: {
+        planId: parsed.data.planId,
+        billingCycle: parsed.data.billingCycle,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+      },
+    },
+  });
+
+  res.status(201).json({ user });
+});
+
+adminRouter.post('/users/:id/subscriptions', requirePermission('Approve'), async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const target = await prisma.user.findUnique({ where: { id } });
+  if (!target) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+
+  const schema = z.object({
+    crmId: z.string().min(2),
+    planId: z.enum(['starter', 'professional', 'enterprise']).default('professional'),
+    billingCycle: z.enum(['monthly', 'yearly']).default('monthly'),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid subscription payload' });
+    return;
+  }
+
+  const startDate = new Date();
+  const endDate = new Date(startDate);
+  if (parsed.data.billingCycle === 'yearly') {
+    endDate.setFullYear(endDate.getFullYear() + 1);
+  } else {
+    endDate.setMonth(endDate.getMonth() + 1);
+  }
+
+  const subData = {
+    planId: parsed.data.planId,
+    billingCycle: parsed.data.billingCycle,
+    startDate: startDate.toISOString(),
+    endDate: endDate.toISOString(),
+  };
+
+  const existingSub = await prisma.crmEntityRecord.findFirst({
+    where: {
+      tenantId: target.tenantId,
+      crmId: parsed.data.crmId,
+      moduleKey: 'subscription',
+      archivedAt: null,
+    },
+  });
+
+  const subscription = existingSub
+    ? await prisma.crmEntityRecord.update({
+        where: { id: existingSub.id },
+        data: { status: 'Active', data: subData },
+      })
+    : await prisma.crmEntityRecord.create({
+        data: {
+          tenantId: target.tenantId,
+          crmId: parsed.data.crmId,
+          moduleKey: 'subscription',
+          code: `SUB-${Date.now().toString().slice(-5)}`,
+          status: 'Active',
+          data: subData,
+        },
+      });
+
+  await prisma.user.update({
+    where: { id: target.id },
+    data: {
+      crmId: parsed.data.crmId,
+      planId: parsed.data.planId,
+      billingCycle: parsed.data.billingCycle,
+    },
+  });
+
+  res.status(201).json({ subscription });
 });
 
 adminRouter.patch('/users/:id/role', requirePermission('Approve'), async (req: Request, res: Response) => {
-const id = String(req.params.id);
-  const existing = await prisma.user.findFirst({
-    where: { id, tenantId: req.user!.tenantId },
-  });
+  const id = String(req.params.id);
+  const existing = await prisma.user.findUnique({ where: { id } });
   if (!existing) {
     res.status(404).json({ error: 'User not found' });
     return;
@@ -444,8 +617,24 @@ const id = String(req.params.id);
     data: {
       jobRole: typeof req.body?.jobRole === 'string' ? req.body.jobRole : existing.jobRole,
       status: typeof req.body?.status === 'string' ? req.body.status : existing.status,
+      crmId: typeof req.body?.crmId === 'string' ? req.body.crmId : existing.crmId,
+      planId: typeof req.body?.planId === 'string' ? req.body.planId : existing.planId,
+      billingCycle: typeof req.body?.billingCycle === 'string' ? req.body.billingCycle : existing.billingCycle,
+      allowedModules: Array.isArray(req.body?.allowedModules)
+        ? (req.body.allowedModules as object)
+        : undefined,
     },
-    select: { id: true, name: true, email: true, jobRole: true, status: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      jobRole: true,
+      status: true,
+      crmId: true,
+      planId: true,
+      billingCycle: true,
+      allowedModules: true,
+    },
   });
 
   await auditLogAction({
@@ -453,15 +642,90 @@ const id = String(req.params.id);
     userId: req.user!.id,
     userName: req.user!.name,
     role: req.user!.jobRole,
-    action: 'USER_ROLE_UPDATED',
+    action: 'USER_ACCESS_UPDATED',
     entity: 'User',
     entityId: updated.id,
-    oldValue: { jobRole: existing.jobRole, status: existing.status },
+    oldValue: { jobRole: existing.jobRole, status: existing.status, allowedModules: existing.allowedModules },
     newValue: updated,
     ip: req.ip,
   });
 
   res.json({ user: updated });
+});
+
+adminRouter.delete('/users/:id', requirePermission('Cancel'), async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const existing = await prisma.user.findUnique({ where: { id } });
+  if (!existing) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  await prisma.user.update({
+    where: { id: existing.id },
+    data: { status: 'blocked' },
+  });
+  res.json({ blocked: true, id: existing.id });
+});
+
+// --- Sales & Subscription Ledger ---
+adminRouter.get('/sales', requirePermission('View'), async (req: Request, res: Response) => {
+  const isSuperAdmin = req.user!.jobRole === 'Super Admin';
+  const credits = await prisma.ledgerEntry.findMany({
+    where: {
+      ...(isSuperAdmin ? {} : { tenantId: req.user!.tenantId }),
+      type: 'Credit',
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 250,
+  });
+  res.json({ sales: credits });
+});
+
+// --- Website Config, Announcement & Dynamic Prices ---
+adminRouter.get('/site-config', requirePermission('View'), async (req: Request, res: Response) => {
+  const record = await prisma.crmEntityRecord.findFirst({
+    where: {
+      tenantId: req.user!.tenantId,
+      crmId: 'admin',
+      moduleKey: 'site-config',
+      archivedAt: null,
+    },
+  });
+  res.json({ config: record?.data || null });
+});
+
+adminRouter.patch('/site-config', requirePermission('Edit'), async (req: Request, res: Response) => {
+  const existing = await prisma.crmEntityRecord.findFirst({
+    where: {
+      tenantId: req.user!.tenantId,
+      crmId: 'admin',
+      moduleKey: 'site-config',
+      archivedAt: null,
+    },
+  });
+
+  const merged = {
+    ...(existing?.data && typeof existing.data === 'object' ? (existing.data as Record<string, unknown>) : {}),
+    ...(req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {}),
+  };
+
+  const saved = existing
+    ? await prisma.crmEntityRecord.update({
+        where: { id: existing.id },
+        data: { data: merged as object },
+      })
+    : await prisma.crmEntityRecord.create({
+        data: {
+          tenantId: req.user!.tenantId,
+          crmId: 'admin',
+          moduleKey: 'site-config',
+          code: 'SITE-CFG',
+          status: 'Active',
+          data: merged as object,
+        },
+      });
+
+  res.json({ config: saved.data });
 });
 
 // --- Audit Logs ---

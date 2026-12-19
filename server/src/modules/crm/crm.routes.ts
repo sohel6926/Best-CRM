@@ -23,11 +23,47 @@ const recordSchema = z.object({
   mediaUrls: z.array(z.string().url()).default([]),
 });
 
+async function hasCrmSubscription(req: Request, crmId: string, moduleKey?: string): Promise<boolean> {
+  if (req.user!.jobRole === 'Super Admin') {
+    return true;
+  }
+
+  // Enforce page/module-level access for non-Owner employees
+  if (
+    moduleKey &&
+    req.user!.jobRole !== 'Owner' &&
+    Array.isArray(req.user!.allowedModules) &&
+    req.user!.allowedModules.length > 0 &&
+    !req.user!.allowedModules.includes('all') &&
+    !req.user!.allowedModules.includes(moduleKey)
+  ) {
+    return false;
+  }
+
+  if (req.user!.crmId === crmId) {
+    return true;
+  }
+  const sub = await prisma.crmEntityRecord.findFirst({
+    where: {
+      tenantId: req.user!.tenantId,
+      crmId,
+      moduleKey: 'subscription',
+      status: 'Active',
+      archivedAt: null,
+    },
+  });
+  return Boolean(sub);
+}
+
 crmRouter.get('/:crmId/:moduleKey', requirePermission('View'), async (req: Request, res: Response) => {
   const crmId = String(req.params.crmId);
   const moduleKey = String(req.params.moduleKey);
   if (!ALLOWED_CRM_IDS.has(crmId)) {
     res.status(400).json({ error: `Unsupported CRM identifier: ${crmId}` });
+    return;
+  }
+  if (!(await hasCrmSubscription(req, crmId, moduleKey))) {
+    res.status(403).json({ error: `Active subscription required for ${crmId}` });
     return;
   }
 
@@ -73,6 +109,10 @@ crmRouter.post('/:crmId/:moduleKey', requirePermission('Create'), async (req: Re
   const moduleKey = String(req.params.moduleKey);
   if (!ALLOWED_CRM_IDS.has(crmId)) {
     res.status(400).json({ error: `Unsupported CRM identifier: ${crmId}` });
+    return;
+  }
+  if (!(await hasCrmSubscription(req, crmId, moduleKey))) {
+    res.status(403).json({ error: `Active subscription required for ${crmId}` });
     return;
   }
 

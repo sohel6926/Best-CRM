@@ -18,6 +18,31 @@ export interface CustomerUser {
   billingCycle: string;
   status?: string;
   region?: string | null;
+  allowedModules?: string[] | null;
+}
+
+export interface PurchasedPlan {
+  id: string;
+  crmId: string;
+  crmName: string;
+  planId: 'starter' | 'professional' | 'enterprise';
+  planName: string;
+  billingCycle: 'monthly' | 'yearly';
+  startDate: string;
+  endDate: string;
+  durationLabel: string;
+  status: string;
+}
+
+export interface CustomerInquiryItem {
+  id: string;
+  ticketNo: string;
+  crmName: string;
+  subject: string;
+  priority: string;
+  status: string;
+  sourceType: 'Admin Inquiry' | 'Support Ticket';
+  createdAt: string;
 }
 
 export interface CheckoutState {
@@ -50,6 +75,10 @@ interface AppContextValue {
   customerUser: CustomerUser | null;
   isCustomerLoggedIn: boolean;
   authLoading: boolean;
+  purchasedPlans: PurchasedPlan[];
+  addPurchasedPlan: (plan: Omit<PurchasedPlan, 'id' | 'startDate' | 'endDate' | 'durationLabel' | 'status'>) => void;
+  customerInquiries: CustomerInquiryItem[];
+  addCustomerInquiry: (inq: Omit<CustomerInquiryItem, 'id' | 'ticketNo' | 'createdAt'>) => void;
   setCustomerSession: (accessToken: string, refreshToken: string | undefined, user: CustomerUser) => void;
   logoutCustomer: () => Promise<void>;
   demoModalOpen: boolean;
@@ -67,11 +96,44 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
+function buildPurchasedPlan(
+  crmId: string,
+  planId: string,
+  billingCycleRaw: string,
+  startIso?: string
+): PurchasedPlan {
+  const crm = CRM_PRODUCTS.find((c) => c.id === crmId) ?? CRM_PRODUCTS[0];
+  const plan = PRICING_PLANS.find((p) => p.id === planId) ?? PRICING_PLANS[1];
+  const billingCycle: 'monthly' | 'yearly' =
+    billingCycleRaw === 'yearly' || billingCycleRaw === 'annual' ? 'yearly' : 'monthly';
+  const start = startIso ? new Date(startIso) : new Date();
+  const end = new Date(start);
+  if (billingCycle === 'yearly') {
+    end.setFullYear(end.getFullYear() + 1);
+  } else {
+    end.setMonth(end.getMonth() + 1);
+  }
+  return {
+    id: `plan-${crm.id}-${Date.now()}`,
+    crmId: crm.id,
+    crmName: crm.name,
+    planId: (plan.id as PurchasedPlan['planId']) || 'professional',
+    planName: plan.name,
+    billingCycle,
+    startDate: start.toISOString(),
+    endDate: end.toISOString(),
+    durationLabel: billingCycle === 'yearly' ? '1 Year (365 Days)' : '1 Month (30 Days)',
+    status: 'Active',
+  };
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [checkout, setCheckout] = useState<CheckoutState>(DEFAULT_CHECKOUT);
   const [customerUser, setCustomerUser] = useState<CustomerUser | null>(null);
+  const [purchasedPlans, setPurchasedPlans] = useState<PurchasedPlan[]>([]);
+  const [customerInquiries, setCustomerInquiries] = useState<CustomerInquiryItem[]>([]);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
@@ -132,9 +194,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshToken: string | undefined,
     user: CustomerUser
   ) => {
-    setAuthTokens(accessToken, refreshToken);
+    if (accessToken) {
+      setAuthTokens(accessToken, refreshToken);
+    }
     setCustomerUser(user);
     applyUserToCheckout(user);
+    if (accessToken === 'demo-test-session' && user.crmId) {
+      setPurchasedPlans((prev) =>
+        prev.length > 0
+          ? prev
+          : [buildPurchasedPlan(user.crmId!, user.planId, user.billingCycle)]
+      );
+    }
+  };
+
+  const addPurchasedPlan = (
+    plan: Omit<PurchasedPlan, 'id' | 'startDate' | 'endDate' | 'durationLabel' | 'status'>
+  ) => {
+    const next = buildPurchasedPlan(plan.crmId, plan.planId, plan.billingCycle);
+    setPurchasedPlans((prev) => {
+      const filtered = prev.filter((p) => p.crmId !== next.crmId);
+      return [next, ...filtered];
+    });
+  };
+
+  const addCustomerInquiry = (
+    inq: Omit<CustomerInquiryItem, 'id' | 'ticketNo' | 'createdAt'>
+  ) => {
+    const item: CustomerInquiryItem = {
+      ...inq,
+      id: `inq-${Date.now()}`,
+      ticketNo: `INQ-${String(customerInquiries.length + 1001)}`,
+      createdAt: new Date().toISOString(),
+    };
+    setCustomerInquiries((prev) => [item, ...prev]);
   };
 
   const logoutCustomer = async () => {
@@ -145,6 +238,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     clearAuthTokens();
     setCustomerUser(null);
+    setPurchasedPlans([]);
+    setCustomerInquiries([]);
   };
 
   const selectPlanForCheckout = (
@@ -200,6 +295,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         customerUser,
         isCustomerLoggedIn: Boolean(customerUser),
         authLoading,
+        purchasedPlans,
+        addPurchasedPlan,
+        customerInquiries,
+        addCustomerInquiry,
         setCustomerSession,
         logoutCustomer,
         demoModalOpen,

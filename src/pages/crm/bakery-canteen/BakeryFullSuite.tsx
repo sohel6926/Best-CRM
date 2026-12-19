@@ -250,21 +250,21 @@ export const BakeryFullSuite: React.FC<{
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Live' },
-    { id: 'targets', label: 'Targets', icon: Trophy, badge: '82% Pacing' },
-    { id: 'batches', label: 'Batches', icon: Store, badge: 'Oven FEFO' },
-    { id: 'cakes', label: 'Cakes', icon: Sparkles, badge: 'Pre-Orders' },
-    { id: 'canteens', label: 'Canteens', icon: Building2, badge: 'Contracts' },
-    { id: 'counter', label: 'Counter', icon: Receipt, badge: 'POS Bills' },
-    { id: 'menu', label: 'Menu', icon: BookOpen, badge: 'BOM Cost' },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
+    { id: 'targets', label: 'Sales Targets', icon: Trophy, badge: 'Goals' },
+    { id: 'batches', label: 'Daily Baking', icon: Store, badge: 'Batches' },
+    { id: 'cakes', label: 'Cake Orders', icon: Sparkles, badge: 'Pre-Orders' },
+    { id: 'canteens', label: 'Canteen Billing', icon: Building2, badge: 'Contracts' },
+    { id: 'counter', label: 'Counter Billing', icon: Receipt, badge: 'Walk-in' },
+    { id: 'menu', label: 'Menu & Dish Cost', icon: BookOpen, badge: 'Recipes' },
     { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Stockroom' },
     { id: 'purchases', label: 'Purchases', icon: ShoppingBag, badge: 'Vendors' },
-    { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Meal Vans' },
-    { id: 'safety', label: 'Safety', icon: ShieldCheck, badge: 'Temp & Waste' },
+    { id: 'dispatch', label: 'Dispatch', icon: Truck, badge: 'Delivery' },
+    { id: 'safety', label: 'Food Safety & Waste', icon: ShieldCheck, badge: 'Quality' },
     { id: 'complaints', label: 'Complaints', icon: AlertCircle, badge: 'Feedback' },
-    { id: 'attendance', label: 'Attendance', icon: UserCheck, badge: 'Daily' },
-    { id: 'payroll', label: 'Payroll', icon: DollarSign, badge: 'Salaries' },
-    { id: 'reports', label: 'Reports', icon: BarChart3, badge: 'Analytics' },
+    { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
+    { id: 'reports', label: 'Profit Reports', icon: BarChart3, badge: 'Summary' },
   ] as const;
 
   type TabId = (typeof navItems)[number]['id'];

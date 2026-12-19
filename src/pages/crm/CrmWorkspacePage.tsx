@@ -1,12 +1,24 @@
-import { useState } from 'react';
-import { useParams, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams, useLocation, useSearchParams } from 'react-router-dom';
 import {
+  ArrowRight,
   CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
   Printer,
+  ShieldAlert,
+  Users,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../../components/WhatsAppIcon';
 import { CRM_PRODUCTS } from '../../data/content';
 import { CrmIcon } from '../../components/CrmIcon';
+import { CustomerUser, useApp } from '../../context/AppContext';
+import { apiRequest } from '../../lib/api';
+import { StaffAccessManager } from '../../components/StaffAccessManager';
+import { getModulesForCrm } from '../../data/crmModules';
 import { CateringFullSuite } from './catering/CateringFullSuite';
 import { HostelFullSuite } from './hostel/HostelFullSuite';
 import { HotelFullSuite } from './hotel/HotelFullSuite';
@@ -39,6 +51,7 @@ export const CRM_ROUTE_MAP: Record<string, string> = {
 export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   const { crmId } = useParams<{ crmId: string }>();
   const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Resolve target CRM ID from prop, param, or pathname
   const pathKey = pathname.replace(/^\//, '').split('?')[0].split('/')[0];
@@ -46,12 +59,251 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   const selectedCrmId = CRM_ROUTE_MAP[targetId] || targetId;
   const currentCrm = CRM_PRODUCTS.find((c) => c.id === selectedCrmId) || CRM_PRODUCTS[0];
 
+  const {
+    isCustomerLoggedIn,
+    authLoading,
+    customerUser,
+    purchasedPlans,
+    setCustomerSession,
+  } = useApp();
+
   const [statusNotification, setStatusNotification] = useState<string | null>(null);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState('');
 
   const showNotification = (msg: string) => {
     setStatusNotification(msg);
     setTimeout(() => setStatusNotification(null), 3500);
   };
+
+  const handleCrmLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const res = await apiRequest<{
+        accessToken: string;
+        refreshToken?: string;
+        user: CustomerUser;
+      }>('/api/auth/login', {
+        method: 'POST',
+        skipAuth: true,
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+      setCustomerSession(res.accessToken, res.refreshToken, res.user);
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Invalid Email ID or Password.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleDemoCrmLogin = async () => {
+    setLoginError('');
+    setLoginLoading(true);
+    const demoUser: CustomerUser = {
+      id: 'demo-customer-001',
+      tenantId: 'shelvi-codtech',
+      name: 'Demo Customer',
+      email: 'demo.customer@bestcrm.in',
+      phone: '9876543211',
+      jobRole: 'Owner',
+      businessName: 'Shelvi Demo Catering',
+      crmId: selectedCrmId,
+      planId: 'professional',
+      billingCycle: 'monthly',
+      status: 'active',
+      region: 'Hyderabad',
+    };
+    try {
+      const res = await apiRequest<{
+        accessToken: string;
+        refreshToken?: string;
+        user: CustomerUser;
+      }>('/api/auth/login', {
+        method: 'POST',
+        skipAuth: true,
+        body: JSON.stringify({
+          email: 'demo.customer@bestcrm.in',
+          password: 'Customer@123',
+        }),
+      });
+      setCustomerSession(res.accessToken, res.refreshToken, res.user);
+    } catch {
+      setCustomerSession('demo-test-session', undefined, demoUser);
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF8FF] text-sm font-semibold text-[#5B21B6]">
+        Verifying your CRM access...
+      </div>
+    );
+  }
+
+  if (!isCustomerLoggedIn) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#F3EEFF] via-[#FAF8FF] to-white flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-[24px] border border-[#DDD6FE] bg-white p-7 sm:p-8 shadow-[0_24px_60px_-18px_rgba(76,29,149,0.18)]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#5B21B6]">
+              <CrmIcon name={currentCrm.icon} className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED]">
+                Client Workspace Login
+              </p>
+              <h1 className="text-xl font-extrabold text-[#1E1B4B]">{currentCrm.name}</h1>
+            </div>
+          </div>
+
+          <p className="mt-3 text-sm text-[#475569]">
+            Sign in with the Email ID and Password you created when registering on bestCRM.
+          </p>
+
+          {loginError && (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+              {loginError}
+            </div>
+          )}
+
+          <form onSubmit={handleCrmLogin} className="mt-5 space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-[#1E1B4B] mb-1.5">Email ID *</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#64748B]" />
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full rounded-xl border border-[#DDD6FE] pl-10 pr-4 py-2.5 text-sm text-[#1E1B4B] focus:border-[#7C3AED] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#1E1B4B] mb-1.5">Password *</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#64748B]" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full rounded-xl border border-[#DDD6FE] pl-10 pr-10 py-2.5 text-sm text-[#1E1B4B] focus:border-[#7C3AED] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-2.5 text-[#64748B] hover:text-[#1E1B4B]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-md hover:opacity-95 disabled:opacity-60 transition"
+            >
+              <span>{loginLoading ? 'Signing In...' : `Sign In to ${currentCrm.name}`}</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              disabled={loginLoading}
+              onClick={handleDemoCrmLogin}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-5 py-2.5 text-xs font-extrabold text-[#5B21B6] hover:bg-[#F3EEFF] transition"
+            >
+              <span>Demo Login (Instant Test)</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </form>
+
+          <p className="mt-5 text-center text-xs text-[#64748B]">
+            New customer?{' '}
+            <Link to={`/login?redirect=${encodeURIComponent(pathname)}`} className="font-bold text-[#5B21B6] hover:underline">
+              Register & Buy Subscription
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const hasCrmAccess =
+    customerUser?.jobRole === 'Super Admin' ||
+    customerUser?.crmId === selectedCrmId ||
+    purchasedPlans.some((p) => p.crmId === selectedCrmId);
+
+  const isOwnerOrAdmin =
+    customerUser?.jobRole === 'Owner' || customerUser?.jobRole === 'Super Admin';
+  const employeeAllowedModules =
+    !isOwnerOrAdmin &&
+    Array.isArray(customerUser?.allowedModules) &&
+    customerUser.allowedModules.length > 0
+      ? customerUser.allowedModules
+      : null;
+
+  const currentModulePage = searchParams.get('tab') || 'dashboard';
+
+  useEffect(() => {
+    if (
+      employeeAllowedModules &&
+      !employeeAllowedModules.includes('all') &&
+      !employeeAllowedModules.includes(currentModulePage)
+    ) {
+      setSearchParams({ tab: employeeAllowedModules[0] }, { replace: true });
+    }
+  }, [employeeAllowedModules, currentModulePage, setSearchParams]);
+
+  if (!hasCrmAccess) {
+    return (
+      <div className="min-h-screen bg-[#FAF8FF] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-[24px] border border-[#DDD6FE] bg-white p-7 sm:p-8 shadow-sm text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-xl font-extrabold text-[#1E1B4B]">
+            Subscription Required for {currentCrm.name}
+          </h1>
+          <p className="mt-2 text-sm text-[#475569]">
+            You are signed in as <strong>{customerUser?.email}</strong>, but this account does not have an active subscription for {currentCrm.name}.
+          </p>
+          <div className="mt-6 flex flex-col gap-3">
+            <Link
+              to="/checkout"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-sm"
+            >
+              <span>Buy {currentCrm.name} Plan</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/profile/console"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDD6FE] bg-white px-5 py-2.5 text-xs font-bold text-[#5B21B6] hover:bg-[#FAF8FF]"
+            >
+              <span>Back to My Console</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const crmBanner = (
     <div className="rounded-2xl bg-gradient-to-r from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] p-4 sm:p-6 text-white shadow-md">
@@ -117,15 +369,66 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             </div>
           </div>
 
-          {/* Right: Clean Live Status Indicator */}
+          {/* Right: Clean Live Status Indicator + Staff Access + Profile Link */}
           <div className="flex items-center gap-2">
+            {isOwnerOrAdmin && (
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#4C1D95] transition"
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>Staff Access</span>
+              </button>
+            )}
+            <Link
+              to="/profile/console"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#F3EEFF]"
+            >
+              <span>My Console</span>
+            </Link>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Client Workspace</span>
+              <span>{customerUser?.email || 'Live Client Workspace'}</span>
             </span>
           </div>
         </div>
       </header>
+
+      {employeeAllowedModules && (
+        <div className="border-b border-[#EDE9FE] bg-[#FAF8FF] px-4 py-2 sm:px-6 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5B21B6]">
+            <KeyRound className="h-3.5 w-3.5" />
+            Assigned Pages ({customerUser?.jobRole}):
+          </span>
+          {employeeAllowedModules.map((modKey) => {
+            const label =
+              getModulesForCrm(selectedCrmId).find((m) => m.key === modKey)?.label || modKey;
+            const active = currentModulePage === modKey;
+            return (
+              <button
+                key={modKey}
+                type="button"
+                onClick={() => setSearchParams({ tab: modKey })}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                  active
+                    ? 'bg-[#5B21B6] text-white'
+                    : 'bg-white border border-[#DDD6FE] text-[#475569] hover:text-[#1E1B4B]'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <StaffAccessManager
+        open={staffModalOpen}
+        onClose={() => setStaffModalOpen(false)}
+        crmId={selectedCrmId}
+        crmName={currentCrm.name}
+      />
 
       {/* Main Workspace Body - Edge-to-Edge Full Screen (Same as Admin Panel) */}
       <div className="flex flex-1 w-full min-h-[calc(100vh-57px)]">

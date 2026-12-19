@@ -7,8 +7,17 @@ import { apiRequest, clearAuthTokens, getAccessToken, setAuthTokens } from '../l
 
 export type AdminRole = 'super_admin' | 'sales_staff' | 'support_staff';
 
+export interface AdminUserSubscription {
+  crmId: string;
+  planId: string;
+  billingCycle: string;
+  startDate: string;
+  endDate: string;
+}
+
 export interface AdminUser {
   id: string;
+  tenantId?: string;
   name: string;
   email: string;
   phone: string;
@@ -21,6 +30,9 @@ export interface AdminUser {
   expiresDate: string;
   amountPaid: number;
   region: string;
+  jobRole?: string;
+  allowedModules?: string[] | null;
+  activeSubscriptions?: AdminUserSubscription[];
   activityHistory: { date: string; action: string }[];
 }
 
@@ -183,6 +195,12 @@ interface AdminContextType {
   users: AdminUser[];
   addUser: (u: Omit<AdminUser, 'id' | 'joinedDate' | 'activityHistory'>) => void;
   updateUser: (id: string, updatedFields: Partial<AdminUser>) => void;
+  grantCrmSubscription: (
+    userId: string,
+    crmId: string,
+    planId: 'starter' | 'professional' | 'enterprise',
+    billingCycle: 'monthly' | 'yearly'
+  ) => void;
   toggleUserStatus: (id: string) => void;
   deleteUser: (id: string) => void;
   transactions: SaleTransaction[];
@@ -233,7 +251,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [transactions] = useState<SaleTransaction[]>([]);
+  const [transactions, setTransactions] = useState<SaleTransaction[]>([]);
   const [leads, setLeads] = useState<LeadItem[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [rules, setRules] = useState<DynamicPricingRule[]>([]);
@@ -261,34 +279,97 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         couponsRes,
         branchesRes,
         auditRes,
+        salesRes,
+        siteConfigRes,
       ] = await Promise.all([
-        apiRequest<{ users: Array<Record<string, unknown>> }>('/api/admin/users'),
+        apiRequest<{
+          users: Array<Record<string, unknown>>;
+          subscriptions?: Array<Record<string, unknown>>;
+        }>('/api/admin/users'),
         apiRequest<{ leads: Array<Record<string, unknown>> }>('/api/admin/leads'),
         apiRequest<{ tickets: Array<Record<string, unknown>> }>('/api/admin/tickets'),
         apiRequest<{ pricingRules: Array<Record<string, unknown>> }>('/api/admin/pricing-rules'),
         apiRequest<{ coupons: Array<Record<string, unknown>> }>('/api/admin/coupons'),
         apiRequest<{ branches: Array<Record<string, unknown>> }>('/api/admin/branches'),
         apiRequest<{ auditLogs: Array<Record<string, unknown>> }>('/api/admin/audit-logs'),
+        apiRequest<{ sales: Array<Record<string, unknown>> }>('/api/admin/sales'),
+        apiRequest<{ config: Record<string, unknown> | null }>('/api/admin/site-config'),
       ]);
 
+      const rawSubs = usersRes.subscriptions || [];
       setUsers(
-        (usersRes.users || []).map((u) => ({
-          id: String(u.id),
-          name: String(u.name || ''),
-          email: String(u.email || ''),
-          phone: String(u.phone || ''),
-          businessName: String(u.businessName || ''),
-          crmId: String(u.crmId || 'catering-crm'),
-          planId: (u.planId as AdminUser['planId']) || 'professional',
-          billingCycle: (u.billingCycle as AdminUser['billingCycle']) || 'monthly',
-          status: (u.status as AdminUser['status']) || 'active',
-          joinedDate: String(u.createdAt || '').slice(0, 10),
-          expiresDate: '',
-          amountPaid: 0,
-          region: String(u.region || ''),
-          activityHistory: [],
+        (usersRes.users || []).map((u) => {
+          const tenantId = String(u.tenantId || '');
+          const userSubs: AdminUserSubscription[] = rawSubs
+            .filter((s) => String(s.tenantId || '') === tenantId)
+            .map((s) => {
+              const d = (s.data as Record<string, unknown>) || {};
+              return {
+                crmId: String(s.crmId || ''),
+                planId: String(d.planId || u.planId || 'professional'),
+                billingCycle: String(d.billingCycle || u.billingCycle || 'monthly'),
+                startDate: String(d.startDate || s.createdAt || '').slice(0, 10),
+                endDate: String(d.endDate || '').slice(0, 10),
+              };
+            });
+
+          return {
+            id: String(u.id),
+            tenantId,
+            name: String(u.name || ''),
+            email: String(u.email || ''),
+            phone: String(u.phone || ''),
+            businessName: String(u.businessName || ''),
+            crmId: String(u.crmId || 'catering-crm'),
+            planId: (u.planId as AdminUser['planId']) || 'professional',
+            billingCycle: (u.billingCycle as AdminUser['billingCycle']) || 'monthly',
+            status: (u.status as AdminUser['status']) || 'active',
+            joinedDate: String(u.createdAt || '').slice(0, 10),
+            expiresDate: userSubs[0]?.endDate || '',
+            amountPaid: 0,
+            region: String(u.region || ''),
+            jobRole: String(u.jobRole || 'Owner'),
+            allowedModules: Array.isArray(u.allowedModules)
+              ? (u.allowedModules as string[])
+              : null,
+            activeSubscriptions: userSubs,
+            activityHistory: [],
+          };
+        })
+      );
+
+      setTransactions(
+        (salesRes.sales || []).map((s, idx) => ({
+          id: String(s.id),
+          invoiceNo: String(s.reference || `INV-${1001 + idx}`),
+          customerName: String(s.party || ''),
+          businessName: String(s.party || ''),
+          crmName: String(s.category || 'CRM Subscription'),
+          crmId: 'catering-crm',
+          planName: 'Subscription',
+          billingCycle: 'monthly',
+          amount: Number(s.amount || 0),
+          gstAmount: Math.round(Number(s.amount || 0) * 0.18),
+          totalAmount: Number(s.amount || 0),
+          date: String(s.createdAt || '').slice(0, 10),
+          status: 'paid',
+          paymentGateway: 'UPI',
+          region: 'India',
         }))
       );
+
+      if (siteConfigRes.config) {
+        const cfg = siteConfigRes.config;
+        if (cfg.announcement && typeof cfg.announcement === 'object') {
+          setAnnouncement(cfg.announcement as WebsiteAnnouncement);
+        }
+        if (cfg.siteConfig && typeof cfg.siteConfig === 'object') {
+          setSiteConfig(cfg.siteConfig as SiteConfig);
+        }
+        if (cfg.customPlanPrices && typeof cfg.customPlanPrices === 'object') {
+          setCustomPlanPrices(cfg.customPlanPrices as Record<string, number>);
+        }
+      }
 
       setLeads(
         (leadsRes.leads || []).map((l) => ({
@@ -391,6 +472,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    void apiRequest<{ config: Record<string, unknown> | null }>('/api/public/site-config', {
+      skipAuth: true,
+    })
+      .then((res) => {
+        if (!res.config) return;
+        if (res.config.announcement && typeof res.config.announcement === 'object') {
+          setAnnouncement(res.config.announcement as WebsiteAnnouncement);
+        }
+        if (res.config.siteConfig && typeof res.config.siteConfig === 'object') {
+          setSiteConfig(res.config.siteConfig as SiteConfig);
+        }
+        if (res.config.customPlanPrices && typeof res.config.customPlanPrices === 'object') {
+          setCustomPlanPrices(res.config.customPlanPrices as Record<string, number>);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (isAuthenticated) {
       void refreshAllData();
     }
@@ -454,6 +554,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       activityHistory: [{ date: 'Just now', action: 'Account registered' }],
     };
     setUsers((prev) => [newUser, ...prev]);
+    void apiRequest<{ user: AdminUser }>('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(u),
+    })
+      .then((res) => {
+        if (res.user?.id) {
+          setUsers((prev) => prev.map((item) => (item.id === newUser.id ? { ...newUser, id: res.user.id } : item)));
+        }
+      })
+      .catch(() => {});
     logAuditAction(`Created user account for ${u.businessName} (${u.name})`);
   };
 
@@ -465,16 +575,66 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }).catch(() => {});
   };
 
-  const toggleUserStatus = (id: string) => {
+  const grantCrmSubscription = (
+    userId: string,
+    crmId: string,
+    planId: 'starter' | 'professional' | 'enterprise',
+    billingCycle: 'monthly' | 'yearly'
+  ) => {
+    const startDate = new Date();
+    const endDate = new Date(startDate);
+    if (billingCycle === 'yearly') endDate.setFullYear(endDate.getFullYear() + 1);
+    else endDate.setMonth(endDate.getMonth() + 1);
+
+    const nextSub: AdminUserSubscription = {
+      crmId,
+      planId,
+      billingCycle,
+      startDate: startDate.toISOString().slice(0, 10),
+      endDate: endDate.toISOString().slice(0, 10),
+    };
+
     setUsers((prev) =>
       prev.map((u) =>
-        u.id === id ? { ...u, status: u.status === 'active' ? 'blocked' : 'active' } : u
+        u.id === userId
+          ? {
+              ...u,
+              crmId,
+              planId,
+              billingCycle,
+              expiresDate: nextSub.endDate,
+              activeSubscriptions: [
+                nextSub,
+                ...(u.activeSubscriptions || []).filter((s) => s.crmId !== crmId),
+              ],
+            }
+          : u
       )
+    );
+
+    void apiRequest(`/api/admin/users/${userId}/subscriptions`, {
+      method: 'POST',
+      body: JSON.stringify({ crmId, planId, billingCycle }),
+    }).catch(() => {});
+  };
+
+  const toggleUserStatus = (id: string) => {
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (u.id !== id) return u;
+        const nextStatus = u.status === 'active' ? 'blocked' : 'active';
+        void apiRequest(`/api/admin/users/${id}/role`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: nextStatus }),
+        }).catch(() => {});
+        return { ...u, status: nextStatus };
+      })
     );
   };
 
   const deleteUser = (id: string) => {
     setUsers((prev) => prev.filter((u) => u.id !== id));
+    void apiRequest(`/api/admin/users/${id}`, { method: 'DELETE' }).catch(() => {});
   };
 
   const addBranch = (b: Omit<BranchItem, 'id'>) => {
@@ -633,12 +793,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateSiteConfig = (config: Partial<SiteConfig>) => {
-    setSiteConfig((prev) => ({ ...prev, ...config }));
+    setSiteConfig((prev) => {
+      const next = { ...prev, ...config };
+      void apiRequest('/api/admin/site-config', {
+        method: 'PATCH',
+        body: JSON.stringify({ siteConfig: next }),
+      }).catch(() => {});
+      return next;
+    });
   };
 
   const updatePlanPrice = (planId: string, newPrice: number, reason: string) => {
     const oldPrice = customPlanPrices[planId] ?? 0;
-    setCustomPlanPrices((prev) => ({ ...prev, [planId]: newPrice }));
+    setCustomPlanPrices((prev) => {
+      const next = { ...prev, [planId]: newPrice };
+      void apiRequest('/api/admin/site-config', {
+        method: 'PATCH',
+        body: JSON.stringify({ customPlanPrices: next }),
+      }).catch(() => {});
+      return next;
+    });
     setPriceLogs((prev) => [
       {
         id: `pl-${Date.now()}`,
@@ -668,6 +842,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         users,
         addUser,
         updateUser,
+        grantCrmSubscription,
         toggleUserStatus,
         deleteUser,
         transactions,

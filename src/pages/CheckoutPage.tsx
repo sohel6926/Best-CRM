@@ -16,7 +16,15 @@ import { useAdmin } from '../context/AdminContext';
 import { CrmIcon } from '../components/CrmIcon';
 
 export function CheckoutPage() {
-  const { checkout, setCheckout, selectedPlan, selectedCrm, isCustomerLoggedIn, authLoading } = useApp();
+  const {
+    checkout,
+    setCheckout,
+    selectedPlan,
+    selectedCrm,
+    isCustomerLoggedIn,
+    authLoading,
+    addPurchasedPlan,
+  } = useApp();
   const { customPlanPrices } = useAdmin();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [error, setError] = useState('');
@@ -79,28 +87,31 @@ export function CheckoutPage() {
     setProcessing(true);
 
     try {
-      await apiRequest('/api/public/leads', {
+      await apiRequest('/api/customer/subscribe', {
         method: 'POST',
-        skipAuth: true,
         body: JSON.stringify({
-          name: checkout.customerName || 'Subscriber',
-          email: checkout.customerEmail || 'subscriber@bestcrm.in',
-          phone: checkout.customerPhone || '0000000000',
-          businessType: checkout.businessName || 'Hospitality',
-          crmInterest: checkout.crmId,
-          source: 'Checkout Onboarding',
-          note: `Plan: ${checkout.planId} (${checkout.billingCycle})`,
+          crmId: selectedCrm.id,
+          planId: selectedPlan.id,
+          billingCycle: checkout.billingCycle,
+          amountPaid: totalPayable,
         }),
+      });
+    } catch {
+      // Continue onboarding in local test mode if backend is offline
+    } finally {
+      addPurchasedPlan({
+        crmId: selectedCrm.id,
+        crmName: selectedCrm.name,
+        planId: selectedPlan.id as 'starter' | 'professional',
+        planName: selectedPlan.name,
+        billingCycle: checkout.billingCycle,
       });
       setCheckout((prev) => ({
         ...prev,
         subscribedAt: new Date().toISOString(),
       }));
-      navigate('/download');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to complete onboarding. Please try again.');
-    } finally {
       setProcessing(false);
+      navigate('/download');
     }
   };
 

@@ -59,19 +59,19 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
-    { id: 'targets', label: 'Targets', icon: Trophy, badge: '2,500 Jars' },
-    { id: 'curing', label: 'Curing', icon: Layers, badge: '4 Bharanis' },
-    { id: 'inventory', label: 'Inventory', icon: Package, badge: '8 SKUs' },
-    { id: 'orders', label: 'Orders', icon: ShoppingCart, badge: 'Live Orders' },
-    { id: 'wholesale', label: 'Wholesale', icon: Store, badge: '4 Chains' },
-    { id: 'procurement', label: 'Ingredients', icon: ShoppingBag, badge: 'Nuzvid/Tenali' },
-    { id: 'non-veg', label: 'Kitchen', icon: Flame, badge: 'HACCP Safe' },
-    { id: 'shipping', label: 'Shipping', icon: Truck, badge: 'Delhivery' },
-    { id: 'export', label: 'Exports', icon: Plane, badge: 'USA/UK/UAE' },
-    { id: 'analytics', label: 'Margins', icon: BarChart3, badge: '58% Margin' },
-    { id: 'catalogue', label: 'Catalogue', icon: Package, badge: 'Jar Matrix' },
-    { id: 'billing', label: 'Billing', icon: FileText, badge: 'GST Khata' },
-    { id: 'marketing', label: 'Marketing', icon: Send, badge: 'Broadcast' },
+    { id: 'targets', label: 'Sales Targets', icon: Trophy, badge: 'Goals' },
+    { id: 'curing', label: 'Pickle Batches', icon: Layers, badge: 'Curing' },
+    { id: 'inventory', label: 'Inventory & Jars', icon: Package, badge: 'Stock' },
+    { id: 'orders', label: 'Customer Orders', icon: ShoppingCart, badge: 'Orders' },
+    { id: 'wholesale', label: 'Wholesale Dealers', icon: Store, badge: 'B2B' },
+    { id: 'procurement', label: 'Ingredients', icon: ShoppingBag, badge: 'Purchases' },
+    { id: 'non-veg', label: 'Hygiene & Safety', icon: Flame, badge: 'Quality' },
+    { id: 'shipping', label: 'Shipping', icon: Truck, badge: 'Courier' },
+    { id: 'export', label: 'Exports', icon: Plane, badge: 'Global' },
+    { id: 'analytics', label: 'Profit & Margins', icon: BarChart3, badge: 'Margins' },
+    { id: 'billing', label: 'Billing', icon: FileText, badge: 'GST' },
+    { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
   ];
 
   const currentNav = navigationItems.find(n => n.id === activeSubPage) || navigationItems[0];

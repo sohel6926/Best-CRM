@@ -75,10 +75,11 @@ model User {
   crmId        String?
   planId       String   @default("professional")
   billingCycle String   @default("monthly")
-  status       String   @default("active")
-  region       String?
-  avatarUrl    String?
-  createdAt    DateTime @default(now())
+  status         String   @default("active")
+  region         String?
+  avatarUrl      String?
+  allowedModules Json?
+  createdAt      DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   refreshTokens RefreshToken[]

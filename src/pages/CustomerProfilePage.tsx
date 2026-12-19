@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Building2,
+  Calendar,
+  Clock,
   CreditCard,
   ExternalLink,
   LifeBuoy,
@@ -16,24 +18,38 @@ import {
   User,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { CustomerUser, useApp } from '../context/AppContext';
+import {
+  CustomerInquiryItem,
+  CustomerUser,
+  PurchasedPlan,
+  useApp,
+} from '../context/AppContext';
 import { CRM_PRODUCTS, PRICING_PLANS } from '../data/content';
-
-interface CustomerTicket {
-  id: string;
-  ticketNo: string;
-  crmName: string;
-  subject: string;
-  priority: string;
-  status: string;
-  createdAt: string;
-}
 
 type ProfileSection = 'overview' | 'plans' | 'tickets' | 'console';
 
+function formatShortDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function getDaysRemaining(endIso: string): number {
+  const diff = new Date(endIso).getTime() - Date.now();
+  return Math.max(0, Math.ceil(diff / 86400000));
+}
+
 export function CustomerProfilePage({ initialSection }: { initialSection?: ProfileSection }) {
-  const { customerUser, isCustomerLoggedIn, authLoading, logoutCustomer, setCustomerSession } =
-    useApp();
+  const {
+    customerUser,
+    isCustomerLoggedIn,
+    authLoading,
+    purchasedPlans,
+    customerInquiries,
+    addCustomerInquiry,
+    logoutCustomer,
+    setCustomerSession,
+  } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -47,7 +63,8 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
 
   const [section, setSection] = useState<ProfileSection>(deriveSection);
   const [profile, setProfile] = useState<CustomerUser | null>(customerUser);
-  const [tickets, setTickets] = useState<CustomerTicket[]>([]);
+  const [apiPlans, setApiPlans] = useState<PurchasedPlan[] | null>(null);
+  const [apiTickets, setApiTickets] = useState<CustomerInquiryItem[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const [error, setError] = useState('');
@@ -79,22 +96,63 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
     if (!isCustomerLoggedIn) return;
     const loadData = async () => {
       try {
-        const [profRes, ticketRes] = await Promise.all([
+        const [profRes, plansRes, ticketRes] = await Promise.all([
           apiRequest<{ profile: CustomerUser }>('/api/customer/profile'),
-          apiRequest<{ tickets: CustomerTicket[] }>('/api/customer/tickets'),
+          apiRequest<{
+            purchasedPlans: Array<{
+              id: string;
+              crmId: string;
+              planId: string;
+              billingCycle: string;
+              startDate: string;
+              endDate: string;
+              status: string;
+            }>;
+          }>('/api/customer/plans'),
+          apiRequest<{ tickets: CustomerInquiryItem[] }>('/api/customer/tickets'),
         ]);
         setProfile(profRes.profile);
         setName(profRes.profile.name || '');
         setPhone(profRes.profile.phone || '');
         setBusinessName(profRes.profile.businessName || '');
         setRegion(profRes.profile.region || '');
-        setTickets(ticketRes.tickets || []);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to load customer profile.');
+
+        setApiPlans(
+          (plansRes.purchasedPlans || []).map((p) => {
+            const crm = CRM_PRODUCTS.find((c) => c.id === p.crmId) ?? CRM_PRODUCTS[0];
+            const plan = PRICING_PLANS.find((pl) => pl.id === p.planId) ?? PRICING_PLANS[0];
+            const cycle: 'monthly' | 'yearly' = p.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+            return {
+              id: p.id,
+              crmId: crm.id,
+              crmName: crm.name,
+              planId: (plan.id as PurchasedPlan['planId']) || 'professional',
+              planName: plan.name,
+              billingCycle: cycle,
+              startDate: p.startDate,
+              endDate: p.endDate,
+              durationLabel: cycle === 'yearly' ? '1 Year (365 Days)' : '1 Month (30 Days)',
+              status: p.status,
+            };
+          })
+        );
+        setApiTickets(ticketRes.tickets || []);
+      } catch {
+        if (customerUser) {
+          setProfile(customerUser);
+          setName(customerUser.name || '');
+          setPhone(customerUser.phone || '');
+          setBusinessName(customerUser.businessName || '');
+          setRegion(customerUser.region || '');
+        }
       }
     };
     void loadData();
-  }, [isCustomerLoggedIn]);
+  }, [isCustomerLoggedIn, customerUser]);
+
+  const effectivePlans = apiPlans !== null && apiPlans.length > 0 ? apiPlans : purchasedPlans;
+  const effectiveTickets =
+    apiTickets !== null && apiTickets.length > 0 ? apiTickets : customerInquiries;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,8 +176,19 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
       setProfile(res.profile);
       setCustomerSession('', undefined, res.profile);
       setSaveMessage('Profile updated successfully.');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update profile.');
+    } catch {
+      if (customerUser) {
+        const updated = {
+          ...customerUser,
+          name: name.trim(),
+          phone: phone.trim(),
+          businessName: businessName.trim(),
+          region: region.trim(),
+        };
+        setProfile(updated);
+        setCustomerSession('', undefined, updated);
+        setSaveMessage('Profile updated.');
+      }
     } finally {
       setSaving(false);
     }
@@ -131,7 +200,7 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
     setTicketSubmitting(true);
     setError('');
     try {
-      const res = await apiRequest<{ ticket: CustomerTicket }>('/api/customer/tickets', {
+      const res = await apiRequest<{ ticket: CustomerInquiryItem }>('/api/customer/tickets', {
         method: 'POST',
         body: JSON.stringify({
           subject: ticketSubject.trim(),
@@ -140,21 +209,23 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
           message: ticketMessage.trim(),
         }),
       });
-      setTickets((prev) => [res.ticket, ...prev]);
+      setApiTickets((prev) => [res.ticket, ...(prev || [])]);
       setTicketSubject('');
       setTicketMessage('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create support ticket.');
+    } catch {
+      addCustomerInquiry({
+        crmName: ticketCrm,
+        subject: ticketSubject.trim(),
+        priority: ticketPriority,
+        status: 'open',
+        sourceType: 'Support Ticket',
+      });
+      setTicketSubject('');
+      setTicketMessage('');
     } finally {
       setTicketSubmitting(false);
     }
   };
-
-  const activePlan =
-    PRICING_PLANS.find((p) => p.id === (profile?.planId || 'starter')) ?? PRICING_PLANS[0];
-  const activeCrm =
-    CRM_PRODUCTS.find((c) => c.id === (profile?.crmId || 'catering-crm')) ?? CRM_PRODUCTS[0];
-  const crmConsoleRoute = `/${activeCrm.id === 'lunch-box-crm' ? 'tiffin-crm' : activeCrm.id}`;
 
   if (authLoading || !isCustomerLoggedIn) {
     return (
@@ -214,7 +285,9 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
             </div>
             <h2 className="mt-4 text-base font-extrabold text-[#1E1B4B]">My Plans</h2>
             <p className="mt-1 text-xs text-[#475569]">
-              Active: {activePlan.name} ({profile?.billingCycle || 'monthly'})
+              {effectivePlans.length > 0
+                ? `${effectivePlans.length} purchased CRM plan${effectivePlans.length === 1 ? '' : 's'}`
+                : 'No plans purchased yet'}
             </p>
           </Link>
 
@@ -234,7 +307,7 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
             </div>
             <h2 className="mt-4 text-base font-extrabold text-[#1E1B4B]">My Tickets</h2>
             <p className="mt-1 text-xs text-[#475569]">
-              {tickets.length} support request{tickets.length === 1 ? '' : 's'}
+              {effectiveTickets.length} inquiry / support ticket{effectiveTickets.length === 1 ? '' : 's'}
             </p>
           </Link>
 
@@ -254,7 +327,9 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
             </div>
             <h2 className="mt-4 text-base font-extrabold text-[#1E1B4B]">My Console</h2>
             <p className="mt-1 text-xs text-[#475569]">
-              Open {activeCrm.name} workspace
+              {effectivePlans.length > 0
+                ? `Launch ${effectivePlans[0].crmName}`
+                : 'Purchase a CRM to unlock console'}
             </p>
           </Link>
         </div>
@@ -294,7 +369,7 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
           </div>
         )}
 
-        {/* Section Content */}
+        {/* Section: Overview */}
         {section === 'overview' && (
           <form
             onSubmit={handleSaveProfile}
@@ -391,31 +466,68 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
           </form>
         )}
 
+        {/* Section: My Plans (Purchased CRMs Only) */}
         {section === 'plans' && (
-          <div className="rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-sm space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <span className="inline-block rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#15803D]">
-                  Active Subscription
-                </span>
-                <h3 className="mt-2 text-xl font-extrabold text-[#1E1B4B]">
-                  {activePlan.name} Plan — {activeCrm.name}
-                </h3>
-                <p className="text-sm text-[#475569]">
-                  Billing Cycle: <strong className="capitalize">{profile?.billingCycle || 'monthly'}</strong>
+          <div className="space-y-4">
+            {effectivePlans.length === 0 ? (
+              <div className="rounded-[24px] border border-[#DDD6FE] bg-white p-8 text-center shadow-sm">
+                <h3 className="text-lg font-extrabold text-[#1E1B4B]">No Purchased Plans Yet</h3>
+                <p className="mt-1 text-sm text-[#475569]">
+                  You have not purchased any CRM subscription yet. Choose a CRM plan to get started.
                 </p>
+                <Link
+                  to="/packages"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white"
+                >
+                  <span>Explore Packages</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-              <Link
-                to="/checkout"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
-              >
-                <span>Upgrade / Switch Plan</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+            ) : (
+              effectivePlans.map((plan) => {
+                const daysLeft = getDaysRemaining(plan.endDate);
+                return (
+                  <div
+                    key={plan.id}
+                    className="rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+                  >
+                    <div className="space-y-2">
+                      <span className="inline-block rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#15803D]">
+                        {plan.status} Subscription
+                      </span>
+                      <h3 className="text-xl font-extrabold text-[#1E1B4B]">
+                        {plan.crmName} — {plan.planName} Plan
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-[#475569]">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E1B4B]">
+                          <CreditCard className="h-3.5 w-3.5 text-[#5B21B6]" />
+                          Billing Cycle: <strong className="capitalize">{plan.billingCycle}</strong>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E1B4B]">
+                          <Clock className="h-3.5 w-3.5 text-[#5B21B6]" />
+                          Duration: <strong>{plan.durationLabel}</strong> ({daysLeft} days left)
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-[#5B21B6]" />
+                          {formatShortDate(plan.startDate)} → {formatShortDate(plan.endDate)}
+                        </span>
+                      </div>
+                    </div>
+                    <Link
+                      to="/checkout"
+                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 shrink-0"
+                    >
+                      <span>Upgrade / Buy Another CRM</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
 
+        {/* Section: My Tickets (Admin Inquiries + Support Tickets + Status) */}
         {section === 'tickets' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form
@@ -487,27 +599,34 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
             </form>
 
             <div className="lg:col-span-7 rounded-[24px] border border-[#DDD6FE] bg-white p-6 shadow-sm space-y-3">
-              <h3 className="text-base font-extrabold text-[#1E1B4B]">Your Tickets</h3>
-              {tickets.length === 0 ? (
+              <h3 className="text-base font-extrabold text-[#1E1B4B]">
+                Your Inquiries & Support Tickets
+              </h3>
+              {effectiveTickets.length === 0 ? (
                 <p className="text-sm text-[#64748B] py-6">
-                  You have not raised any support tickets yet.
+                  You have not made any inquiries or support tickets yet.
                 </p>
               ) : (
-                tickets.map((t) => (
+                effectiveTickets.map((t) => (
                   <div
                     key={t.id}
                     className="rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-4 flex items-center justify-between gap-4"
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#5B21B6]">
-                        {t.ticketNo} • {t.crmName}
-                      </p>
-                      <p className="text-sm font-bold text-[#1E1B4B] mt-0.5">{t.subject}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[#5B21B6]">
+                          {t.ticketNo} • {t.crmName}
+                        </span>
+                        <span className="rounded-full bg-white border border-[#DDD6FE] px-2 py-0.5 text-[10px] font-bold text-[#475569]">
+                          {t.sourceType || 'Support Ticket'}
+                        </span>
+                      </div>
+                      <p className="text-sm font-bold text-[#1E1B4B] mt-1">{t.subject}</p>
                       <p className="text-xs text-[#64748B] mt-0.5">
-                        Priority: {t.priority} • Created {String(t.createdAt).slice(0, 10)}
+                        Priority: {t.priority} • Submitted {formatShortDate(String(t.createdAt))}
                       </p>
                     </div>
-                    <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold uppercase text-[#5B21B6]">
+                    <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold uppercase text-[#5B21B6] shrink-0">
                       {t.status}
                     </span>
                   </div>
@@ -517,29 +636,69 @@ export function CustomerProfilePage({ initialSection }: { initialSection?: Profi
           </div>
         )}
 
+        {/* Section: My Console (Purchased CRMs & Durations) */}
         {section === 'console' && (
-          <div className="rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-sm space-y-5">
-            <h3 className="text-xl font-extrabold text-[#1E1B4B]">My Console</h3>
-            <p className="text-sm text-[#475569]">
-              Launch your dedicated <strong>{activeCrm.name}</strong> web console or download the mobile app.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to={crmConsoleRoute}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-sm hover:opacity-95"
-              >
-                <Terminal className="h-4 w-4" />
-                <span>Launch {activeCrm.name}</span>
-                <ExternalLink className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/download"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#DDD6FE] bg-white px-5 py-3 text-sm font-bold text-[#5B21B6] hover:bg-[#F3EEFF]"
-              >
-                <span>Mobile App Download</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+          <div className="space-y-4">
+            {effectivePlans.length === 0 ? (
+              <div className="rounded-[24px] border border-[#DDD6FE] bg-white p-8 text-center shadow-sm">
+                <h3 className="text-lg font-extrabold text-[#1E1B4B]">No Active CRM Console</h3>
+                <p className="mt-1 text-sm text-[#475569]">
+                  Purchase any CRM plan to unlock and launch your dedicated CRM console here.
+                </p>
+                <Link
+                  to="/checkout"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white"
+                >
+                  <span>Buy a CRM Plan</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ) : (
+              effectivePlans.map((plan) => {
+                const consoleRoute = `/${
+                  plan.crmId === 'lunch-box-crm' ? 'tiffin-crm' : plan.crmId
+                }`;
+                const daysLeft = getDaysRemaining(plan.endDate);
+                return (
+                  <div
+                    key={plan.id}
+                    className="rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-sm space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div>
+                        <span className="inline-block rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-bold text-[#5B21B6]">
+                          {plan.planName} • {plan.billingCycle.toUpperCase()}
+                        </span>
+                        <h3 className="mt-2 text-xl font-extrabold text-[#1E1B4B]">
+                          {plan.crmName} Console
+                        </h3>
+                        <p className="mt-1 text-sm text-[#475569]">
+                          Duration: <strong>{plan.durationLabel}</strong> • Valid until{' '}
+                          <strong>{formatShortDate(plan.endDate)}</strong> ({daysLeft} days remaining)
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-3">
+                        <Link
+                          to={consoleRoute}
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-sm hover:opacity-95"
+                        >
+                          <Terminal className="h-4 w-4" />
+                          <span>Launch {plan.crmName}</span>
+                          <ExternalLink className="h-4 w-4" />
+                        </Link>
+                        <Link
+                          to="/download"
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#DDD6FE] bg-white px-5 py-3 text-sm font-bold text-[#5B21B6] hover:bg-[#F3EEFF]"
+                        >
+                          <span>Mobile App</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
       </div>

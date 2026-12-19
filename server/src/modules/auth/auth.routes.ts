@@ -46,7 +46,12 @@ async function issueSession(user: {
   planId: string;
   billingCycle: string;
   businessName: string | null;
+  allowedModules?: unknown;
 }, res: Response) {
+  const allowedModules = Array.isArray(user.allowedModules)
+    ? (user.allowedModules as string[])
+    : null;
+
   const payload: AuthUser = {
     id: user.id,
     tenantId: user.tenantId,
@@ -54,6 +59,7 @@ async function issueSession(user: {
     name: user.name,
     jobRole: user.jobRole as JobRole,
     crmId: user.crmId,
+    allowedModules,
   };
 
   const accessToken = signAccessToken(payload);
@@ -89,6 +95,7 @@ async function issueSession(user: {
       planId: user.planId,
       billingCycle: user.billingCycle,
       businessName: user.businessName,
+      allowedModules,
     },
   };
 }
@@ -251,6 +258,7 @@ authRouter.get('/me', authenticate, async (req: Request, res: Response) => {
       status: true,
       region: true,
       avatarUrl: true,
+      allowedModules: true,
     },
   });
 
@@ -265,6 +273,7 @@ authRouter.get('/me', authenticate, async (req: Request, res: Response) => {
 authRouter.post('/otp/request', async (req: Request, res: Response) => {
   const schema = z.object({
     email: z.string().email('Please enter a valid email address'),
+    purpose: z.enum(['register', 'login']).default('register'),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -277,6 +286,13 @@ authRouter.post('/otp/request', async (req: Request, res: Response) => {
     where: { email },
     select: { id: true, name: true },
   });
+
+  if (parsed.data.purpose === 'register' && existingUser) {
+    res.status(409).json({
+      error: 'An account with this Email ID already exists. Please switch to the Sign In tab.',
+    });
+    return;
+  }
 
   await generateAndSendEmailOtp(email);
   res.json({
@@ -291,6 +307,7 @@ authRouter.post('/otp/verify', async (req: Request, res: Response) => {
   const schema = z.object({
     email: z.string().email(),
     otp: z.string().length(6, 'Enter the 6-digit OTP'),
+    password: z.string().min(6, 'Password must be at least 6 characters').optional(),
     name: z.string().min(2).optional(),
     phone: z.string().regex(/^\d{10}$/, 'Mobile number must be exactly 10 digits').optional(),
     businessName: z.string().optional(),
@@ -316,6 +333,10 @@ authRouter.post('/otp/verify', async (req: Request, res: Response) => {
       res.status(400).json({ error: 'A valid 10-digit mobile number is required to complete registration.' });
       return;
     }
+    if (!parsed.data.password || parsed.data.password.length < 6) {
+      res.status(400).json({ error: 'Please create a password (minimum 6 characters).' });
+      return;
+    }
 
     const displayName = parsed.data.name?.trim() || email.split('@')[0];
     const slugBase = (parsed.data.businessName || displayName)
@@ -332,14 +353,14 @@ authRouter.post('/otp/verify', async (req: Request, res: Response) => {
       },
     });
 
-    const randomPasswordHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+    const passwordHash = await bcrypt.hash(parsed.data.password, 12);
     user = await prisma.user.create({
       data: {
         tenantId: tenant.id,
         name: displayName,
         email,
         phone: parsed.data.phone.trim(),
-        passwordHash: randomPasswordHash,
+        passwordHash,
         jobRole: 'Owner',
         businessName: parsed.data.businessName?.trim() || `${displayName} Business`,
         crmId: parsed.data.crmId || 'catering-crm',

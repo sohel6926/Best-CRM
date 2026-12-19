@@ -63,21 +63,19 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
-    { id: 'targets', label: 'Targets', icon: Trophy, badge: 'RevPAR' },
-    { id: 'tape-chart', label: 'Calendar', icon: Building2, badge: '85% Full' },
-    { id: 'check-in', label: 'Check-In', icon: UserCheck, badge: 'Verified' },
-    { id: 'complaints', label: 'Complaints', icon: AlertCircle, badge: 'SLA Desk' },
-    { id: 'dining-pos', label: 'Dining', icon: Utensils, badge: 'Live Orders' },
-    { id: 'housekeeping', label: 'Housekeeping', icon: Sparkles, badge: 'Clean Desk' },
-    { id: 'folio-billing', label: 'Billing', icon: FileText, badge: 'Split Bill' },
-    { id: 'channel-manager', label: 'Rates', icon: Globe, badge: 'OTAs' },
-    { id: 'banquets', label: 'Banquets', icon: Landmark, badge: '3 Halls' },
-    { id: 'concierge', label: 'Cabs', icon: Car, badge: 'Airport Cabs' },
-    { id: 'night-audit', label: 'Closing', icon: Moon, badge: 'Day Summary' },
+    { id: 'targets', label: 'Sales Targets', icon: Trophy, badge: 'Goals' },
+    { id: 'reservations', label: 'Room Bookings', icon: BookmarkCheck, badge: 'Rooms' },
+    { id: 'check-in', label: 'Check-In', icon: UserCheck, badge: 'Front Desk' },
+    { id: 'housekeeping', label: 'Housekeeping', icon: Sparkles, badge: 'Cleaning' },
+    { id: 'dining-pos', label: 'Restaurant Orders', icon: Utensils, badge: 'Dining' },
+    { id: 'folio-billing', label: 'Guest Billing', icon: FileText, badge: 'Invoices' },
+    { id: 'channel-manager', label: 'Room Prices & Portals', icon: Globe, badge: 'Rates' },
+    { id: 'night-audit', label: 'Daily Closing', icon: Moon, badge: 'Day End' },
     { id: 'inventory', label: 'Inventory', icon: Package, badge: 'Stockroom' },
-    { id: 'reservations', label: 'Bookings', icon: BookmarkCheck, badge: 'Direct/OTA' },
-    { id: 'shifts', label: 'Roster', icon: Clock, badge: '5 Staff' },
-    { id: 'reviews', label: 'Reviews', icon: Star, badge: '4.7 ★' },
+    { id: 'complaints', label: 'Guest Complaints', icon: AlertCircle, badge: 'Support' },
+    { id: 'shifts', label: 'Staff Shifts', icon: Clock, badge: 'Roster' },
+    { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
+    { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
   ];
 
   const currentNav = navigationItems.find(n => n.id === activeSubPage) || navigationItems[0];

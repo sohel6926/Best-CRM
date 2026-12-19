@@ -22,7 +22,9 @@ import { CRM_PRODUCTS } from '../../data/content';
 import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminUsers() {
-  const { users, toggleUserStatus, deleteUser, addUser, updateUser, role } = useAdmin();
+  const { users, toggleUserStatus, deleteUser, addUser, updateUser, grantCrmSubscription, role } = useAdmin();
+  const [grantCrmId, setGrantCrmId] = useState(CRM_PRODUCTS[0].id);
+  const [grantCycle, setGrantCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'blocked' | 'expired'>('all');
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -303,6 +305,78 @@ export function AdminUsers() {
                   {selectedUser.status}
                 </p>
               </div>
+            </div>
+
+            {/* Subscriptions & Employee Page Access */}
+            <div className="rounded-xl border border-[#EDE9FE] bg-white p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold uppercase tracking-wider text-[#1E1B4B]">
+                  Role & CRM Subscriptions ({selectedUser.jobRole || 'Owner'})
+                </h3>
+              </div>
+              {selectedUser.allowedModules && selectedUser.allowedModules.length > 0 && (
+                <div>
+                  <span className="text-[#64748B] font-semibold">Assigned Employee Pages:</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {selectedUser.allowedModules.map((mod) => (
+                      <span
+                        key={mod}
+                        className="rounded-md bg-[#F3EEFF] border border-[#DDD6FE] px-2 py-0.5 text-[11px] font-bold text-[#5B21B6]"
+                      >
+                        {mod}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {selectedUser.activeSubscriptions && selectedUser.activeSubscriptions.length > 0 && (
+                <div className="space-y-1.5">
+                  <span className="text-[#64748B] font-semibold">Active Purchased CRMs:</span>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedUser.activeSubscriptions.map((sub, i) => (
+                      <span
+                        key={i}
+                        className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700"
+                      >
+                        {CRM_PRODUCTS.find((c) => c.id === sub.crmId)?.name || sub.crmId} ({sub.billingCycle} • till {sub.endDate || 'Active'})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {role !== 'support_staff' && (
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F3EEFF]">
+                  <select
+                    value={grantCrmId}
+                    onChange={(e) => setGrantCrmId(e.target.value)}
+                    className="rounded-lg border border-[#DDD6FE] px-2.5 py-1.5 text-xs bg-white"
+                  >
+                    {CRM_PRODUCTS.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={grantCycle}
+                    onChange={(e) => setGrantCycle(e.target.value as 'monthly' | 'yearly')}
+                    className="rounded-lg border border-[#DDD6FE] px-2.5 py-1.5 text-xs bg-white"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      grantCrmSubscription(selectedUser.id, grantCrmId, selectedUser.planId, grantCycle);
+                      setSelectedUser(null);
+                    }}
+                    className="rounded-lg bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4C1D95]"
+                  >
+                    + Grant CRM Access
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Activity History Log */}

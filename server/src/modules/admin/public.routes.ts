@@ -92,3 +92,16 @@ publicRouter.post('/coupons/validate', async (req: Request, res: Response) => {
     discountPercent: coupon.discountPercent,
   });
 });
+
+publicRouter.get('/site-config', async (_req: Request, res: Response) => {
+  const tenantId = await getDefaultTenantId();
+  const record = await prisma.crmEntityRecord.findFirst({
+    where: {
+      tenantId,
+      crmId: 'admin',
+      moduleKey: 'site-config',
+      archivedAt: null,
+    },
+  });
+  res.json({ config: record?.data || null });
+});

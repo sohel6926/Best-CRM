@@ -25,13 +25,36 @@ async function main() {
       tenantId: defaultTenant.id,
       name: 'Sainadh Sahu',
       email: adminEmail,
-      phone: '+91 9876543210',
+      phone: '9876543210',
       passwordHash,
       jobRole: 'Super Admin',
       businessName: 'Shelvi & Codtech Hospitality Group',
       crmId: 'catering-crm',
       planId: 'enterprise',
       billingCycle: 'annual',
+      status: 'active',
+      region: 'Hyderabad',
+    },
+  });
+
+  const demoCustomerEmail = process.env.SEED_CUSTOMER_EMAIL || 'demo.customer@bestcrm.in';
+  const demoCustomerPassword = process.env.SEED_CUSTOMER_PASSWORD || 'Customer@123';
+  const demoCustomerHash = await bcrypt.hash(demoCustomerPassword, 12);
+
+  await prisma.user.upsert({
+    where: { email: demoCustomerEmail },
+    update: {},
+    create: {
+      tenantId: defaultTenant.id,
+      name: 'Demo Customer',
+      email: demoCustomerEmail,
+      phone: '9876543211',
+      passwordHash: demoCustomerHash,
+      jobRole: 'Owner',
+      businessName: 'Shelvi Demo Catering',
+      crmId: 'catering-crm',
+      planId: 'professional',
+      billingCycle: 'monthly',
       status: 'active',
       region: 'Hyderabad',
     },

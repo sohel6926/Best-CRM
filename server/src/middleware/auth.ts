@@ -70,6 +70,7 @@ export interface AuthUser {
   name: string;
   jobRole: JobRole;
   crmId?: string | null;
+  allowedModules?: string[] | null;
 }
 
 declare global {
