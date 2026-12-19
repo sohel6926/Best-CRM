@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CRM_PRODUCTS } from '../data/content';
 import { CrmIcon } from './CrmIcon';
+import { apiRequest } from '../lib/api';
 
 interface BaseModalProps {
   open: boolean;
@@ -134,7 +135,7 @@ function LeadModalForm({ mode, open, onClose, initialRequirement }: LeadModalFor
       ? 'See how bestCRM fits your business in a guided 15-minute walkthrough.'
       : 'Share your requirements and our CRM specialists will get back to you.';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !phone.trim()) {
       setError('Please enter your name, email address, and phone number.');
@@ -149,9 +150,24 @@ function LeadModalForm({ mode, open, onClose, initialRequirement }: LeadModalFor
       return;
     }
 
-    // TODO: connect to API — Submit lead/demo enquiry payload to backend CRM endpoint
     setError('');
-    setSubmitted(true);
+    try {
+      await apiRequest('/api/public/leads', {
+        method: 'POST',
+        skipAuth: true,
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          crmInterest: requirement,
+          source: mode === 'demo' ? 'Website Demo' : 'Website Enquiry',
+          note: message.trim() || undefined,
+        }),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit request. Please try again.');
+    }
   };
 
   return (

@@ -16,6 +16,8 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { DownloadPage } from './pages/DownloadPage';
+import { AuthPage } from './pages/AuthPage';
+import { CustomerProfilePage } from './pages/CustomerProfilePage';
 import { CrmDetailPage } from './pages/CrmDetailPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -113,6 +115,12 @@ function AppContent() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/register" element={<AuthPage />} />
+          <Route path="/profile" element={<CustomerProfilePage initialSection="overview" />} />
+          <Route path="/profile/plans" element={<CustomerProfilePage initialSection="plans" />} />
+          <Route path="/profile/tickets" element={<CustomerProfilePage initialSection="tickets" />} />
+          <Route path="/profile/console" element={<CustomerProfilePage initialSection="console" />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/download" element={<DownloadPage />} />
           <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />

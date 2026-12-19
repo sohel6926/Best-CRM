@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiRequest } from '../lib/api';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,7 +16,7 @@ import { useAdmin } from '../context/AdminContext';
 import { CrmIcon } from '../components/CrmIcon';
 
 export function CheckoutPage() {
-  const { checkout, setCheckout, selectedPlan, selectedCrm } = useApp();
+  const { checkout, setCheckout, selectedPlan, selectedCrm, isCustomerLoggedIn, authLoading } = useApp();
   const { customPlanPrices } = useAdmin();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [error, setError] = useState('');
@@ -26,6 +27,12 @@ export function CheckoutPage() {
   const [mockLast4, setMockLast4] = useState('4242');
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!authLoading && !isCustomerLoggedIn) {
+      navigate('/login?reason=checkout&redirect=/checkout', { replace: true });
+    }
+  }, [authLoading, isCustomerLoggedIn, navigate]);
 
   const liveMonthlyPrice = customPlanPrices[selectedPlan.id] ?? selectedPlan.monthlyPrice ?? 2499;
   const liveYearlyMonthlyEquivalent = Math.round(liveMonthlyPrice * 0.8);
@@ -66,20 +73,35 @@ export function CheckoutPage() {
     setStep(3);
   };
 
-  const handlePayNow = (e: React.FormEvent) => {
+  const handlePayNow = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setProcessing(true);
 
-    // TODO: connect to API — Replace simulated checkout timeout with real payment/subscription endpoint
-    window.setTimeout(() => {
+    try {
+      await apiRequest('/api/public/leads', {
+        method: 'POST',
+        skipAuth: true,
+        body: JSON.stringify({
+          name: checkout.customerName || 'Subscriber',
+          email: checkout.customerEmail || 'subscriber@bestcrm.in',
+          phone: checkout.customerPhone || '0000000000',
+          businessType: checkout.businessName || 'Hospitality',
+          crmInterest: checkout.crmId,
+          source: 'Checkout Onboarding',
+          note: `Plan: ${checkout.planId} (${checkout.billingCycle})`,
+        }),
+      });
       setCheckout((prev) => ({
         ...prev,
         subscribedAt: new Date().toISOString(),
       }));
-      setProcessing(false);
       navigate('/download');
-    }, 1100);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to complete onboarding. Please try again.');
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (

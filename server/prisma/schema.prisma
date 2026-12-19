@@ -1,0 +1,498 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  planId    String   @default("professional")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branches          Branch[]
+  users             User[]
+  leads             Lead[]
+  customers         Customer[]
+  quotations        Quotation[]
+  items             ItemMaster[]
+  stockMovements    StockMovement[]
+  purchaseOrders    PurchaseOrder[]
+  outsideOrders     OutsideFoodOrder[]
+  approvals         ApprovalRequest[]
+  periods           AccountingPeriod[]
+  expenses          Expense[]
+  ledgerEntries     LedgerEntry[]
+  staffMembers      StaffMember[]
+  attendanceLogs    AttendanceLog[]
+  salaryVouchers    SalaryVoucher[]
+  pricingRules      DynamicPricingRule[]
+  coupons           Coupon[]
+  tickets           SupportTicket[]
+  targets           TargetGoal[]
+  crmRecords        CrmEntityRecord[]
+  auditLogs         AuditLog[]
+}
+
+model Branch {
+  id             String   @id @default(cuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code           String
+  name           String
+  brand          String
+  type           String
+  gstin          String
+  fssaiNumber    String
+  manager        String
+  phone          String
+  address        String
+  capacityPerDay String
+  status         String   @default("Active")
+  archivedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  jobRole      String   @default("Super Admin")
+  businessName String?
+  crmId        String?
+  planId       String   @default("professional")
+  billingCycle String   @default("monthly")
+  status       String   @default("active")
+  region       String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+
+  @@index([tenantId])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String?
+  userName  String
+  role      String
+  action    String
+  entity    String?
+  entityId  String?
+  oldValue  Json?
+  newValue  Json?
+  reason    String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code           String
+  name           String
+  email          String
+  phone          String
+  businessType   String
+  crmInterest    String
+  status         String   @default("new")
+  score          String   @default("HOT")
+  assignedTo     String
+  source         String   @default("Website Demo")
+  nextFollowUpAt DateTime?
+  lostReason     String?
+  notes          Json     @default("[]")
+  slaDeadlineAt  DateTime
+  archivedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, phone])
+}
+
+model Customer {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code             String
+  name             String
+  businessOrFamily String
+  phone            String
+  secondaryPhone   String?
+  email            String?
+  city             String
+  tier             String   @default("Standard")
+  gstin            String?
+  primaryService   String
+  creditLimit      Int      @default(100000)
+  creditDays       Int      @default(15)
+  blacklisted      Boolean  @default(false)
+  marketingConsent Boolean  @default(true)
+  referredBy       String?
+  totalSpend       Int      @default(0)
+  totalOrders      Int      @default(0)
+  archivedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId, phone])
+}
+
+model Quotation {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  tenant                 Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code                   String
+  version                Int      @default(1)
+  clientName             String
+  phone                  String
+  businessOrEvent        String
+  itemsOrScope           String
+  totalGuestsOrUnits     Int
+  ratePerUnit            Int
+  subtotal               Int
+  gstAmount              Int
+  totalQuoteAmount       Int
+  estimatedMarginPercent Float
+  requiresOwnerApproval  Boolean  @default(false)
+  acceptedMeta           String?
+  status                 String   @default("Draft")
+  validUntil             DateTime
+  archivedAt             DateTime?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, status])
+}
+
+model ItemMaster {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code             String
+  name             String
+  aliases          Json     @default("[]")
+  folder           String
+  baseUom          String   @default("kg")
+  packUom          String   @default("Bag")
+  conversionFactor Int      @default(25)
+  location         String
+  currentStock     Float    @default(0)
+  batchNo          String?
+  expiryDate       DateTime?
+  quarantined      Boolean  @default(false)
+  lastPrice        Float    @default(0)
+  archivedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  movements StockMovement[]
+
+  @@index([tenantId, folder])
+}
+
+model StockMovement {
+  id          String     @id @default(cuid())
+  tenantId    String
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  itemId      String
+  item        ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  type        String
+  qty         Float
+  wasteReason String?
+  reference   String
+  evidenceUrl String?
+  createdBy   String
+  createdAt   DateTime   @default(now())
+
+  @@index([tenantId, itemId])
+}
+
+model PurchaseOrder {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code            String
+  eventRef        String
+  vendor          String
+  itemSummary     String
+  orderedQty      Float
+  deliveredQty    Float    @default(0)
+  acceptedQty     Float    @default(0)
+  rejectedQty     Float    @default(0)
+  poAmount        Int
+  billAmount      Int      @default(0)
+  billPhotoUrl    String?
+  stage           String   @default("PO Issued")
+  emergencyReason String?
+  createdByUserId String
+  receivedByUserId String?
+  paidByUserId    String?
+  archivedAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, stage])
+}
+
+model OutsideFoodOrder {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code        String
+  vendor      String
+  itemName    String
+  variant     String
+  orderedQty  Int
+  acceptedQty Int      @default(0)
+  unitRate    Float
+  eventRef    String
+  status      String   @default("Ordered")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model ApprovalRequest {
+  id             String   @id @default(cuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code           String
+  type           String
+  reference      String
+  amount         Int
+  requestedBy    String
+  backupApprover String   @default("Owner")
+  reason         String
+  status         String   @default("Pending")
+  decidedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, status])
+}
+
+model AccountingPeriod {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  month      String
+  locked     Boolean  @default(false)
+  gstSales   Int      @default(0)
+  gstr1Ready Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, month])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title       String
+  category    String
+  amount      Int
+  eventRef    String?
+  splitMeta   Json?
+  receiptUrl  String?
+  status      String   @default("Approved")
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model LedgerEntry {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type        String   // Credit | Debit
+  party       String
+  category    String
+  amount      Int
+  mode        String   @default("UPI")
+  reference   String?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model StaffMember {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code        String
+  crmId       String   @default("admin")
+  name        String
+  role        String
+  dept        String
+  baseSalary  Int
+  isDaily     Boolean  @default(false)
+  phone       String
+  bankAccount String
+  status      String   @default("Active")
+  archivedAt  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, crmId])
+}
+
+model AttendanceLog {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crmId         String   @default("admin")
+  staffId       String
+  staffName     String
+  role          String
+  dept          String
+  date          String
+  inTime        String
+  outTime       String
+  dutyHours     Float    @default(9)
+  status        String   @default("Present")
+  overtimeHours Float    @default(0)
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, crmId, date])
+}
+
+model SalaryVoucher {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crmId            String   @default("admin")
+  staffId          String
+  staffName        String
+  role             String
+  dept             String
+  month            String
+  baseSalary       Int
+  dutyDays         Int
+  totalDays        Int      @default(26)
+  overtimeBonus    Int      @default(0)
+  advanceDeduction Int      @default(0)
+  netPayable       Int
+  payoutStatus     String   @default("Pending")
+  locked           Boolean  @default(false)
+  bankAccount      String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId, crmId, month])
+}
+
+model DynamicPricingRule {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  tenant             Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title              String
+  ruleType           String
+  targetPlan         String
+  discountPercentage Float
+  region             String?
+  startDate          String
+  endDate            String
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code            String   @unique
+  discountPercent Float
+  maxUses         Int      @default(100)
+  usageCount      Int      @default(0)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
+
+model SupportTicket {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ticketNo   String
+  userName   String
+  userEmail  String
+  crmName    String
+  subject    String
+  priority   String   @default("medium")
+  status     String   @default("open")
+  assignedTo String
+  messages   Json     @default("[]")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([tenantId, status])
+}
+
+model TargetGoal {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crmId       String   @default("admin")
+  metric      String
+  targetVal   String
+  achievedVal String
+  owner       String
+  status      String   @default("On Track")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, crmId])
+}
+
+model CrmEntityRecord {
+  id         String    @id @default(cuid())
+  tenantId   String
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crmId      String    // catering-crm | hotel-crm | hostel-crm | lunch-box-crm | cloud-kitchen-crm | pickles-sales-crm | bakery-canteen-crm
+  moduleKey  String    // events | menus | rooms | residents | batches | cakes | canteens | orders | etc.
+  code       String
+  status     String    @default("Active")
+  data       Json
+  mediaUrls  Json      @default("[]")
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([tenantId, crmId, moduleKey])
+}

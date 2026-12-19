@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Menu, X, Smartphone } from 'lucide-react';
+import { ArrowRight, Menu, X, Smartphone, User } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { NAV_ITEMS } from '../data/content';
 import { useAdmin } from '../context/AdminContext';
+import { useApp } from '../context/AppContext';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { announcement } = useAdmin();
+  const { isCustomerLoggedIn, customerUser } = useApp();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -102,6 +104,14 @@ export function Header() {
             <span>Download App</span>
           </Link>
 
+          <Link
+            to={isCustomerLoggedIn ? '/profile' : '/login'}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-white px-3.5 py-2 text-xs font-bold text-[#5B21B6] hover:bg-[#FAF8FF] transition whitespace-nowrap shrink-0"
+          >
+            <User className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isCustomerLoggedIn ? customerUser?.name?.split(' ')[0] || 'My Profile' : 'Login / Register'}</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => navigate('/checkout')}
@@ -151,6 +161,12 @@ export function Header() {
                 {item.label}
               </NavLink>
             ))}
+            <NavLink
+              to={isCustomerLoggedIn ? '/profile' : '/login'}
+              className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#5B21B6] hover:bg-[#FAF8FF]"
+            >
+              {isCustomerLoggedIn ? 'My Profile' : 'Login / Register'}
+            </NavLink>
             <NavLink
               to="/download"
               className={({ isActive }) =>

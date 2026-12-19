@@ -11,8 +11,13 @@ import {
 import { CRM_PRODUCTS, SITE_INFO } from '../data/content';
 import { AppPhoneMockup, StoreBadges } from '../components/Mockups';
 import { ScrollReveal } from '../components/MotionPrimitives';
+import { apiRequest } from '../lib/api';
+import { useApp } from '../context/AppContext';
+import { useNavigate } from 'react-router-dom';
 
 export function ContactPage() {
+  const { isCustomerLoggedIn } = useApp();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -21,8 +26,12 @@ export function ContactPage() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isCustomerLoggedIn) {
+      navigate('/login?reason=inquire&redirect=/contact');
+      return;
+    }
     if (!name.trim() || !email.trim() || !phone.trim() || !message.trim()) {
       setError('Please complete all required fields before sending your message.');
       return;
@@ -36,9 +45,24 @@ export function ContactPage() {
       return;
     }
 
-    // TODO: connect to API — Submit contact form payload to backend support/CRM route
     setError('');
-    setSubmitted(true);
+    try {
+      await apiRequest('/api/public/leads', {
+        method: 'POST',
+        skipAuth: true,
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          crmInterest: requirement,
+          source: 'Contact Form',
+          note: message.trim(),
+        }),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send message. Please try again.');
+    }
   };
 
   return (
