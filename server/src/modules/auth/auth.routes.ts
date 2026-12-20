@@ -401,3 +401,84 @@ authRouter.post('/otp/verify', async (req: Request, res: Response) => {
   const session = await issueSession(user, res);
   res.json(session);
 });
+
+authRouter.post('/forgot-password', async (req: Request, res: Response) => {
+  const schema = z.object({
+    email: z.string().email(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please enter a valid email address' });
+    return;
+  }
+
+  const email = parsed.data.email.toLowerCase().trim();
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (user && user.status === 'active') {
+    await generateAndSendEmailOtp(user.email);
+  }
+
+  res.json({
+    sent: true,
+    message: 'If an account exists for that email, a 6-digit verification code has been sent.',
+  });
+});
+
+authRouter.post('/reset-password', async (req: Request, res: Response) => {
+  const schema = z.object({
+    email: z.string().email(),
+    otp: z.string().trim().length(6),
+    newPassword: z.string().min(6),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Enter a valid email, 6-digit OTP, and password (min 6 characters).' });
+    return;
+  }
+
+  const email = parsed.data.email.toLowerCase().trim();
+  const isValidOtp = await verifyEmailOtp(email, parsed.data.otp);
+  if (!isValidOtp) {
+    res.status(400).json({ error: 'Invalid or expired verification code' });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    res.status(404).json({ error: 'Account not found for this email' });
+    return;
+  }
+
+  if (user.status !== 'active') {
+    res.status(403).json({ error: 'Account is suspended or inactive' });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    }),
+    prisma.refreshToken.deleteMany({
+      where: { userId: user.id },
+    }),
+  ]);
+
+  await auditLogAction({
+    tenantId: user.tenantId,
+    userId: user.id,
+    userName: user.name,
+    role: user.jobRole,
+    action: 'PASSWORD_RESET',
+    entity: 'User',
+    entityId: user.id,
+    ip: req.ip,
+  });
+
+  res.json({
+    ok: true,
+    message: 'Password updated successfully. You can now sign in with your new password.',
+  });
+});

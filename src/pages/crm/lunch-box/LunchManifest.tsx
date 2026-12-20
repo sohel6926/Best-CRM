@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Utensils, Clock, CheckCircle2, AlertTriangle, Printer, 
   Flame, Sparkles, ChefHat, RefreshCw, Send, Check, Plus, Edit3, Trash2, X
@@ -31,14 +31,6 @@ export const LunchManifest: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     'manifest',
     INITIAL_CATEGORIES
   );
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('bestcrm_lunch_manifest', JSON.stringify(categories));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [categories]);
 
   // Modal states
   const [isAddOpen, setIsAddOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
@@ -21,9 +21,20 @@ import { CustomerProfilePage } from './pages/CustomerProfilePage';
 import { CrmDetailPage } from './pages/CrmDetailPage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { AdminLayout } from './pages/admin/AdminLayout';
-import { CrmWorkspacePage } from './pages/crm/CrmWorkspacePage';
-import { HostelLayout } from './pages/crm/hostel/HostelLayout';
+const AdminLayout = lazy(() =>
+  import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
+const CrmWorkspacePage = lazy(() =>
+  import('./pages/crm/CrmWorkspacePage').then((m) => ({ default: m.CrmWorkspacePage })),
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF8FF] text-xs font-bold text-[#5B21B6]">
+      Loading workspace...
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,16 +73,19 @@ function AppContent() {
 
   if (isAdminRoute) {
     return (
-      <Routes>
-        <Route path="/admin/*" element={<AdminLayout />} />
-        <Route path="/admin" element={<AdminLayout />} />
-      </Routes>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminLayout />} />
+          <Route path="/admin" element={<AdminLayout />} />
+        </Routes>
+      </Suspense>
     );
   }
 
   if (isCrmRoute) {
     return (
-      <Routes>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
         {/* Dedicated Standalone CRM URLs */}
         <Route path="/catering-crm" element={<CrmWorkspacePage fixedCrmId="catering-crm" />} />
         <Route path="/hostel-crm" element={<CrmWorkspacePage fixedCrmId="hostel-crm" />} />
@@ -95,6 +109,7 @@ function AppContent() {
         <Route path="/app/:crmId" element={<CrmWorkspacePage />} />
         <Route path="/app" element={<CrmWorkspacePage />} />
       </Routes>
+      </Suspense>
     );
   }
 

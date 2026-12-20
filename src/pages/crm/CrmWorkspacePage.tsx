@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams, useLocation, useSearchParams } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Link, useParams, useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -22,15 +22,29 @@ import { apiRequest } from '../../lib/api';
 import { StaffAccessManager } from '../../components/StaffAccessManager';
 import { CrmApprovalsModal } from '../../components/CrmApprovalsModal';
 import { CrmLedgerModal } from '../../components/CrmLedgerModal';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 import { getModulesForCrm } from '../../data/crmModules';
-import { CateringFullSuite } from './catering/CateringFullSuite';
-import { HostelFullSuite } from './hostel/HostelFullSuite';
-import { HotelFullSuite } from './hotel/HotelFullSuite';
-// import { KaramFullSuite } from './karam-podi/KaramFullSuite';
-import { PickleFullSuite } from './pickles/PickleFullSuite';
-import { LunchFullSuite } from './lunch-box/LunchFullSuite';
-import { CloudKitchenFullSuite } from './cloud-kitchen/CloudKitchenFullSuite';
-import { BakeryFullSuite } from './bakery-canteen/BakeryFullSuite';
+const CateringFullSuite = lazy(() =>
+  import('./catering/CateringFullSuite').then((m) => ({ default: m.CateringFullSuite })),
+);
+const HostelFullSuite = lazy(() =>
+  import('./hostel/HostelFullSuite').then((m) => ({ default: m.HostelFullSuite })),
+);
+const HotelFullSuite = lazy(() =>
+  import('./hotel/HotelFullSuite').then((m) => ({ default: m.HotelFullSuite })),
+);
+const PickleFullSuite = lazy(() =>
+  import('./pickles/PickleFullSuite').then((m) => ({ default: m.PickleFullSuite })),
+);
+const LunchFullSuite = lazy(() =>
+  import('./lunch-box/LunchFullSuite').then((m) => ({ default: m.LunchFullSuite })),
+);
+const CloudKitchenFullSuite = lazy(() =>
+  import('./cloud-kitchen/CloudKitchenFullSuite').then((m) => ({ default: m.CloudKitchenFullSuite })),
+);
+const BakeryFullSuite = lazy(() =>
+  import('./bakery-canteen/BakeryFullSuite').then((m) => ({ default: m.BakeryFullSuite })),
+);
 
 export const CRM_ROUTE_MAP: Record<string, string> = {
   'catering-crm': 'catering-crm',
@@ -52,10 +66,21 @@ export const CRM_ROUTE_MAP: Record<string, string> = {
   'canteen-crm': 'bakery-canteen-crm',
 };
 
+const CRM_STANDALONE_PATHS: Record<string, string> = {
+  'catering-crm': '/catering-crm',
+  'hostel-crm': '/hostel-crm',
+  'hotel-crm': '/hotel-crm',
+  'pickles-sales-crm': '/picklesales-crm',
+  'lunch-box-crm': '/tiffin-crm',
+  'cloud-kitchen-crm': '/cloud-kitchen-crm',
+  'bakery-canteen-crm': '/bakery-canteen-crm',
+};
+
 export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   const { crmId } = useParams<{ crmId: string }>();
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   // Resolve target CRM ID from prop, param, or pathname
   const pathKey = pathname.replace(/^\//, '').split('?')[0].split('/')[0];
@@ -75,6 +100,7 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [approvalsModalOpen, setApprovalsModalOpen] = useState(false);
   const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -221,6 +247,16 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
               </div>
             </div>
 
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setForgotModalOpen(true)}
+                className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
+              >
+                Forgot Password?
+              </button>
+            </div>
+
             <button
               type="submit"
               disabled={loginLoading}
@@ -248,6 +284,18 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             </Link>
           </p>
         </div>
+
+        <ForgotPasswordModal
+          open={forgotModalOpen}
+          onClose={() => setForgotModalOpen(false)}
+          initialEmail={loginEmail}
+          title={`Reset ${currentCrm.name} Password`}
+          onSuccess={(resetEmail, message) => {
+            setLoginEmail(resetEmail);
+            setLoginPassword('');
+            showNotification(message);
+          }}
+        />
       </div>
     );
   }
@@ -275,6 +323,17 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
       : null;
 
   const currentModulePage = searchParams.get('tab') || 'dashboard';
+
+  const switchableCrms = CRM_PRODUCTS.filter((c) => {
+    if (customerUser?.jobRole === 'Super Admin') return true;
+    const activePlan = purchasedPlans.find(
+      (p) =>
+        p.crmId === c.id &&
+        p.status === 'Active' &&
+        (!p.endDate || new Date(p.endDate) > new Date()),
+    );
+    return Boolean(activePlan || customerUser?.crmId === c.id);
+  });
 
   useEffect(() => {
     if (
@@ -384,6 +443,23 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
               <span className="hidden sm:inline-block rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-extrabold text-[#5B21B6] border border-purple-200">
                 CLIENT WORKSPACE
               </span>
+              {switchableCrms.length > 1 && (
+                <select
+                  aria-label="Switch CRM Workspace"
+                  value={selectedCrmId}
+                  onChange={(e) => {
+                    const nextCrmId = e.target.value;
+                    navigate(CRM_STANDALONE_PATHS[nextCrmId] || `/crm/${nextCrmId}`);
+                  }}
+                  className="ml-1 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-2.5 py-1 text-xs font-bold text-[#5B21B6] hover:border-[#7C3AED] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
+                >
+                  {switchableCrms.map((crm) => (
+                    <option key={crm.id} value={crm.id}>
+                      {crm.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
@@ -481,6 +557,13 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
 
       {/* Main Workspace Body - Edge-to-Edge Full Screen (Same as Admin Panel) */}
       <div className="flex flex-1 w-full min-h-[calc(100vh-57px)]">
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center p-12 text-xs font-bold text-[#5B21B6]">
+              Loading {currentCrm.name}...
+            </div>
+          }
+        >
         {selectedCrmId === 'catering-crm' && (
           <CateringFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
         )}
@@ -512,6 +595,7 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
         {selectedCrmId === 'bakery-canteen-crm' && (
           <BakeryFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
         )}
+        </Suspense>
       </div>
     </div>
   );

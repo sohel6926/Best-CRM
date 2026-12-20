@@ -68,6 +68,7 @@ import { AdminPlatformCenter } from './AdminPlatformCenter';
 import { AdminClientCrms } from './AdminClientCrms';
 import { CRM_PRODUCTS } from '../../data/content';
 import { useRbac } from '../../context/RbacContext';
+import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 
 const STANDALONE_CRM_URLS: Record<string, string> = {
   'catering-crm': '/catering-crm',
@@ -92,6 +93,7 @@ export function AdminLayout() {
   const [adminEmail, setAdminEmail] = useState('admin@bestcrm.in');
   const [adminPassword, setAdminPassword] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
 
   const setTab = (tab: string) => {
     setSearchParams({ tab });
@@ -187,6 +189,15 @@ export function AdminLayout() {
                 className="w-full rounded-xl border border-[#DDD6FE] px-3.5 py-2.5 text-sm text-[#1E1B4B]"
               />
             </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setForgotModalOpen(true)}
+                className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
+              >
+                Forgot Password?
+              </button>
+            </div>
             <button
               type="submit"
               disabled={loginBusy || isLoading}
@@ -196,6 +207,16 @@ export function AdminLayout() {
             </button>
           </form>
         </div>
+        <ForgotPasswordModal
+          open={forgotModalOpen}
+          onClose={() => setForgotModalOpen(false)}
+          initialEmail={adminEmail}
+          title="Reset Admin Password"
+          onSuccess={(resetEmail) => {
+            setAdminEmail(resetEmail);
+            setAdminPassword('');
+          }}
+        />
       </div>
     );
   }

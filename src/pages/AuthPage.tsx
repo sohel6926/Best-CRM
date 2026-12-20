@@ -16,6 +16,7 @@ import {
 import { apiRequest } from '../lib/api';
 import { CustomerUser, useApp } from '../context/AppContext';
 import { CRM_PRODUCTS } from '../data/content';
+import { ForgotPasswordModal } from '../components/ForgotPasswordModal';
 
 export function AuthPage() {
   const [searchParams] = useSearchParams();
@@ -43,6 +44,7 @@ export function AuthPage() {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [forgotModalOpen, setForgotModalOpen] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -530,6 +532,16 @@ export function AuthPage() {
                 </div>
               </div>
 
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setForgotModalOpen(true)}
+                  className="text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer"
+                >
+                  Forgot Password?
+                </button>
+              </div>
+
               <button
                 type="submit"
                 disabled={loading}
@@ -561,6 +573,18 @@ export function AuthPage() {
           )}
         </div>
       </div>
+
+      <ForgotPasswordModal
+        open={forgotModalOpen}
+        onClose={() => setForgotModalOpen(false)}
+        initialEmail={loginEmail}
+        title="Reset Customer Password"
+        onSuccess={(resetEmail, message) => {
+          setLoginEmail(resetEmail);
+          setLoginPassword('');
+          setInfoMessage(message);
+        }}
+      />
     </div>
   );
 }
