@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../../context/AppContext';
 import { 
   Calendar, Utensils, ShoppingBag, Calculator, Users, 
   Truck, FileText, Sparkles, Building2, ChevronRight, 
@@ -65,6 +66,7 @@ export type CateringSubPage =
 export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isModuleAllowed } = useApp();
   const validTabs: CateringSubPage[] = [
     'dashboard', 'targets', 'events', 'quotes', 'menus', 'photos', 'muhurtham', 'tasting', 'complaints',
     'cooking', 'live', 'dishes', 'inventory', 'grocery', 'purchases', 'vessels', 'safety',
@@ -79,7 +81,7 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
     setMobileMenuOpen(false);
   };
 
-  const navSections = [
+  const rawNavSections = [
     {
       title: 'Overview',
       items: [
@@ -126,6 +128,13 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
       ],
     },
   ];
+
+  const navSections = rawNavSections
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item) => isModuleAllowed(item.id)),
+    }))
+    .filter((sec) => sec.items.length > 0);
 
   const allItems = navSections.flatMap(s => s.items);
   const currentNav = allItems.find(n => n.id === activeSubPage) || allItems[0];

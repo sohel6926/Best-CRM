@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Coffee, Printer, CheckCircle2, Plus, 
   Trash2, DollarSign, ArrowRight, Share2, Sparkles, Clock, Edit3, X
@@ -85,7 +86,7 @@ export const HotelDiningPos: React.FC<{ onNotify?: (msg: string) => void }> = ({
     onNotify?.("KOT deleted!");
   };
 
-  const [activeKots, setActiveKots] = useState<KotOrder[]>([
+  const [activeKots, setActiveKots] = useSyncedCrmState<KotOrder>('hotel-crm', 'dining-pos', [
     {
       id: 'kot-101',
       kotNumber: 'KOT-2026-901',

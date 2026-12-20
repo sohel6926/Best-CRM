@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Calendar, Users, TrendingDown, 
   CheckCircle, Clock, Plus, Share2, Sparkles, ChefHat, Edit3, Trash2, X
@@ -22,7 +23,7 @@ export const HostelMess: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
   const [skippedLunch, setSkippedLunch] = useState<number>(38); // Out for college/office
   const [skippedDinner, setSkippedDinner] = useState<number>(15);
 
-  const [weeklyMenu, setWeeklyMenu] = useState<DayMenu[]>([
+  const [weeklyMenu, setWeeklyMenu] = useSyncedCrmState<DayMenu>('hostel-crm', 'mess', [
     {
       day: 'Monday',
       breakfast: 'Idli, Medu Vada, Sambar & Coconut Chutney + Tea/Coffee',

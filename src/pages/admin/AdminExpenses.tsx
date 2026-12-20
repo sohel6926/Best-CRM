@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../lib/api';
 import { 
   Receipt, Plus, Search, Filter, Download, DollarSign, 
   CheckCircle2, Clock, Calendar, FileText, ArrowDownRight, Tag, Edit3, Trash2, X
@@ -31,56 +32,30 @@ export const AdminExpenses: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [expenses, setExpenses] = useState<ExpenseRecord[]>([
-    {
-      id: 'EXP-901',
-      category: 'Raw Kirana & Mandi',
-      title: 'Begum Bazar Daily Basmati Rice & Masala Spices',
-      amount: 42500,
-      paidBy: 'Mahesh (Procurement)',
-      paymentMethod: 'Bank Transfer',
-      date: '2026-11-28',
-      branch: 'Central Godown (Shamshabad)',
-      receiptAttachment: 'Mandi_Bill_441.pdf',
-      approvalStatus: 'Approved'
-    },
-    {
-      id: 'EXP-902',
-      category: 'Kitchen Utilities & Gas',
-      title: 'Commercial LPG Cylinder Refill (6 Cylinders 19kg)',
-      amount: 11400,
-      paidBy: 'Chef Srinivas',
-      paymentMethod: 'UPI Corporate',
-      date: '2026-11-27',
-      branch: 'Main Kitchen (Madhapur)',
-      receiptAttachment: 'HP_Gas_Receipt.pdf',
-      approvalStatus: 'Approved'
-    },
-    {
-      id: 'EXP-903',
-      category: 'Fuel & Logistics',
-      title: 'Delivery Van Diesel & ORR Toll Fastag Recharge',
-      amount: 6800,
-      paidBy: 'Raju (Fleet Driver)',
-      paymentMethod: 'UPI Corporate',
-      date: '2026-11-27',
-      branch: 'Madhapur Mega Depot',
-      receiptAttachment: 'Fuel_Slip_89.jpg',
-      approvalStatus: 'Approved'
-    },
-    {
-      id: 'EXP-904',
-      category: 'Packaging & Boxes',
-      title: '3-Compartment Biodegradable Meal Trays & Heat Seal Film',
-      amount: 18200,
-      paidBy: 'Imran (Depot Manager)',
-      paymentMethod: 'Bank Transfer',
-      date: '2026-11-26',
-      branch: 'Financial District Hub',
-      receiptAttachment: 'EcoPack_Invoice.pdf',
-      approvalStatus: 'Approved'
-    }
-  ]);
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
+
+  useEffect(() => {
+    void apiRequest<{ expenses: Array<Record<string, unknown>> }>('/api/admin/expenses')
+      .then((res) => {
+        if (Array.isArray(res.expenses)) {
+          setExpenses(
+            res.expenses.map((e) => ({
+              id: String(e.id),
+              category: (e.category as ExpenseRecord['category']) || 'Petty Cash & Misc',
+              title: String(e.title || ''),
+              amount: Number(e.amount || 0),
+              paidBy: 'Admin Desk',
+              paymentMethod: 'UPI Corporate',
+              date: String(e.createdAt || '').slice(0, 10),
+              branch: 'Main Kitchen',
+              receiptAttachment: e.receiptUrl ? String(e.receiptUrl) : undefined,
+              approvalStatus: (e.status as ExpenseRecord['approvalStatus']) || 'Approved',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState<Omit<ExpenseRecord, 'id'>>({
     category: 'Raw Kirana & Mandi',
@@ -124,12 +99,28 @@ export const AdminExpenses: React.FC = () => {
   const handleSaveAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim()) return;
+    const tempId = `EXP-${Math.floor(900 + Math.random() * 100)}`;
     const newExp: ExpenseRecord = {
-      id: `EXP-${Math.floor(900 + Math.random() * 100)}`,
+      id: tempId,
       ...formData,
       amount: Number(formData.amount)
     };
     setExpenses([newExp, ...expenses]);
+    void apiRequest<{ expense: { id: string } }>('/api/admin/expenses', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: formData.title,
+        category: formData.category,
+        amount: Number(formData.amount),
+        eventRef: formData.branch,
+      }),
+    })
+      .then((res) => {
+        if (res.expense?.id) {
+          setExpenses((prev) => prev.map((x) => (x.id === tempId ? { ...x, id: res.expense.id } : x)));
+        }
+      })
+      .catch(() => {});
     setShowModal(false);
     notify(`Expense of ₹${newExp.amount.toLocaleString('en-IN')} logged successfully`);
   };

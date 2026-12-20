@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../../context/AppContext';
 import { 
   Building2, UserCheck, Utensils, Sparkles, FileText, 
   Globe, Landmark, Car, Moon, Package, ChevronRight, Printer,
@@ -48,6 +49,7 @@ export type HotelSubPage =
 export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isModuleAllowed } = useApp();
   const validTabs: HotelSubPage[] = [
     'dashboard', 'targets', 'tape-chart', 'check-in', 'complaints', 'dining-pos', 'housekeeping', 'folio-billing', 
     'channel-manager', 'banquets', 'concierge', 'night-audit', 'inventory',
@@ -76,7 +78,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'shifts', label: 'Staff Shifts', icon: Clock, badge: 'Roster' },
     { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
     { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
-  ];
+  ].filter((item) => isModuleAllowed(item.id));
 
   const currentNav = navigationItems.find(n => n.id === activeSubPage) || navigationItems[0];
 

@@ -3,11 +3,13 @@ import {
   Check,
   Eye,
   EyeOff,
+  History,
   KeyRound,
   Lock,
   Mail,
   Phone,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   User,
@@ -28,6 +30,17 @@ interface EmployeeAccessRecord {
   status: string;
 }
 
+interface ActivityLogEntry {
+  id: string;
+  userName: string;
+  role: string;
+  action: string;
+  entity?: string | null;
+  entityId?: string | null;
+  reason?: string | null;
+  createdAt: string;
+}
+
 interface StaffAccessManagerProps {
   open: boolean;
   onClose: () => void;
@@ -44,7 +57,10 @@ export function StaffAccessManager({
   const modules = getModulesForCrm(crmId);
   const employeeRoles = ALL_17_ROLES.filter((r) => r !== 'Super Admin' && r !== 'Owner');
 
+  const [modalTab, setModalTab] = useState<'credentials' | 'activity'>('credentials');
   const [employees, setEmployees] = useState<EmployeeAccessRecord[]>([]);
+  const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -77,6 +93,24 @@ export function StaffAccessManager({
     };
     void loadEmployees();
   }, [open, crmId]);
+
+  const loadActivityLogs = async () => {
+    setLoadingLogs(true);
+    try {
+      const res = await apiRequest<{ logs: ActivityLogEntry[] }>('/api/customer/activity-logs');
+      setActivityLogs(res.logs || []);
+    } catch {
+      // keep existing logs if backend is offline
+    } finally {
+      setLoadingLogs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (open && modalTab === 'activity') {
+      void loadActivityLogs();
+    }
+  }, [open, modalTab]);
 
   if (!open) return null;
 
@@ -216,6 +250,81 @@ export function StaffAccessManager({
           </div>
         )}
 
+        <div className="mt-4 flex gap-2 border-b border-[#EDE9FE] pb-3">
+          <button
+            type="button"
+            onClick={() => setModalTab('credentials')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              modalTab === 'credentials'
+                ? 'bg-[#5B21B6] text-white'
+                : 'bg-[#FAF8FF] text-[#475569] hover:text-[#1E1B4B]'
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            <span>Employee Credentials</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalTab('activity')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              modalTab === 'activity'
+                ? 'bg-[#5B21B6] text-white'
+                : 'bg-[#FAF8FF] text-[#475569] hover:text-[#1E1B4B]'
+            }`}
+          >
+            <History className="h-3.5 w-3.5" />
+            <span>Activity History</span>
+          </button>
+        </div>
+
+        {modalTab === 'activity' ? (
+          <div className="mt-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-[#64748B]">
+                Read-only audit trail of actions performed by you and your employees.
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadActivityLogs()}
+                disabled={loadingLogs}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-white px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#FAF8FF]"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingLogs ? 'animate-spin' : ''}`} />
+                <span>{loadingLogs ? 'Refreshing...' : 'Refresh'}</span>
+              </button>
+            </div>
+
+            {activityLogs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#DDD6FE] bg-[#FAF8FF] p-8 text-center text-xs text-[#64748B]">
+                No activity history recorded yet for this workspace.
+              </div>
+            ) : (
+              <div className="max-h-[420px] overflow-y-auto space-y-2 pr-1">
+                {activityLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-[#1E1B4B]">
+                        {log.userName}{' '}
+                        <span className="font-semibold text-[#5B21B6]">({log.role})</span>
+                      </p>
+                      <p className="text-[#475569] mt-0.5">
+                        {log.action}
+                        {log.entity ? ` • ${log.entity}` : ''}
+                        {log.reason ? ` — ${log.reason}` : ''}
+                      </p>
+                    </div>
+                    <span className="text-[11px] text-[#64748B] shrink-0">
+                      {String(log.createdAt || '').slice(0, 16).replace('T', ' ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Create Form */}
           <form onSubmit={handleCreateEmployee} className="lg:col-span-6 space-y-4">
@@ -429,6 +538,7 @@ export function StaffAccessManager({
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

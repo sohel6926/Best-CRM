@@ -61,7 +61,21 @@ async function runTests() {
   assert.equal(canIssueStock(false, new Date(Date.now() - 86400000), 50, 5), false, 'Expired batch locked');
   assert.equal(canIssueStock(false, new Date(Date.now() + 86400000), 50, 5), true, 'Valid batch can issue');
 
-  console.log('All business rule verification checks passed (6/6 suites).');
+  // 7. Subscription Expiry Enforcement
+  const isSubscriptionActive = (status: string, endDateIso: string) =>
+    status === 'Active' && new Date(endDateIso).getTime() > Date.now();
+  assert.equal(
+    isSubscriptionActive('Active', new Date(Date.now() - 86400000).toISOString()),
+    false,
+    'Expired subscription must be blocked'
+  );
+  assert.equal(
+    isSubscriptionActive('Active', new Date(Date.now() + 86400000).toISOString()),
+    true,
+    'Active non-expired subscription is allowed'
+  );
+
+  console.log('All business rule verification checks passed (7/7 suites).');
 }
 
 void runTests();

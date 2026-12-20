@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Plus, Trash2, Edit3, CheckCircle, 
   Sparkles, DollarSign, ChefHat, Eye, Download, Copy, Search, X
@@ -30,7 +31,7 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   // Master Items Library
-  const [items, setItems] = useState<MenuItem[]>([
+  const [items, setItems] = useSyncedCrmState<MenuItem>('catering-crm', 'menus', [
     { id: '1', name: 'Paneer Tikka Angara', category: 'Starters', cuisine: 'North Indian', diet: 'Veg', approxCostPerPlate: 32 },
     { id: '2', name: 'Chicken Malai Tikka', category: 'Starters', cuisine: 'Mughlai', diet: 'Non-Veg', approxCostPerPlate: 48 },
     { id: '3', name: 'Hara Bhara Kebab', category: 'Starters', cuisine: 'North Indian', diet: 'Veg', approxCostPerPlate: 18 },
@@ -117,7 +118,7 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   };
 
   // Pre-configured packages
-  const [packages, setPackages] = useState<MenuPackage[]>([
+  const [packages, setPackages] = useSyncedCrmState<MenuPackage>('catering-crm', 'menus-packages', [
     {
       id: 'pkg-1',
       name: 'Silver Classic Feast',

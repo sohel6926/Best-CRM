@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, CheckCircle2, Clock, MapPin, Phone, 
   Share2, Printer, Search, ShieldCheck, AlertCircle, Package, Plus, Edit3, Trash2, X
@@ -94,7 +95,7 @@ const INITIAL_CORRIDORS: CorridorDispatch[] = [
 ];
 
 export const LunchDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [corridors, setCorridors] = useState<CorridorDispatch[]>(INITIAL_CORRIDORS);
+  const [corridors, setCorridors] = useSyncedCrmState<CorridorDispatch>('lunch-box-crm', 'dispatch', INITIAL_CORRIDORS);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingCorridor, setEditingCorridor] = useState<CorridorDispatch | null>(null);
   const [deleteCorridorId, setDeleteCorridorId] = useState<string | null>(null);

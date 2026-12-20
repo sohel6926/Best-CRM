@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Calculator, PieChart, TrendingUp, AlertCircle, 
   CheckCircle, ArrowUpRight, DollarSign, Sliders, ShieldCheck,
@@ -58,7 +59,7 @@ const DEFAULT_PRESETS: CostPreset[] = [
 ];
 
 export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [presets, setPresets] = useState<CostPreset[]>(DEFAULT_PRESETS);
+  const [presets, setPresets] = useSyncedCrmState<CostPreset>('catering-crm', 'costing', DEFAULT_PRESETS);
   const [plates, setPlates] = useState<number>(500);
   const [quotedRatePerPlate, setQuotedRatePerPlate] = useState<number>(850);
 

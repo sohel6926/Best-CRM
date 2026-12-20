@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { Receipt, Plus, Edit3, Trash2, X } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 
@@ -13,7 +14,7 @@ interface TiffinTokenBill {
 }
 
 export const TiffinCounterPos: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [bills, setBills] = useState<TiffinTokenBill[]>([
+  const [bills, setBills] = useSyncedCrmState<TiffinTokenBill>('lunch-box-crm', 'counter-pos', [
     { id: 'TKN-101', tokenNo: '#401', orderType: 'Dine-In', items: '2x Ghee Idli, 1x Mysore Bonda', amount: 165, paymentMode: 'UPI', status: 'Served' },
     { id: 'TKN-102', tokenNo: '#402', orderType: 'Parcel', items: '2x Masala Dosa, 1x Pesarattu', amount: 240, paymentMode: 'Cash', status: 'Preparing' },
     { id: 'TKN-103', tokenNo: '#403', orderType: 'Dine-In', items: '1x Mini Tiffin Combo, 2x Filter Coffee', amount: 190, paymentMode: 'UPI', status: 'Served' },

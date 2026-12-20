@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Sparkles, Calendar, CheckCircle2, Star, Clock, 
   UserCheck, ThumbsUp, MessageSquare, Plus, FileCheck,
@@ -21,7 +22,7 @@ interface TastingSession {
 }
 
 export const CateringTasting: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [sessions, setSessions] = useState<TastingSession[]>([
+  const [sessions, setSessions] = useSyncedCrmState<TastingSession>('catering-crm', 'tasting', [
     {
       id: 't-1',
       clientName: 'Sunil Verma & Family',

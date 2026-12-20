@@ -74,6 +74,7 @@ interface AppContextValue {
   selectedCrm: CrmProduct;
   customerUser: CustomerUser | null;
   isCustomerLoggedIn: boolean;
+  isModuleAllowed: (moduleKey: string) => boolean;
   authLoading: boolean;
   purchasedPlans: PurchasedPlan[];
   addPurchasedPlan: (plan: Omit<PurchasedPlan, 'id' | 'startDate' | 'endDate' | 'durationLabel' | 'status'>) => void;
@@ -284,6 +285,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const openCrmModal = (crm: CrmProduct) => setActiveCrmModal(crm);
   const closeCrmModal = () => setActiveCrmModal(null);
 
+  const isModuleAllowed = (moduleKey: string): boolean => {
+    if (!customerUser) return true;
+    if (customerUser.jobRole === 'Owner' || customerUser.jobRole === 'Super Admin') {
+      return true;
+    }
+    if (!Array.isArray(customerUser.allowedModules) || customerUser.allowedModules.length === 0) {
+      return true;
+    }
+    return customerUser.allowedModules.includes('all') || customerUser.allowedModules.includes(moduleKey);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -294,6 +306,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         selectedCrm,
         customerUser,
         isCustomerLoggedIn: Boolean(customerUser),
+        isModuleAllowed,
         authLoading,
         purchasedPlans,
         addPurchasedPlan,

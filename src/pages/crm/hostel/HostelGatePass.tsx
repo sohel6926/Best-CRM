@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShieldAlert, Clock, CheckCircle2, XCircle, AlertTriangle, 
   Search, Phone, Calendar, ArrowRight, UserCheck, MessageSquare, Plus, Edit3, Trash2, X
@@ -20,7 +21,7 @@ interface GatePassEntry {
 }
 
 export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [entries, setEntries] = useState<GatePassEntry[]>([
+  const [entries, setEntries] = useSyncedCrmState<GatePassEntry>('hostel-crm', 'gate-pass', [
     {
       id: 'gp-101',
       residentName: 'Rohan Sharma',

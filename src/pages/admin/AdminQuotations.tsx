@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   FileText, Plus, Search, Filter, Send, Download, 
   CheckCircle2, Clock, XCircle, ArrowRight, DollarSign, Calculator, Eye, Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../components/PaginatedTable';
+import { apiRequest } from '../../lib/api';
 
 interface QuotationRecord {
   id: string;
@@ -37,56 +38,36 @@ export const AdminQuotations: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [quotes, setQuotes] = useState<QuotationRecord[]>([
-    {
-      id: 'QT-2026-108',
-      clientName: 'Srikanth & Deepthi Wedding',
-      phone: '+91 98490 22334',
-      businessOrEvent: 'Grand Reception (N Convention, Madhapur)',
-      dateCreated: '2026-11-26',
-      validUntil: '2026-12-05',
-      itemsOrScope: 'Royal Telugu Buffet (18 Items + 4 Live Counters + Desserts)',
-      totalGuestsOrUnits: 1600,
-      ratePerUnit: 550,
-      subtotal: 880000,
-      gstAmount: 44000,
-      totalQuoteAmount: 924000,
-      estimatedMarginPercent: 38.5,
-      status: 'Accepted'
-    },
-    {
-      id: 'QT-2026-109',
-      clientName: 'Wipro Technologies (Annual Corporate Gala)',
-      phone: '+91 97011 88776',
-      businessOrEvent: 'Corporate Dinner & Cocktail (300 Pax)',
-      dateCreated: '2026-11-27',
-      validUntil: '2026-12-07',
-      itemsOrScope: 'Executive Pan-Asian & Hyderabadi Fusion (Live Chaat + Biryani)',
-      totalGuestsOrUnits: 300,
-      ratePerUnit: 750,
-      subtotal: 225000,
-      gstAmount: 11250,
-      totalQuoteAmount: 236250,
-      estimatedMarginPercent: 42.0,
-      status: 'Sent'
-    },
-    {
-      id: 'QT-2026-110',
-      clientName: 'Dr. Anand Rao (Housewarming Lunch)',
-      phone: '+91 94401 22890',
-      businessOrEvent: 'Gruhapravesam Feast (Kokapet Villa)',
-      dateCreated: '2026-11-28',
-      validUntil: '2026-12-08',
-      itemsOrScope: 'Traditional Plantain Leaf Bhojanam (14 Items)',
-      totalGuestsOrUnits: 250,
-      ratePerUnit: 420,
-      subtotal: 105000,
-      gstAmount: 5250,
-      totalQuoteAmount: 110250,
-      estimatedMarginPercent: 40.0,
-      status: 'Draft'
-    }
-  ]);
+  const [quotes, setQuotes] = useState<QuotationRecord[]>([]);
+
+  useEffect(() => {
+    void apiRequest<{ quotations: Array<Record<string, unknown>> }>('/api/admin/quotations')
+      .then((res) => {
+        if (Array.isArray(res.quotations)) {
+          setQuotes(
+            res.quotations.map((q) => ({
+              id: String(q.code || q.id),
+              clientName: String(q.clientName || ''),
+              phone: String(q.phone || ''),
+              businessOrEvent: String(q.businessOrEvent || ''),
+              dateCreated: String(q.createdAt || '').slice(0, 10),
+              validUntil: String(q.validUntil || '').slice(0, 10),
+              itemsOrScope: String(q.itemsOrScope || ''),
+              totalGuestsOrUnits: Number(q.totalGuestsOrUnits || 0),
+              ratePerUnit: Number(q.ratePerUnit || 0),
+              subtotal: Number(q.subtotal || 0),
+              gstAmount: Number(q.gstAmount || 0),
+              totalQuoteAmount: Number(q.totalQuoteAmount || 0),
+              estimatedMarginPercent: Number(q.estimatedMarginPercent || 0),
+              version: Number(q.version || 1),
+              acceptedMeta: q.acceptedMeta ? String(q.acceptedMeta) : undefined,
+              status: (q.status as QuotationRecord['status']) || 'Draft',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState<Omit<QuotationRecord, 'id' | 'subtotal' | 'gstAmount' | 'totalQuoteAmount'>>({
     clientName: '',
@@ -138,14 +119,35 @@ export const AdminQuotations: React.FC = () => {
     if (!formData.clientName.trim()) return;
     const subtotal = formData.totalGuestsOrUnits * formData.ratePerUnit;
     const gstAmount = Math.round(subtotal * 0.05);
+    const tempId = `QT-2026-${Math.floor(100 + Math.random() * 900)}`;
     const newQ: QuotationRecord = {
-      id: `QT-2026-${Math.floor(100 + Math.random() * 900)}`,
+      id: tempId,
       ...formData,
       subtotal,
       gstAmount,
       totalQuoteAmount: subtotal + gstAmount
     };
     setQuotes([newQ, ...quotes]);
+    void apiRequest<{ quotation: { id: string; code: string } }>('/api/admin/quotations', {
+      method: 'POST',
+      body: JSON.stringify({
+        clientName: formData.clientName,
+        phone: formData.phone,
+        businessOrEvent: formData.businessOrEvent,
+        itemsOrScope: formData.itemsOrScope,
+        totalGuestsOrUnits: Number(formData.totalGuestsOrUnits),
+        ratePerUnit: Number(formData.ratePerUnit),
+        estimatedMarginPercent: Number(formData.estimatedMarginPercent),
+      }),
+    })
+      .then((res) => {
+        if (res.quotation?.code) {
+          setQuotes((prev) =>
+            prev.map((q) => (q.id === tempId ? { ...q, id: res.quotation.code } : q))
+          );
+        }
+      })
+      .catch(() => {});
     setShowModal(false);
     notify(`Quotation ${newQ.id} created for ${newQ.clientName}`);
   };

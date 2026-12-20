@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShieldCheck, AlertCircle, CheckCircle2, Clock, 
   FileText, Download, DollarSign, ArrowRight, Printer,
@@ -23,7 +24,7 @@ interface DepositCheckout {
 }
 
 export const HostelDeposits: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [checkouts, setCheckouts] = useState<DepositCheckout[]>([
+  const [checkouts, setCheckouts] = useSyncedCrmState<DepositCheckout>('hostel-crm', 'deposits', [
     {
       id: 'dep-1',
       residentName: 'Saurabh Jha',

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   FileText, Plus, Search, Share2, Printer, 
   CheckCircle2, Clock, Calculator, ArrowRight, UserCheck, Calendar,
@@ -96,7 +97,7 @@ const INITIAL_QUOTES: CateringQuote[] = [
 ];
 
 export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [quotes, setQuotes] = useState<CateringQuote[]>(INITIAL_QUOTES);
+  const [quotes, setQuotes] = useSyncedCrmState<CateringQuote>('catering-crm', 'quotes', INITIAL_QUOTES);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [showCreateModal, setShowCreateModal] = useState(false);

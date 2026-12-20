@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Calendar as CalendarIcon, Sparkles, Moon, Sun, 
   CheckCircle2, AlertTriangle, Clock, Flame,
@@ -60,7 +61,7 @@ const INITIAL_DATES: MuhurthamDate[] = [
 ];
 
 export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [dates, setDates] = useState<MuhurthamDate[]>(INITIAL_DATES);
+  const [dates, setDates] = useSyncedCrmState<MuhurthamDate>('catering-crm', 'muhurtham', INITIAL_DATES);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingDate, setEditingDate] = useState<MuhurthamDate | null>(null);
   const [deleteDateId, setDeleteDateId] = useState<string | null>(null);

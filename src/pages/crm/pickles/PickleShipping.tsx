@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, Printer, Share2, Search, CheckCircle2, 
   MapPin, Clock, AlertTriangle, ShieldCheck, Plus, Edit3, Trash2, X
@@ -18,7 +19,7 @@ interface PickleShipment {
 }
 
 export const PickleShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [shipments, setShipments] = useState<PickleShipment[]>([
+  const [shipments, setShipments] = useSyncedCrmState<PickleShipment>('pickles-sales-crm', 'shipping', [
     {
       id: 'shp-1',
       awbNumber: 'DEL-FRG-99210',

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../lib/api';
 import { 
   BookOpen, TrendingUp, TrendingDown, DollarSign, Download, 
   Calendar, Building2, CheckCircle2, ArrowUpRight, ArrowDownRight, Layers, Plus, Edit3, Trash2, X
@@ -23,13 +24,26 @@ export const AdminLedger: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [cashbookEntries, setCashbookEntries] = useState<CashbookEntry[]>([
-    { id: 'TX-801', date: '2026-11-28', description: 'Advance 50% Srikanth Grand Wedding Catering', account: 'HDFC Corporate A/C', type: 'INFLOW', amount: 440000 },
-    { id: 'TX-802', date: '2026-11-28', description: 'Begum Bazar Mandi Basmati Rice Settlement', account: 'ICICI Current A/C', type: 'OUTFLOW', amount: 42500 },
-    { id: 'TX-803', date: '2026-11-27', description: 'Monthly Corporate Lunch Box Subscriptions (112 Dabbas)', account: 'Razorpay Escrow', type: 'INFLOW', amount: 268800 },
-    { id: 'TX-804', date: '2026-11-27', description: 'Commercial LPG Cylinder Gas Refills (6 Units)', account: 'HDFC Corporate A/C', type: 'OUTFLOW', amount: 11400 },
-    { id: 'TX-805', date: '2026-11-26', description: 'Ratnadeep Supermarket Wholesale Podi Settlement', account: 'ICICI Current A/C', type: 'INFLOW', amount: 82425 }
-  ]);
+  const [cashbookEntries, setCashbookEntries] = useState<CashbookEntry[]>([]);
+
+  useEffect(() => {
+    void apiRequest<{ ledgerEntries: Array<Record<string, unknown>> }>('/api/admin/ledger')
+      .then((res) => {
+        if (Array.isArray(res.ledgerEntries)) {
+          setCashbookEntries(
+            res.ledgerEntries.map((l) => ({
+              id: String(l.id),
+              date: String(l.createdAt || '').slice(0, 10),
+              description: `${String(l.party || '')} — ${String(l.category || '')}`,
+              account: String(l.mode || 'UPI'),
+              type: l.type === 'Debit' ? 'OUTFLOW' : 'INFLOW',
+              amount: Number(l.amount || 0),
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingEntry, setEditingEntry] = useState<CashbookEntry | null>(null);
@@ -68,12 +82,31 @@ export const AdminLedger: React.FC = () => {
   const handleSaveAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.description.trim()) return;
+    const tempId = `TX-${Math.floor(800 + Math.random() * 100)}`;
     const newEntry: CashbookEntry = {
-      id: `TX-${Math.floor(800 + Math.random() * 100)}`,
+      id: tempId,
       ...formData,
       amount: Number(formData.amount)
     };
     setCashbookEntries([newEntry, ...cashbookEntries]);
+    void apiRequest<{ ledgerEntry: { id: string } }>('/api/admin/ledger', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: formData.type === 'OUTFLOW' ? 'Debit' : 'Credit',
+        party: formData.description,
+        category: formData.account,
+        amount: Number(formData.amount),
+        mode: formData.account,
+      }),
+    })
+      .then((res) => {
+        if (res.ledgerEntry?.id) {
+          setCashbookEntries((prev) =>
+            prev.map((x) => (x.id === tempId ? { ...x, id: res.ledgerEntry.id } : x))
+          );
+        }
+      })
+      .catch(() => {});
     setShowAddModal(false);
     notify(`Cashbook transaction ${newEntry.id} recorded!`);
   };

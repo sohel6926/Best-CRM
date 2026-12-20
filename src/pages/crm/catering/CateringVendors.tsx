@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Building2, Phone, MapPin, DollarSign, ArrowUpRight, 
   CheckCircle, Plus, Search, FileText, ShoppingCart,
@@ -19,7 +20,7 @@ interface MandiVendor {
 }
 
 export const CateringVendors: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [vendors, setVendors] = useState<MandiVendor[]>([
+  const [vendors, setVendors] = useSyncedCrmState<MandiVendor>('catering-crm', 'vendors', [
     {
       id: 'v-1',
       name: 'Vikas Mandi Trading Co.',

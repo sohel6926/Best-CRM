@@ -4,6 +4,7 @@ import {
   CreditCard, CheckCircle2, XCircle, Clock, Globe, ArrowRight, Tag, Download, Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 interface BookingRecord {
   id: string;
@@ -41,8 +42,10 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
     onNotify?.("Reservation cancelled and removed!");
   };
 
-  // Initial Bookings Data
-  const [bookings, setBookings] = useState<BookingRecord[]>([
+  const [bookings, setBookings] = useSyncedCrmState<BookingRecord>(
+    'hotel-crm',
+    'reservations',
+    [
     {
       id: 'RES-8901',
       guestName: 'Vikram & Meera Singhania',

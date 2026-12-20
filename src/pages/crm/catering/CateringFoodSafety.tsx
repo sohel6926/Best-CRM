@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShieldCheck, AlertTriangle, CheckCircle2, Thermometer, 
   Droplets, FileCheck, Check, Sparkles,
@@ -71,7 +72,7 @@ const INITIAL_AUDITS: AuditItem[] = [
 ];
 
 export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [audits, setAudits] = useState<AuditItem[]>(INITIAL_AUDITS);
+  const [audits, setAudits] = useSyncedCrmState<AuditItem>('catering-crm', 'food-safety', INITIAL_AUDITS);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingAudit, setEditingAudit] = useState<AuditItem | null>(null);
   const [deleteAuditId, setDeleteAuditId] = useState<string | null>(null);

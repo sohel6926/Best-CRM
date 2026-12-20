@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Smile, Frown, Star, MessageSquare, AlertCircle, 
   CheckCircle2, RefreshCw, ThumbsUp, Send, HeartHandshake, Plus, Edit3, Trash2, X
@@ -17,7 +18,7 @@ interface FeedbackTicket {
 }
 
 export const LunchFeedback: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [feedbacks, setFeedbacks] = useState<FeedbackTicket[]>([
+  const [feedbacks, setFeedbacks] = useSyncedCrmState<FeedbackTicket>('lunch-box-crm', 'feedback', [
     {
       id: 'FB-901',
       subscriber: 'Saurabh Nair',

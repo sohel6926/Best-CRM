@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, Search, Filter, Plus, Phone, MapPin, 
   CreditCard, Calendar, CheckCircle2, MessageSquare, ExternalLink, Edit3, Trash2, X
@@ -22,7 +23,7 @@ export const LunchSubscribers: React.FC<{ onNotify?: (msg: string) => void }> = 
   const [searchTerm, setSearchTerm] = useState('');
   const [dietFilter, setDietFilter] = useState('ALL');
 
-  const [subscribers, setSubscribers] = useState<Subscriber[]>([
+  const [subscribers, setSubscribers] = useSyncedCrmState<Subscriber>('lunch-box-crm', 'subscribers', [
     {
       id: 'SUB-401',
       name: 'Dr. Srinivas Rao',

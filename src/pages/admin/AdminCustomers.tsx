@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Users, Search, Plus, Filter, Phone, Mail, 
   Building2, Calendar, Star, DollarSign, Download, MessageSquare, ArrowUpRight, Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../components/PaginatedTable';
+import { apiRequest } from '../../lib/api';
 
 interface CustomerProfile {
   id: string;
@@ -40,63 +41,38 @@ export const AdminCustomers: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [customers, setCustomers] = useState<CustomerProfile[]>([
-    {
-      id: 'CUST-1001',
-      name: 'M. Varma & Family',
-      businessOrFamily: 'Varma Jewellers & Real Estate',
-      phone: '+91 98490 22334',
-      email: 'mvarma@hyderabadholdings.com',
-      city: 'Hyderabad (Jubilee Hills)',
-      tier: 'VIP Client',
-      totalSpend: 1450000,
-      totalOrders: 4,
-      lastActive: '2026-11-20',
-      gstin: '36AAACV1234F1Z0',
-      primaryService: 'Catering Weddings'
-    },
-    {
-      id: 'CUST-1002',
-      name: 'Infosys Facility Desk (Raju K.)',
-      businessOrFamily: 'Infosys SEZ Pocharam',
-      phone: '+91 98881 44556',
-      email: 'facility.hyd@infosys.com',
-      city: 'Hyderabad (Pocharam)',
-      tier: 'Corporate',
-      totalSpend: 620000,
-      totalOrders: 18,
-      lastActive: '2026-11-28',
-      gstin: '36AABCI9988G1ZQ',
-      primaryService: 'Daily Lunch Boxes'
-    },
-    {
-      id: 'CUST-1003',
-      name: 'Dr. Rahul & Sneha',
-      businessOrFamily: 'AIG Hospitals Cardiology',
-      phone: '+91 97001 22889',
-      email: 'rahul.sneha@aig.org',
-      city: 'Hyderabad (Gachibowli)',
-      tier: 'Frequent',
-      totalSpend: 185000,
-      totalOrders: 2,
-      lastActive: '2026-11-15',
-      primaryService: 'Hotel Corporate Stays'
-    },
-    {
-      id: 'CUST-1004',
-      name: 'Ratnadeep Supermarkets (Regional Hub)',
-      businessOrFamily: 'Ratnadeep Retail Pvt Ltd',
-      phone: '+91 98480 99812',
-      email: 'procurement.fmcg@ratnadeep.in',
-      city: 'Hyderabad (Madhapur)',
-      tier: 'VIP Client',
-      totalSpend: 980000,
-      totalOrders: 12,
-      lastActive: '2026-11-25',
-      gstin: '36AAACR5566K1ZU',
-      primaryService: 'Podi / Pickles B2B'
-    }
-  ]);
+  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+
+  useEffect(() => {
+    void apiRequest<{ customers: Array<Record<string, unknown>> }>('/api/admin/customers')
+      .then((res) => {
+        if (Array.isArray(res.customers)) {
+          setCustomers(
+            res.customers.map((c) => ({
+              id: String(c.id),
+              name: String(c.name || ''),
+              businessOrFamily: String(c.businessOrFamily || ''),
+              phone: String(c.phone || ''),
+              secondaryPhone: c.secondaryPhone ? String(c.secondaryPhone) : undefined,
+              email: String(c.email || ''),
+              city: String(c.city || ''),
+              tier: (c.tier as CustomerProfile['tier']) || 'Standard',
+              totalSpend: Number(c.totalSpend || 0),
+              totalOrders: Number(c.totalOrders || 0),
+              lastActive: String(c.updatedAt || '').slice(0, 10),
+              gstin: c.gstin ? String(c.gstin) : undefined,
+              creditLimit: Number(c.creditLimit || 100000),
+              creditDays: Number(c.creditDays || 15),
+              blacklisted: Boolean(c.blacklisted),
+              marketingConsent: Boolean(c.marketingConsent ?? true),
+              referredBy: c.referredBy ? String(c.referredBy) : undefined,
+              primaryService: (c.primaryService as CustomerProfile['primaryService']) || 'Catering Weddings',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -146,8 +122,9 @@ export const AdminCustomers: React.FC = () => {
   const handleSaveAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) return;
+    const tempId = `CUST-${Date.now().toString().slice(-4)}`;
     const newC: CustomerProfile = {
-      id: `CUST-${Date.now().toString().slice(-4)}`,
+      id: tempId,
       name: formData.name,
       businessOrFamily: formData.businessOrFamily,
       phone: formData.phone,
@@ -161,6 +138,25 @@ export const AdminCustomers: React.FC = () => {
       primaryService: formData.primaryService
     };
     setCustomers([newC, ...customers]);
+    void apiRequest<{ customer: { id: string } }>('/api/admin/customers', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: newC.name,
+        businessOrFamily: newC.businessOrFamily || newC.name,
+        phone: newC.phone,
+        email: newC.email,
+        city: newC.city,
+        tier: newC.tier === 'VIP Client' ? 'VIP' : newC.tier === 'Corporate' ? 'Gold' : 'Standard',
+        gstin: newC.gstin,
+        primaryService: newC.primaryService,
+      }),
+    })
+      .then((res) => {
+        if (res.customer?.id) {
+          setCustomers((prev) => prev.map((c) => (c.id === tempId ? { ...c, id: res.customer.id } : c)));
+        }
+      })
+      .catch(() => {});
     setShowModal(false);
     notify(`New customer profile added for ${newC.name}`);
   };
@@ -181,6 +177,18 @@ export const AdminCustomers: React.FC = () => {
       totalSpend: Number(formData.totalSpend),
       totalOrders: Number(formData.totalOrders)
     } : c));
+    void apiRequest(`/api/admin/customers/${encodeURIComponent(editingCustomer.id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        name: formData.name,
+        businessOrFamily: formData.businessOrFamily,
+        phone: formData.phone,
+        email: formData.email,
+        city: formData.city,
+        gstin: formData.gstin || undefined,
+        primaryService: formData.primaryService,
+      }),
+    }).catch(() => {});
     setEditingCustomer(null);
     notify(`Customer profile for ${formData.name} updated successfully`);
   };
@@ -189,6 +197,9 @@ export const AdminCustomers: React.FC = () => {
     if (!deleteCustomerId) return;
     const target = customers.find(c => c.id === deleteCustomerId);
     setCustomers(customers.filter(c => c.id !== deleteCustomerId));
+    void apiRequest(`/api/admin/customers/${encodeURIComponent(deleteCustomerId)}`, {
+      method: 'DELETE',
+    }).catch(() => {});
     setDeleteCustomerId(null);
     notify(`Customer ${target?.name || deleteCustomerId} removed from directory.`);
   };

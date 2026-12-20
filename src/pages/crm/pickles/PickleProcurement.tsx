@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShoppingBag, Truck, MapPin, DollarSign, CheckCircle2, 
   Plus, Search, AlertCircle, TrendingUp, Droplets, Edit3, Trash2, X
@@ -18,7 +19,7 @@ interface HarvestBatch {
 }
 
 export const PickleProcurement: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [procurements, setProcurements] = useState<HarvestBatch[]>([
+  const [procurements, setProcurements] = useSyncedCrmState<HarvestBatch>('pickles-sales-crm', 'procurement', [
     {
       id: 'harv-1',
       cropName: 'Raw Sour Mangoes (Kachha Aam)',

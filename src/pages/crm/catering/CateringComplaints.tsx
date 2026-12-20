@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   AlertCircle, CheckCircle2, Clock, MessageSquare, 
   Search, Plus, User, Phone, Eye, ShieldAlert, Sparkles,
@@ -80,7 +81,7 @@ const INITIAL_COMPLAINTS: ComplaintTicket[] = [
 ];
 
 export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [tickets, setTickets] = useState<ComplaintTicket[]>(INITIAL_COMPLAINTS);
+  const [tickets, setTickets] = useSyncedCrmState<ComplaintTicket>('catering-crm', 'complaints', INITIAL_COMPLAINTS);
   const [filterSeverity, setFilterSeverity] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTicket, setSelectedTicket] = useState<ComplaintTicket | null>(null);

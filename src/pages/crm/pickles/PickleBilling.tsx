@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   FileText, CheckCircle2, Search, Plus, Download, 
   Printer, ArrowRight, ShieldCheck, AlertCircle, Building2, Edit3, Trash2, X
@@ -22,7 +23,7 @@ interface PickleInvoice {
 export const PickleBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const [invoices, setInvoices] = useState<PickleInvoice[]>([
+  const [invoices, setInvoices] = useSyncedCrmState<PickleInvoice>('pickles-sales-crm', 'billing', [
     {
       id: 'INV-PKL-901',
       distributorName: 'Balaji Super Bazaar (Dilsukhnagar)',

@@ -5,6 +5,7 @@ import {
   Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 export interface CuringJaadi {
   id: string;
@@ -81,20 +82,11 @@ const INITIAL_JAADIS: CuringJaadi[] = [
 ];
 
 export const PickleCuring: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [jaadis, setJaadis] = useState<CuringJaadi[]>(() => {
-    try {
-      const saved = localStorage.getItem('bestcrm_pickle_curing');
-      return saved ? JSON.parse(saved) : INITIAL_JAADIS;
-    } catch {
-      return INITIAL_JAADIS;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('bestcrm_pickle_curing', JSON.stringify(jaadis));
-    } catch {}
-  }, [jaadis]);
+  const [jaadis, setJaadis] = useSyncedCrmState<CuringJaadi>(
+    'pickles-sales-crm',
+    'curing',
+    INITIAL_JAADIS
+  );
 
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editingJaadi, setEditingJaadi] = useState<CuringJaadi | null>(null);

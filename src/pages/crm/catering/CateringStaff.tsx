@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, UserPlus, Clock, CheckCircle, AlertTriangle, 
   Phone, Calendar, Award, Banknote, ShieldCheck, ChevronRight,
@@ -21,7 +22,7 @@ export const CateringStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   const [guestCount, setGuestCount] = useState(600);
   const [serviceRatio, setServiceRatio] = useState(25); // 1 server per 25 guests
 
-  const [staffList, setStaffList] = useState<StaffMember[]>([
+  const [staffList, setStaffList] = useSyncedCrmState<StaffMember>('catering-crm', 'staff', [
     { id: 'st-1', name: 'Master Chef Ramzan Ali', role: 'Head Chef (Ustaad)', phone: '+91 98210 44102', dailyBhatta: 3500, advancePaid: 1500, status: 'Confirmed', assignedEvent: 'Verma Royal Wedding' },
     { id: 'st-2', name: 'Kishore Halwai (Bengali Sweets)', role: 'Halwai / Sweet Master', phone: '+91 98451 22901', dailyBhatta: 2800, advancePaid: 1000, status: 'Confirmed', assignedEvent: 'Verma Royal Wedding' },
     { id: 'st-3', name: 'Munna Bhai Tandoor', role: 'Tandoor Karigar', phone: '+91 97112 00412', dailyBhatta: 1800, advancePaid: 500, status: 'Confirmed', assignedEvent: 'Verma Royal Wedding' },

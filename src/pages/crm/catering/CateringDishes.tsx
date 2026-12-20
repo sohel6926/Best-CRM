@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   BookOpen, Search, Plus, Sparkles, ChefHat, 
   Utensils, Clock, Flame, CheckCircle2, ChevronRight, Eye,
@@ -101,7 +102,7 @@ const RECIPE_DATABASE: DishRecipe[] = [
 ];
 
 export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [recipes, setRecipes] = useState<DishRecipe[]>(RECIPE_DATABASE);
+  const [recipes, setRecipes] = useSyncedCrmState<DishRecipe>('catering-crm', 'dishes', RECIPE_DATABASE);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeRecipe, setActiveRecipe] = useState<DishRecipe | null>(null);

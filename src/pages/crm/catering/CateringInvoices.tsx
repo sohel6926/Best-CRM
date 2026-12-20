@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   FileText, Download, Printer, CheckCircle, Clock, 
   Send, QrCode, AlertCircle, Percent, DollarSign, Share2,
@@ -21,7 +22,7 @@ interface MilestoneInvoice {
 }
 
 export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [invoices, setInvoices] = useState<MilestoneInvoice[]>([
+  const [invoices, setInvoices] = useSyncedCrmState<MilestoneInvoice>('catering-crm', 'invoices', [
     {
       id: 'inv-1',
       invoiceNumber: 'INV-CAT-2026-081',

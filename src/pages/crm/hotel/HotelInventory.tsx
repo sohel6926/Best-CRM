@@ -4,6 +4,8 @@ import {
   Search, RefreshCw, ShoppingCart, ArrowRight, Edit3, Trash2
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { StockMovementModal } from '../../../components/StockMovementModal';
 
 interface InventoryItem {
   id: string;
@@ -27,9 +29,14 @@ const INITIAL_HOTEL_ITEMS: InventoryItem[] = [
 ];
 
 export const HotelInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [items, setItems] = useState<InventoryItem[]>(INITIAL_HOTEL_ITEMS);
+  const [items, setItems] = useSyncedCrmState<InventoryItem>(
+    'hotel-crm',
+    'inventory',
+    INITIAL_HOTEL_ITEMS
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showMovementModal, setShowMovementModal] = useState(false);
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
 
   const [formItem, setFormItem] = useState({
@@ -110,6 +117,31 @@ export const HotelInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
+      <StockMovementModal
+        open={showMovementModal}
+        onClose={() => setShowMovementModal(false)}
+        items={items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          currentStock: i.inStock,
+          unit: i.unit,
+          folder: i.category,
+        }))}
+        onStockUpdated={(itemId, newStock) => {
+          setItems((prev) =>
+            prev.map((item) =>
+              item.id === itemId
+                ? {
+                    ...item,
+                    inStock: newStock,
+                    status: newStock <= item.minThreshold ? 'Low Stock Alert' : 'In Stock',
+                  }
+                : item
+            )
+          );
+        }}
+        onNotify={onNotify}
+      />
       <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-purple-700 rounded-xl">
@@ -122,6 +154,13 @@ export const HotelInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMovementModal(true)}
+            className="px-3.5 py-2 bg-white hover:bg-purple-50 text-[#5B21B6] border border-purple-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Stock In / Issue / Waste
+          </button>
           <button 
             type="button"
             onClick={() => setShowAddModal(true)}

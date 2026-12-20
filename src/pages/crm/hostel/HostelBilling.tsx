@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   CreditCard, Send, QrCode, CheckCircle, Clock, 
   AlertCircle, DollarSign, Share2, Printer, Download, Sparkles,
@@ -22,7 +23,7 @@ interface RentInvoice {
 }
 
 export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [invoices, setInvoices] = useState<RentInvoice[]>([
+  const [invoices, setInvoices] = useSyncedCrmState<RentInvoice>('hostel-crm', 'billing', [
     {
       id: 'inv-1',
       invoiceNumber: 'HST-2026-11-01',

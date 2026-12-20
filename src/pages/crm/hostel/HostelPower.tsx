@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Zap, Calculator, CheckCircle2, AlertCircle, 
   Plus, Printer, ArrowRight, DollarSign, Split, Edit3, Trash2, X
@@ -18,7 +19,7 @@ export const HostelPower: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
   const [tariff, setTariff] = useState<number>(11); // ₹11 per unit
   const [selectedMonth, setSelectedMonth] = useState('November 2026');
 
-  const [meters, setMeters] = useState<RoomMeter[]>([
+  const [meters, setMeters] = useSyncedCrmState<RoomMeter>('hostel-crm', 'power', [
     {
       id: 'm-101',
       roomNumber: '101 (2-Sharing AC)',

@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
-import { Plus, Search, Edit3, Trash2, X, Sparkles, CheckCircle2, Clock, Layers } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Plus, Search, Edit3, Trash2, X, Sparkles, CheckCircle2, Clock, Layers, Upload } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { apiRequest } from '../../../lib/api';
+import { uploadMediaFile } from '../../../lib/mediaUpload';
+import { StockMovementModal } from '../../../components/StockMovementModal';
+import { PurchaseWorkflowModal } from '../../../components/PurchaseWorkflowModal';
 
 export interface FieldDef {
   key: string;
@@ -35,14 +39,47 @@ function getStatusBadgeClass(status: string): string {
 
 export const CrmModuleBoard: React.FC<{
   config: ModuleConfig;
+  crmId?: string;
+  moduleKey?: string;
   onNotify?: (msg: string) => void;
-}> = ({ config, onNotify }) => {
+}> = ({ config, crmId, moduleKey, onNotify }) => {
   const [rows, setRows] = useState<Record<string, any>[]>(config.initialRows);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
   const [editingRow, setEditingRow] = useState<Record<string, any> | null>(null);
   const [form, setForm] = useState<Record<string, any>>({});
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [showMovementModal, setShowMovementModal] = useState(false);
+  const [showPurchaseModal, setShowPurchaseModal] = useState(false);
+
+  useEffect(() => {
+    if (!crmId || !moduleKey) return;
+    let active = true;
+    void apiRequest<{
+      records: Array<{ id: string; code: string; status: string; data: Record<string, any>; mediaUrls?: string[] }>;
+    }>(`/api/crm/${encodeURIComponent(crmId)}/${encodeURIComponent(moduleKey)}`)
+      .then((res) => {
+        if (!active) return;
+        if (Array.isArray(res.records) && res.records.length > 0) {
+          setRows(
+            res.records.map((r) => ({
+              ...r.data,
+              id: r.id,
+              code: r.code,
+              status: r.status,
+              mediaUrls: r.mediaUrls || [],
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // Keep initial state when backend is offline in preview mode
+      });
+    return () => {
+      active = false;
+    };
+  }, [crmId, moduleKey]);
 
   const openAdd = () => {
     const initial: Record<string, any> = { status: config.statusOptions[0] || 'Active' };
@@ -60,14 +97,47 @@ export const CrmModuleBoard: React.FC<{
     setShowModal(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { id: _id, code: _code, status, mediaUrls, ...dataFields } = form;
+
     if (editingRow) {
       setRows(rows.map((r) => (r.id === editingRow.id ? { ...editingRow, ...form } : r)));
+      if (crmId && moduleKey && !String(editingRow.id).includes('-')) {
+        void apiRequest(`/api/crm/${encodeURIComponent(crmId)}/${encodeURIComponent(moduleKey)}/${encodeURIComponent(editingRow.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status, data: dataFields, mediaUrls: Array.isArray(mediaUrls) ? mediaUrls : [] }),
+        }).catch(() => {});
+      }
       onNotify?.(`Updated ${editingRow.id}`);
     } else {
-      const next = { id: `REC-${Math.floor(100 + Math.random() * 899)}`, ...form };
+      const tempId = `REC-${Math.floor(100 + Math.random() * 899)}`;
+      const next = { id: tempId, ...form };
       setRows([next, ...rows]);
+      if (crmId && moduleKey) {
+        try {
+          const res = await apiRequest<{ record: { id: string; code: string; status: string; data: Record<string, any>; mediaUrls?: string[] } }>(
+            `/api/crm/${encodeURIComponent(crmId)}/${encodeURIComponent(moduleKey)}`,
+            {
+              method: 'POST',
+              body: JSON.stringify({
+                status: status || config.statusOptions[0] || 'Active',
+                data: dataFields,
+                mediaUrls: Array.isArray(mediaUrls) ? mediaUrls : [],
+              }),
+            }
+          );
+          setRows((prev) =>
+            prev.map((r) =>
+              r.id === tempId
+                ? { ...res.record.data, id: res.record.id, code: res.record.code, status: res.record.status }
+                : r
+            )
+          );
+        } catch {
+          // Keep optimistic record if backend is offline
+        }
+      }
       onNotify?.(`Added new record (${next.id})`);
     }
     setShowModal(false);
@@ -76,7 +146,30 @@ export const CrmModuleBoard: React.FC<{
 
   const handleDelete = (id: string) => {
     setRows(rows.filter((r) => r.id !== id));
+    if (crmId && moduleKey) {
+      void apiRequest(`/api/crm/${encodeURIComponent(crmId)}/${encodeURIComponent(moduleKey)}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }).catch(() => {});
+    }
     onNotify?.(`Removed ${id}`);
+  };
+
+  const handleFileAttach = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMedia(true);
+    try {
+      const uploaded = await uploadMediaFile(file, 'crm');
+      setForm((prev) => ({
+        ...prev,
+        mediaUrls: [...(Array.isArray(prev.mediaUrls) ? prev.mediaUrls : []), uploaded.publicUrl],
+      }));
+      onNotify?.('Attachment saved');
+    } catch {
+      onNotify?.('Unable to upload attachment right now');
+    } finally {
+      setUploadingMedia(false);
+    }
   };
 
   const filtered = rows.filter((r) => {
@@ -109,15 +202,68 @@ export const CrmModuleBoard: React.FC<{
             <p className="text-xs text-[#64748B] mt-0.5">{config.subtitle}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer self-start sm:self-auto transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{config.addLabel}</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {moduleKey === 'purchases' && (
+            <button
+              type="button"
+              onClick={() => setShowPurchaseModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-white hover:bg-[#FAF8FF] px-3.5 py-2.5 text-xs font-bold text-[#5B21B6] shadow-xs cursor-pointer transition"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>3-Way Match (GRN / Bill / Pay)</span>
+            </button>
+          )}
+          {moduleKey === 'inventory' && (
+            <button
+              type="button"
+              onClick={() => setShowMovementModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-white hover:bg-[#FAF8FF] px-3.5 py-2.5 text-xs font-bold text-[#5B21B6] shadow-xs cursor-pointer transition"
+            >
+              <span>Stock In / Issue / Waste</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={openAdd}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{config.addLabel}</span>
+          </button>
+        </div>
       </div>
+
+      {moduleKey === 'purchases' && (
+        <PurchaseWorkflowModal
+          open={showPurchaseModal}
+          onClose={() => setShowPurchaseModal(false)}
+          onNotify={onNotify}
+        />
+      )}
+
+      {moduleKey === 'inventory' && (
+        <StockMovementModal
+          open={showMovementModal}
+          onClose={() => setShowMovementModal(false)}
+          items={rows.map((r) => ({
+            id: String(r.id),
+            name: String(r.item || r.name || r.id),
+            currentStock: Number(r.stock ?? r.currentStock ?? 0),
+            unit: String(r.unit || 'units'),
+            folder: crmId || 'General',
+          }))}
+          onStockUpdated={(itemId, newStock) => {
+            setRows((prev) =>
+              prev.map((r) =>
+                String(r.id) === itemId
+                  ? { ...r, stock: newStock, currentStock: newStock }
+                  : r
+              )
+            );
+          }}
+          onNotify={onNotify}
+        />
+      )}
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -270,6 +416,19 @@ export const CrmModuleBoard: React.FC<{
                   )}
                 </div>
               ))}
+              <div>
+                <label className="font-bold text-gray-700">Attach Photo / Document</label>
+                <label className="mt-1 flex items-center gap-2 rounded-xl border border-dashed border-[#DDD6FE] bg-[#FAF8FF] px-3 py-2 cursor-pointer text-xs font-semibold text-[#5B21B6]">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingMedia ? 'Saving...' : 'Upload File'}</span>
+                  <input type="file" accept="image/*,.pdf" onChange={handleFileAttach} className="hidden" />
+                </label>
+                {Array.isArray(form.mediaUrls) && form.mediaUrls.length > 0 && (
+                  <p className="mt-1 text-[11px] text-emerald-700 font-semibold">
+                    {form.mediaUrls.length} file(s) attached
+                  </p>
+                )}
+              </div>
               <div>
                 <label className="font-bold text-gray-700">Status</label>
                 <select

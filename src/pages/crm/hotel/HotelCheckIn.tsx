@@ -5,6 +5,7 @@ import {
   Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 export interface HotelGuest {
   id: string;
@@ -76,20 +77,11 @@ const INITIAL_GUESTS: HotelGuest[] = [
 
 export const HotelCheckIn: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [guests, setGuests] = useState<HotelGuest[]>(() => {
-    try {
-      const saved = localStorage.getItem('bestcrm_hotel_guests');
-      return saved ? JSON.parse(saved) : INITIAL_GUESTS;
-    } catch {
-      return INITIAL_GUESTS;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('bestcrm_hotel_guests', JSON.stringify(guests));
-    } catch {}
-  }, [guests]);
+  const [guests, setGuests] = useSyncedCrmState<HotelGuest>(
+    'hotel-crm',
+    'check-in',
+    INITIAL_GUESTS
+  );
 
   // Modal states
   const [addModalOpen, setAddModalOpen] = useState(false);

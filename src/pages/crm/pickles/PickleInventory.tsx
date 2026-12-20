@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Package, Printer, Search, Plus, Edit3, Trash2, X, Save, 
   AlertTriangle, CheckCircle2, DollarSign, ShieldCheck, QrCode
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { StockMovementModal } from '../../../components/StockMovementModal';
 
 interface PickleSku {
   id: string;
@@ -21,10 +23,11 @@ export const PickleInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [searchTerm, setSearchTerm] = useState('');
   const [filterContainer, setFilterContainer] = useState<string>('All');
   const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
+  const [showMovementModal, setShowMovementModal] = useState(false);
   const [editingSku, setEditingSku] = useState<PickleSku | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const [inventory, setInventory] = useState<PickleSku[]>([
+  const [inventory, setInventory] = useSyncedCrmState<PickleSku>('pickles-sales-crm', 'inventory', [
     { id: 'sku-1', name: 'Grandmother Mango Avakaya', containerType: '500g Glass Jar', stockJars: 380, minThreshold: 80, retailMrp: 295, wholesaleRate: 210, inductionSealTested: true, barcode: '890702144011' },
     { id: 'sku-2', name: 'Grandmother Mango Avakaya', containerType: '1kg Food-Grade PET Jar', stockJars: 240, minThreshold: 50, retailMrp: 540, wholesaleRate: 395, inductionSealTested: true, barcode: '890702144012' },
     { id: 'sku-3', name: 'Sour Gongura Pachadi (Pure Sesame Oil)', containerType: '300g Hex Glass Jar', stockJars: 190, minThreshold: 50, retailMrp: 185, wholesaleRate: 130, inductionSealTested: true, barcode: '890702144021' },
@@ -130,6 +133,23 @@ export const PickleInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
   return (
     <div className="space-y-6">
       {/* Header */}
+      <StockMovementModal
+        open={showMovementModal}
+        onClose={() => setShowMovementModal(false)}
+        items={inventory.map((i) => ({
+          id: i.id,
+          name: `${i.name} (${i.containerType})`,
+          currentStock: i.stockJars,
+          unit: 'Jars',
+          folder: i.containerType,
+        }))}
+        onStockUpdated={(itemId, newStock) => {
+          setInventory((prev) =>
+            prev.map((sku) => (sku.id === itemId ? { ...sku, stockJars: newStock } : sku))
+          );
+        }}
+        onNotify={onNotify}
+      />
       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-purple-100 text-[#5B21B6] rounded-xl">
@@ -143,7 +163,14 @@ export const PickleInventory: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <div className="flex items-center gap-2">
-          <button 
+          <button
+            type="button"
+            onClick={() => setShowMovementModal(true)}
+            className="px-3.5 py-2 bg-white hover:bg-purple-50 text-[#5B21B6] border border-purple-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <span>Stock In / Issue / Waste</span>
+          </button>
+          <button
             type="button"
             onClick={openAddModal}
             className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer"

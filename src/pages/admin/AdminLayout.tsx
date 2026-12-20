@@ -65,6 +65,7 @@ import { AdminPurchaseWorkflow } from './AdminPurchaseWorkflow';
 import { AdminApprovals } from './AdminApprovals';
 import { AdminAgentsCenter } from './AdminAgentsCenter';
 import { AdminPlatformCenter } from './AdminPlatformCenter';
+import { AdminClientCrms } from './AdminClientCrms';
 import { CRM_PRODUCTS } from '../../data/content';
 import { useRbac } from '../../context/RbacContext';
 
@@ -85,9 +86,12 @@ export function AdminLayout() {
   const currentTab = rawTab === 'agents' ? 'dashboard' : rawTab;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const { role, setRole, leads, tickets } = useAdmin();
+  const { role, setRole, leads, tickets, isAuthenticated, isLoading, authError, loginAdmin, logoutAdmin } = useAdmin();
   const { practiceMode, offlineMode, t } = useRbac();
   const navigate = useNavigate();
+  const [adminEmail, setAdminEmail] = useState('admin@bestcrm.in');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
 
   const setTab = (tab: string) => {
     setSearchParams({ tab });
@@ -123,6 +127,7 @@ export function AdminLayout() {
       title: 'Operations',
       items: [
         { id: 'users', label: 'Client Accounts', icon: Users },
+        { id: 'client_crms', label: 'Client CRM Data', icon: Layers },
         { id: 'branches', label: 'Branches', icon: Building2 },
         { id: 'approvals', label: 'Approvals', icon: ShieldCheck },
         { id: 'support', label: 'Support', icon: LifeBuoy, badge: openTicketsCount },
@@ -132,6 +137,68 @@ export function AdminLayout() {
       ],
     },
   ];
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#F3EEFF] via-[#FAF8FF] to-white flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-[24px] border border-[#DDD6FE] bg-white p-7 sm:p-8 shadow-xl">
+          <div className="flex items-center justify-between">
+            <BrandLogo />
+            <span className="rounded-md bg-[#EDE9FE] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[#5B21B6]">
+              Admin Portal
+            </span>
+          </div>
+          <h1 className="mt-5 text-2xl font-extrabold text-[#1E1B4B]">Super Admin Sign In</h1>
+          <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
+            Sign in with your administrator credentials to manage tenants, leads, subscriptions, and live CRM data.
+          </p>
+          {authError && (
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+              {authError}
+            </div>
+          )}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setLoginBusy(true);
+              await loginAdmin(adminEmail.trim(), adminPassword);
+              setLoginBusy(false);
+            }}
+            className="mt-5 space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-bold text-[#1E1B4B] mb-1">Admin Email *</label>
+              <input
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                className="w-full rounded-xl border border-[#DDD6FE] px-3.5 py-2.5 text-sm text-[#1E1B4B]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#1E1B4B] mb-1">Password *</label>
+              <input
+                type="password"
+                required
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full rounded-xl border border-[#DDD6FE] px-3.5 py-2.5 text-sm text-[#1E1B4B]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loginBusy || isLoading}
+              className="w-full rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] px-5 py-3 text-sm font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
+            >
+              {loginBusy || isLoading ? 'Signing In...' : 'Sign In to Admin Panel'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
@@ -372,9 +439,14 @@ export function AdminLayout() {
                   <p className="font-bold text-[#1E1B4B] truncate">Sohel (Admin)</p>
                   <p className="text-[10px] text-gray-400 capitalize">{role.replace('_', ' ')}</p>
                 </div>
-                <Link to="/" title="Exit Admin" className="text-gray-400 hover:text-red-600">
+                <button
+                  type="button"
+                  onClick={() => void logoutAdmin()}
+                  title="Sign Out"
+                  className="text-gray-400 hover:text-red-600 cursor-pointer"
+                >
                   <LogOut className="h-4 w-4" />
-                </Link>
+                </button>
               </div>
             </div>
           </div>
@@ -427,6 +499,7 @@ export function AdminLayout() {
           {currentTab === 'platform_center' && <AdminPlatformCenter />}
           {currentTab === 'payroll' && <AdminPayroll />}
           {currentTab === 'users' && <AdminUsers />}
+          {currentTab === 'client_crms' && <AdminClientCrms />}
           {currentTab === 'branches' && <AdminBranches />}
           {currentTab === 'excel_import' && <AdminExcelImport />}
           {currentTab === 'audit' && <AdminAuditHistory />}

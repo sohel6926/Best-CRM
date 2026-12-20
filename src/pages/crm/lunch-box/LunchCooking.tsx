@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Flame, Clock, CheckCircle2, AlertCircle, ChefHat, 
   Utensils, Printer, RefreshCw, Sparkles, Eye, Plus, Edit3, Trash2, X
@@ -100,7 +101,7 @@ const INITIAL_BATCHES: LunchBatch[] = [
 ];
 
 export const LunchCooking: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [batches, setBatches] = useState<LunchBatch[]>(INITIAL_BATCHES);
+  const [batches, setBatches] = useSyncedCrmState<LunchBatch>('lunch-box-crm', 'cooking', INITIAL_BATCHES);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingBatch, setEditingBatch] = useState<LunchBatch | null>(null);
   const [deleteBatchId, setDeleteBatchId] = useState<string | null>(null);

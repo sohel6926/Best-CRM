@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, DollarSign, Clock, Calendar, CheckCircle2, AlertCircle, 
   Search, Plus, Filter, Download, ArrowRight, Edit3, Trash2, X, 
@@ -68,7 +69,7 @@ export const PicklePayroll: React.FC<{
   };
 
   // Staff Directory
-  const [staff, setStaff] = useState<StaffItem[]>([
+  const [staff, setStaff] = useSyncedCrmState<StaffItem>('pickles-sales-crm', 'payroll', [
     {
       id: 'PCK-101',
       name: 'V. Koti Reddy (Curing Guru)',
@@ -127,7 +128,7 @@ export const PicklePayroll: React.FC<{
   ]);
 
   // Attendance Records
-  const [attendance, setAttendance] = useState<AttendanceRecord[]>([
+  const [attendance, setAttendance] = useSyncedCrmState<AttendanceRecord>('pickles-sales-crm', 'payroll-attendance', [
     {
       id: 'ATT-101',
       staffId: 'PCK-101',
@@ -201,7 +202,7 @@ export const PicklePayroll: React.FC<{
   ]);
 
   // Salary Records
-  const [salaries, setSalaries] = useState<SalaryVoucher[]>([
+  const [salaries, setSalaries] = useSyncedCrmState<SalaryVoucher>('pickles-sales-crm', 'payroll-salaries', [
     {
       id: 'SAL-101',
       staffId: 'PCK-101',

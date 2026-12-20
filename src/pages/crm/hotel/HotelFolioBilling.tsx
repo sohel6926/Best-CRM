@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   FileText, QrCode, CreditCard, Share2, Printer, 
   CheckCircle2, Clock, Split, Building2, DollarSign, Plus, Edit3, Trash2, X
@@ -79,7 +80,7 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
     onNotify?.("Folio deleted!");
   };
 
-  const [folios, setFolios] = useState<Folio[]>([
+  const [folios, setFolios] = useSyncedCrmState<Folio>('hotel-crm', 'folio-billing', [
     {
       id: 'fol-101',
       folioNumber: 'FOL-2026-101',

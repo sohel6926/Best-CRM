@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, MapPin, Users, Phone, CheckCircle2, 
   Send, ExternalLink, Navigation, Clock, ShieldCheck, Plus, Edit3, Trash2, X
@@ -18,7 +19,7 @@ interface RouteItem {
 }
 
 export const LunchRoutes: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [routes, setRoutes] = useState<RouteItem[]>([
+  const [routes, setRoutes] = useSyncedCrmState<RouteItem>('lunch-box-crm', 'routes', [
     {
       id: 'RT-01',
       name: 'Route Alpha: Hitec City Corridor',

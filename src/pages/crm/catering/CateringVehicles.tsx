@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, Navigation, Phone, CheckCircle2, 
   Clock, Shield, Plus, Fuel, AlertCircle,
@@ -18,7 +19,7 @@ interface VehicleItem {
 }
 
 export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [vehicles, setVehicles] = useState<VehicleItem[]>([
+  const [vehicles, setVehicles] = useSyncedCrmState<VehicleItem>('catering-crm', 'vehicles', [
     {
       id: 'VEH-01',
       vehicleNumber: 'TS 09 UA 4421',

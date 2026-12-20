@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Calendar, Sparkles, Send, Flame, 
   CheckCircle2, Share2, Info, ChevronRight, Apple, Plus, Edit3, Trash2, X
@@ -84,7 +85,7 @@ const INITIAL_SCHEDULE: DayMenu[] = [
 ];
 
 export const LunchMenu: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [schedule, setSchedule] = useState<DayMenu[]>(INITIAL_SCHEDULE);
+  const [schedule, setSchedule] = useSyncedCrmState<DayMenu>('lunch-box-crm', 'menu', INITIAL_SCHEDULE);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMenu, setEditingMenu] = useState<DayMenu | null>(null);
   const [deleteMenuId, setDeleteMenuId] = useState<string | null>(null);

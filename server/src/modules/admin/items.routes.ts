@@ -28,6 +28,10 @@ const itemSchema = z.object({
 
 const movementSchema = z.object({
   itemId: z.string().min(1),
+  itemName: z.string().optional(),
+  unit: z.string().optional(),
+  folder: z.string().optional(),
+  initialStock: z.coerce.number().min(0).optional(),
   type: z.enum(['Opening', 'GRN', 'Issue', 'Return', 'Waste', 'Adjust']),
   qty: z.coerce.number().positive(),
   wasteReason: z.string().optional(),
@@ -142,9 +146,32 @@ itemsRouter.post('/movements', requirePermission('Issue'), async (req: Request, 
     return;
   }
 
-  const item = await prisma.itemMaster.findFirst({
-    where: { id: parsed.data.itemId, tenantId: req.user!.tenantId, archivedAt: null },
+  let item = await prisma.itemMaster.findFirst({
+    where: {
+      tenantId: req.user!.tenantId,
+      archivedAt: null,
+      OR: [
+        { id: parsed.data.itemId },
+        ...(parsed.data.itemName ? [{ name: parsed.data.itemName }] : []),
+      ],
+    },
   });
+
+  if (!item && parsed.data.itemName) {
+    const count = await prisma.itemMaster.count({ where: { tenantId: req.user!.tenantId } });
+    item = await prisma.itemMaster.create({
+      data: {
+        tenantId: req.user!.tenantId,
+        code: `ITM-${String(count + 101)}`,
+        name: parsed.data.itemName,
+        folder: parsed.data.folder || 'General',
+        baseUom: parsed.data.unit || 'kg',
+        location: 'Main Store',
+        currentStock: parsed.data.initialStock ?? 0,
+      },
+    });
+  }
+
   if (!item) {
     res.status(404).json({ error: 'Item not found' });
     return;

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Package, ShoppingCart, Plus, Edit3, Trash2, X, Save, 
   CheckCircle2, AlertTriangle, ArrowUpDown, Filter
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { StockMovementModal } from '../../../components/StockMovementModal';
 
 interface InventoryItem {
   id: string;
@@ -18,7 +20,7 @@ interface InventoryItem {
 }
 
 export const LunchInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [items, setItems] = useState<InventoryItem[]>([
+  const [items, setItems] = useSyncedCrmState<InventoryItem>('lunch-box-crm', 'inventory', [
     {
       id: 'INV-101',
       itemName: 'MP Sharbati Whole Wheat Atta',
@@ -185,9 +187,33 @@ export const LunchInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
     (item) => filterCategory === 'All' || item.category === filterCategory
   );
 
+  const [showMovementModal, setShowMovementModal] = useState(false);
   return (
     <div className="space-y-6">
       {/* Header Banner */}
+      <StockMovementModal
+        open={showMovementModal}
+        onClose={() => setShowMovementModal(false)}
+        items={items.map((i) => ({
+          id: i.id,
+          name: i.itemName,
+          currentStock: i.currentStock,
+          unit: i.unit,
+          folder: i.category,
+        }))}
+        onStockUpdated={(itemId, newStock) => {
+          setItems((prev) =>
+            prev.map((item) => {
+              if (item.id !== itemId) return item;
+              let newStatus: 'In Stock' | 'Low Stock' | 'Critical Reorder' = 'In Stock';
+              if (newStock === 0) newStatus = 'Critical Reorder';
+              else if (newStock < item.bufferThreshold) newStatus = 'Low Stock';
+              return { ...item, currentStock: newStock, status: newStatus };
+            })
+          );
+        }}
+        onNotify={onNotify}
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
         <div>
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Kitchen Pantry & Packaging Depot</span>
@@ -197,6 +223,14 @@ export const LunchInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMovementModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-[#5B21B6] border border-purple-200 text-xs font-bold transition cursor-pointer"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5" />
+            <span>Stock In / Issue / Waste</span>
+          </button>
           <button
             type="button"
             onClick={openAddModal}

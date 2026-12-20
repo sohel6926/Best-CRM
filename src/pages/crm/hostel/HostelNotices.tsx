@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Bell, UserCheck, ShieldCheck, Search, Plus, Calendar, Clock, 
   Send, Phone, MessageSquare, AlertCircle, FileText, CheckCircle2, Edit3, Trash2, X 
@@ -33,7 +34,7 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   const [searchTerm, setSearchTerm] = useState('');
   
   // Notices State
-  const [notices, setNotices] = useState<NoticeItem[]>([
+  const [notices, setNotices] = useSyncedCrmState<NoticeItem>('hostel-crm', 'notices-notices', [
     {
       id: 'not-1',
       title: 'Monthly Solar Water Heater Scheduled Maintenance',
@@ -67,7 +68,7 @@ export const HostelNotices: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   ]);
 
   // Visitor Register State
-  const [visitors, setVisitors] = useState<VisitorItem[]>([
+  const [visitors, setVisitors] = useSyncedCrmState<VisitorItem>('hostel-crm', 'notices', [
     {
       id: 'vis-1',
       visitorName: 'Suresh Verma',

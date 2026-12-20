@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../../context/AppContext';
 import { 
   Layers, Package, ShoppingCart, Store, ShoppingBag, 
   Flame, Truck, Plane, BarChart3, ChevronRight, Printer,
@@ -44,6 +45,7 @@ export type PickleSubPage =
 export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isModuleAllowed } = useApp();
   const validTabs: PickleSubPage[] = [
     'dashboard', 'targets', 'curing', 'inventory', 'orders', 'wholesale', 'procurement', 
     'non-veg', 'shipping', 'export', 'analytics',
@@ -72,7 +74,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
     { id: 'billing', label: 'Billing', icon: FileText, badge: 'GST' },
     { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
     { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
-  ];
+  ].filter((item) => isModuleAllowed(item.id));
 
   const currentNav = navigationItems.find(n => n.id === activeSubPage) || navigationItems[0];
 

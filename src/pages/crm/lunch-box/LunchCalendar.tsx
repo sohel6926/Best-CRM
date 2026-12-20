@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Calendar as CalendarIcon, Clock, CheckCircle2, PauseCircle, 
   ArrowRight, ShieldAlert, Sparkles, Plus, AlertCircle, Edit3, Trash2, X
@@ -19,7 +20,7 @@ interface PauseRecord {
 
 export const LunchCalendar: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [cutoffTime] = useState('08:30 AM');
-  const [pauseList, setPauseList] = useState<PauseRecord[]>([
+  const [pauseList, setPauseList] = useSyncedCrmState<PauseRecord>('lunch-box-crm', 'calendar', [
     {
       id: 'PAUSE-881',
       subscriber: 'Vikramaditya Varma',

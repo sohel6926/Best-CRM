@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   EyeOff,
   KeyRound,
@@ -18,6 +20,8 @@ import { CrmIcon } from '../../components/CrmIcon';
 import { CustomerUser, useApp } from '../../context/AppContext';
 import { apiRequest } from '../../lib/api';
 import { StaffAccessManager } from '../../components/StaffAccessManager';
+import { CrmApprovalsModal } from '../../components/CrmApprovalsModal';
+import { CrmLedgerModal } from '../../components/CrmLedgerModal';
 import { getModulesForCrm } from '../../data/crmModules';
 import { CateringFullSuite } from './catering/CateringFullSuite';
 import { HostelFullSuite } from './hostel/HostelFullSuite';
@@ -69,6 +73,8 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
 
   const [statusNotification, setStatusNotification] = useState<string | null>(null);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [approvalsModalOpen, setApprovalsModalOpen] = useState(false);
+  const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -246,10 +252,18 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     );
   }
 
+  const activeSubForCrm = purchasedPlans.find((p) => p.crmId === selectedCrmId);
+  const isSubExpired = Boolean(
+    activeSubForCrm &&
+      activeSubForCrm.endDate &&
+      new Date(activeSubForCrm.endDate) <= new Date()
+  );
+
   const hasCrmAccess =
     customerUser?.jobRole === 'Super Admin' ||
-    customerUser?.crmId === selectedCrmId ||
-    purchasedPlans.some((p) => p.crmId === selectedCrmId);
+    (!isSubExpired &&
+      (customerUser?.crmId === selectedCrmId ||
+        (activeSubForCrm && activeSubForCrm.status === 'Active')));
 
   const isOwnerOrAdmin =
     customerUser?.jobRole === 'Owner' || customerUser?.jobRole === 'Super Admin';
@@ -280,10 +294,14 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             <ShieldAlert className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-xl font-extrabold text-[#1E1B4B]">
-            Subscription Required for {currentCrm.name}
+            {isSubExpired
+              ? `Subscription Expired for ${currentCrm.name}`
+              : `Subscription Required for ${currentCrm.name}`}
           </h1>
           <p className="mt-2 text-sm text-[#475569]">
-            You are signed in as <strong>{customerUser?.email}</strong>, but this account does not have an active subscription for {currentCrm.name}.
+            {isSubExpired
+              ? `Your ${currentCrm.name} plan expired on ${activeSubForCrm?.endDate?.slice(0, 10)}. Renew your subscription to continue.`
+              : `You are signed in as ${customerUser?.email}, but this account does not have an active subscription for ${currentCrm.name}.`}
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <Link
@@ -371,15 +389,33 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
 
           {/* Right: Clean Live Status Indicator + Staff Access + Profile Link */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setApprovalsModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 shadow-xs hover:bg-amber-100 transition cursor-pointer"
+            >
+              <ClipboardCheck className="h-3.5 w-3.5" />
+              <span>Approvals</span>
+            </button>
             {isOwnerOrAdmin && (
-              <button
-                type="button"
-                onClick={() => setStaffModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#4C1D95] transition"
-              >
-                <Users className="h-3.5 w-3.5" />
-                <span>Staff Access</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setLedgerModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-100 transition cursor-pointer"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>Cashbook</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStaffModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#4C1D95] transition"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span>Staff Access</span>
+                </button>
+              </>
             )}
             <Link
               to="/profile/console"
@@ -428,6 +464,19 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
         onClose={() => setStaffModalOpen(false)}
         crmId={selectedCrmId}
         crmName={currentCrm.name}
+      />
+
+      <CrmApprovalsModal
+        open={approvalsModalOpen}
+        onClose={() => setApprovalsModalOpen(false)}
+        canApprove={Boolean(isOwnerOrAdmin)}
+        onNotify={showNotification}
+      />
+
+      <CrmLedgerModal
+        open={ledgerModalOpen}
+        onClose={() => setLedgerModalOpen(false)}
+        onNotify={showNotification}
       />
 
       {/* Main Workspace Body - Edge-to-Edge Full Screen (Same as Admin Panel) */}

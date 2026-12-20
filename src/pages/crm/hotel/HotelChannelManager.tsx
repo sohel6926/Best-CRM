@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Globe, TrendingUp, Sliders, RefreshCw, 
   CheckCircle2, DollarSign, AlertCircle, Percent, Plus, Edit3, Trash2, X
@@ -64,7 +65,7 @@ export const HotelChannelManager: React.FC<{ onNotify?: (msg: string) => void }>
     onNotify?.("OTA channel disconnected!");
   };
 
-  const [channels, setChannels] = useState<OtaChannel[]>([
+  const [channels, setChannels] = useSyncedCrmState<OtaChannel>('hotel-crm', 'channel-manager', [
     { id: 'ota-1', channelName: 'MakeMyTrip & Goibibo', logo: 'MMT', status: 'Live & Synced', commissionRate: 18, currentListedRate: 4200, availableInventory: 6, bookingsThisMonth: 42 },
     { id: 'ota-2', channelName: 'Booking.com Global', logo: 'BDC', status: 'Live & Synced', commissionRate: 15, currentListedRate: 4500, availableInventory: 4, bookingsThisMonth: 28 },
     { id: 'ota-3', channelName: 'Agoda International', logo: 'AGD', status: 'Live & Synced', commissionRate: 16, currentListedRate: 4350, availableInventory: 3, bookingsThisMonth: 19 },

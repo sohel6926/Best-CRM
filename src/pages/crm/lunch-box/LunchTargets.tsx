@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { Trophy, TrendingUp, Target, CheckCircle2, AlertCircle, Edit3, X, Save, Plus, Trash2 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 
@@ -23,7 +24,7 @@ export const LunchTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
   const [subscribersTarget, setSubscribersTarget] = useState(150);
   const [grossMarginTarget, setGrossMarginTarget] = useState('42%');
 
-  const [months, setMonths] = useState<MonthTarget[]>([
+  const [months, setMonths] = useSyncedCrmState<MonthTarget>('lunch-box-crm', 'targets', [
     { id: 'T-01', month: 'April 2026', boxes: 240, target: 250, revenue: '₹12.2 L', targetRev: '₹12.5 L', status: 'Met (98%)' },
     { id: 'T-02', month: 'May 2026', boxes: 255, target: 260, revenue: '₹13.0 L', targetRev: '₹13.0 L', status: 'Exceeded (100%)' },
     { id: 'T-03', month: 'June 2026', boxes: 250, target: 270, revenue: '₹12.8 L', targetRev: '₹13.5 L', status: 'Pacing (93%)' },

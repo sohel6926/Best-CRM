@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Star, MessageSquare, TrendingUp, BarChart3, Globe, 
   CheckCircle2, AlertTriangle, Reply, Send, Download, Plus, Edit3, Trash2, X
@@ -65,7 +66,7 @@ export const HotelReviewsReports: React.FC<{ onNotify?: (msg: string) => void }>
     onNotify?.("Review entry removed!");
   };
 
-  const [reviews, setReviews] = useState<ReviewItem[]>([
+  const [reviews, setReviews] = useSyncedCrmState<ReviewItem>('hotel-crm', 'reviews-reports', [
     {
       id: 'REV-01',
       guestName: 'Dr. Siddharth Sen',

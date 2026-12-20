@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Flame, Clock, CheckCircle2, AlertCircle, ChefHat, 
   Utensils, Users, Sparkles, Printer, Search, RefreshCw, Eye,
@@ -109,7 +110,7 @@ const INITIAL_BATCHES: CookingBatch[] = [
 ];
 
 export const CateringCooking: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [batches, setBatches] = useState<CookingBatch[]>(INITIAL_BATCHES);
+  const [batches, setBatches] = useSyncedCrmState<CookingBatch>('catering-crm', 'cooking', INITIAL_BATCHES);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBatch, setSelectedBatch] = useState<CookingBatch | null>(null);

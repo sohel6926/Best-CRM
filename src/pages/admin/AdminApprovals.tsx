@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../lib/api';
 import {
   CheckCircle2,
   Lock,
@@ -41,44 +42,43 @@ export function AdminApprovals() {
     setTimeout(() => setToast(null), 3200);
   };
 
-  const [requests, setRequests] = useState<ApprovalRequest[]>([
-    {
-      id: 'APR-101',
-      type: 'Low Margin Quote',
-      reference: 'QT-2026-019 (Reddy Wedding v2)',
-      amount: 420000,
-      requestedBy: 'Sales Executive',
-      backupApprover: 'General Manager',
-      reason: 'Margin dropped to 17.5% after 12% repeat client discount',
-      status: 'Pending',
-    },
-    {
-      id: 'APR-102',
-      type: 'Refund',
-      reference: 'CN-2026-004 (Cancelled Engagement)',
-      amount: 25000,
-      requestedBy: 'Accounts Manager',
-      backupApprover: 'Owner',
-      reason: 'Advance refund within 14-day policy',
-      status: 'Pending',
-    },
-    {
-      id: 'APR-103',
-      type: 'Vendor Recovery',
-      reference: 'CMP-088 (Delayed Paneer Delivery)',
-      amount: 8500,
-      requestedBy: 'Operations Manager',
-      backupApprover: 'Accounts Manager',
-      reason: 'Debit note recovery from Sri Dairy Vendors',
-      status: 'Approved',
-    },
-  ]);
+  const [requests, setRequests] = useState<ApprovalRequest[]>([]);
 
-  const [periods, setPeriods] = useState<MonthPeriod[]>([
-    { month: 'January 2026', locked: true, gstSales: 1480000, gstr1Ready: true },
-    { month: 'February 2026', locked: true, gstSales: 1625000, gstr1Ready: true },
-    { month: 'March 2026', locked: false, gstSales: 1820000, gstr1Ready: true },
-  ]);
+  useEffect(() => {
+    void Promise.all([
+      apiRequest<{ approvals: Array<Record<string, unknown>> }>('/api/admin/approvals'),
+      apiRequest<{ periods: Array<Record<string, unknown>> }>('/api/admin/approvals/periods'),
+    ])
+      .then(([aprRes, perRes]) => {
+        if (Array.isArray(aprRes.approvals)) {
+          setRequests(
+            aprRes.approvals.map((a) => ({
+              id: String(a.id),
+              type: (a.type as ApprovalRequest['type']) || 'Low Margin Quote',
+              reference: String(a.reference || ''),
+              amount: Number(a.amount || 0),
+              requestedBy: String(a.requestedBy || ''),
+              backupApprover: String(a.backupApprover || 'Owner'),
+              reason: String(a.reason || ''),
+              status: (a.status as ApprovalRequest['status']) || 'Pending',
+            }))
+          );
+        }
+        if (Array.isArray(perRes.periods)) {
+          setPeriods(
+            perRes.periods.map((p) => ({
+              month: String(p.month || ''),
+              locked: Boolean(p.locked),
+              gstSales: Number(p.gstSales || 0),
+              gstr1Ready: Boolean(p.gstr1Ready ?? true),
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const [periods, setPeriods] = useState<MonthPeriod[]>([]);
 
   const [splitBillTotal, setSplitBillTotal] = useState(10000);
   const [splitA, setSplitA] = useState(40);
@@ -99,6 +99,10 @@ export function AdminApprovals() {
       return;
     }
     setRequests(requests.map((r) => (r.id === id ? { ...r, status: decision } : r)));
+    void apiRequest(`/api/admin/approvals/${encodeURIComponent(id)}/decide`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    }).catch(() => {});
     notify(`Request ${id} marked ${decision} by ${currentRole}`);
   };
 
@@ -107,7 +111,16 @@ export function AdminApprovals() {
       notify('Only Owner / Super Admin / Accounts Manager can lock or reopen periods.');
       return;
     }
-    setPeriods(periods.map((p) => (p.month === month ? { ...p, locked: !p.locked } : p)));
+    const target = periods.find((p) => p.month === month);
+    const nextLocked = target ? !target.locked : true;
+    setPeriods(periods.map((p) => (p.month === month ? { ...p, locked: nextLocked } : p)));
+    void apiRequest(
+      `/api/admin/approvals/periods/${encodeURIComponent(month)}/${nextLocked ? 'lock' : 'reopen'}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason: 'Admin period status update' }),
+      }
+    ).catch(() => {});
     notify(`Updated period lock for ${month}`);
   };
 
@@ -126,9 +139,10 @@ export function AdminApprovals() {
   const handleAddRequest = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReq.reference.trim()) return;
+    const tempId = `APR-${Math.floor(200 + Math.random() * 799)}`;
     setRequests([
       {
-        id: `APR-${Math.floor(200 + Math.random() * 799)}`,
+        id: tempId,
         ...newReq,
         requestedBy: currentRole,
         backupApprover: 'Owner',
@@ -136,6 +150,23 @@ export function AdminApprovals() {
       },
       ...requests,
     ]);
+    void apiRequest<{ approval: { id: string } }>('/api/admin/approvals', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: newReq.type,
+        reference: newReq.reference,
+        amount: Number(newReq.amount),
+        reason: newReq.reason,
+      }),
+    })
+      .then((res) => {
+        if (res.approval?.id) {
+          setRequests((prev) =>
+            prev.map((r) => (r.id === tempId ? { ...r, id: res.approval.id } : r))
+          );
+        }
+      })
+      .catch(() => {});
     setShowAddModal(false);
     notify('Submitted to Approvals Inbox');
   };

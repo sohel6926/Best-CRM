@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Building2, Calendar, CheckCircle2, Clock, 
   AlertCircle, Plus, Search, Filter, ArrowRight, User, Edit3, Trash2, X
@@ -67,7 +68,7 @@ export const HotelTapeChart: React.FC<{ onNotify?: (msg: string) => void }> = ({
     onNotify?.("Room assignment removed!");
   };
 
-  const [rooms, setRooms] = useState<RoomSlot[]>([
+  const [rooms, setRooms] = useSyncedCrmState<RoomSlot>('hotel-crm', 'tape-chart', [
     { roomNo: '101', type: 'Executive Suite', floor: '1st Floor', ratePerNight: 5500, status: 'Occupied', guestName: 'Dr. Vikramaditya Varma', checkInDate: '24 Nov', checkOutDate: '28 Nov' },
     { roomNo: '102', type: 'Executive Suite', floor: '1st Floor', ratePerNight: 5500, status: 'Confirmed', guestName: 'Ananya Deshmukh (MakeMyTrip)', checkInDate: 'Tonight 06:00 PM', checkOutDate: '29 Nov' },
     { roomNo: '103', type: 'Deluxe AC', floor: '1st Floor', ratePerNight: 3800, status: 'Occupied', guestName: 'Sanjay & Sunita Singhal', checkInDate: '25 Nov', checkOutDate: '27 Nov' },

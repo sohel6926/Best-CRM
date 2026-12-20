@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Send, MessageSquare, Tag, Users, Sparkles, 
   Clock, CheckCircle2, AlertCircle, Plus, Calendar, Gift, Edit3, Trash2, X
@@ -27,7 +28,7 @@ interface Coupon {
 export const PickleMarketing: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [activeTab, setActiveTab] = useState<'campaigns' | 'coupons'>('campaigns');
 
-  const [campaigns, setCampaigns] = useState<PickleCampaign[]>([
+  const [campaigns, setCampaigns] = useSyncedCrmState<PickleCampaign>('pickles-sales-crm', 'marketing', [
     {
       id: 'CMP-PKL-01',
       title: 'New Season Nuzvid Avakaya Pre-Booking',
@@ -60,7 +61,7 @@ export const PickleMarketing: React.FC<{ onNotify?: (msg: string) => void }> = (
     }
   ]);
 
-  const [coupons, setCoupons] = useState<Coupon[]>([
+  const [coupons, setCoupons] = useSyncedCrmState<Coupon>('pickles-sales-crm', 'marketing-coupons', [
     { id: 'c-1', code: 'AVAKAYA10', discount: '10% OFF', category: 'Seasonal Pre-booking', usedCount: 512, expires: '31 Dec 2026' },
     { id: 'c-2', code: 'KODIPICKLE', discount: 'Flat ₹75 OFF', category: 'Non-Veg 500g Jar', usedCount: 340, expires: '15 Jan 2027' },
     { id: 'c-3', code: 'BHARANI50', discount: 'Flat ₹50 OFF', category: 'First Bharani Purchase', usedCount: 780, expires: 'Ongoing' }

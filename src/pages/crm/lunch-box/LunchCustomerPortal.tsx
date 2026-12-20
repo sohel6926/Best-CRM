@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Smartphone, PauseCircle, PlayCircle, Utensils, 
   CreditCard, MapPin, CheckCircle2, Clock, Truck, ShieldCheck, ChevronRight, Plus, Edit3, Trash2, X
@@ -18,7 +19,7 @@ export const LunchCustomerPortal: React.FC<{ onNotify?: (msg: string) => void }>
   const [walletBalance, setWalletBalance] = useState(1650);
   const [deskAddress, setDeskAddress] = useState('Mindspace Madhapur • Desk #4B');
 
-  const [customRequests, setCustomRequests] = useState<CustomRequest[]>([
+  const [customRequests, setCustomRequests] = useSyncedCrmState<CustomRequest>('lunch-box-crm', 'customer-portal', [
     { id: 'REQ-01', type: 'Diet Instruction', detail: 'Extra spicy sambar on Wednesdays', date: '2026-03-01' },
     { id: 'REQ-02', type: 'Delivery Note', detail: 'Leave at Block 4 Security reception if in meeting', date: '2026-02-28' },
   ]);

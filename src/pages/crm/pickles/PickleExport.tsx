@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Plane, Globe, ShieldCheck, DollarSign, CheckCircle2, 
   FileText, Plus, Share2, PackageCheck, Printer, Edit3, Trash2, X
@@ -19,7 +20,7 @@ interface NriPickleBox {
 }
 
 export const PickleExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [exportBoxes, setExportBoxes] = useState<NriPickleBox[]>([
+  const [exportBoxes, setExportBoxes] = useSyncedCrmState<NriPickleBox>('pickles-sales-crm', 'export', [
     {
       id: 'nri-p-1',
       exportInvoiceNo: 'EXP-PCKL-2026-901',

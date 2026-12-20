@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { Trophy, TrendingUp, Target, CheckCircle2, AlertCircle, Edit3, Trash2, Plus, X, Save } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 
@@ -19,7 +20,7 @@ export const PickleTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   const [wholesaleChainsTarget, setWholesaleChainsTarget] = useState(6);
   const [targetMargin, setTargetMargin] = useState('60%');
 
-  const [months, setMonths] = useState<MonthTarget[]>([
+  const [months, setMonths] = useSyncedCrmState<MonthTarget>('pickles-sales-crm', 'targets', [
     { id: 'm-1', month: 'April 2026', volume: '1,900 jars', targetVol: '2,000 jars', revenue: '₹9.8 L', targetRev: '₹10.0 L', status: 'Met (98%)' },
     { id: 'm-2', month: 'May 2026', volume: '2,200 jars', targetVol: '2,000 jars', revenue: '₹11.2 L', targetRev: '₹10.0 L', status: 'Exceeded (112%)' },
     { id: 'm-3', month: 'June 2026', volume: '2,100 jars', targetVol: '2,200 jars', revenue: '₹10.6 L', targetRev: '₹11.0 L', status: 'Pacing (96%)' },

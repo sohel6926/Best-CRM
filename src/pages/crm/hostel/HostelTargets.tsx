@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Trophy, TrendingUp, Target, Calendar, CheckCircle2, 
   AlertCircle, Edit3, DollarSign, BedDouble, Plus, Trash2, X
@@ -30,7 +31,7 @@ const INITIAL_HOSTEL_TARGETS: HostelMonthlyTarget[] = [
 ];
 
 export const HostelTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [months, setMonths] = useState<HostelMonthlyTarget[]>(INITIAL_HOSTEL_TARGETS);
+  const [months, setMonths] = useSyncedCrmState<HostelMonthlyTarget>('hostel-crm', 'targets', INITIAL_HOSTEL_TARGETS);
   const [editingTarget, setEditingTarget] = useState<HostelMonthlyTarget | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteTargetMonth, setDeleteTargetMonth] = useState<string | null>(null);

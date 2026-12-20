@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, DollarSign, Clock, Calendar, CheckCircle2, AlertCircle, 
   Search, Plus, Filter, Download, ArrowRight, Edit3, Trash2, X, 
@@ -68,7 +69,7 @@ export const CateringPayroll: React.FC<{
   };
 
   // Staff Directory
-  const [staff, setStaff] = useState<StaffItem[]>([
+  const [staff, setStaff] = useSyncedCrmState<StaffItem>('catering-crm', 'payroll', [
     {
       id: 'CAT-101',
       name: 'Master Chef Ramzan Ali',
@@ -138,7 +139,7 @@ export const CateringPayroll: React.FC<{
   ]);
 
   // Attendance Records
-  const [attendance, setAttendance] = useState<AttendanceRecord[]>([
+  const [attendance, setAttendance] = useSyncedCrmState<AttendanceRecord>('catering-crm', 'payroll-attendance', [
     {
       id: 'ATT-101',
       staffId: 'CAT-101',
@@ -226,7 +227,7 @@ export const CateringPayroll: React.FC<{
   ]);
 
   // Salary Records
-  const [salaries, setSalaries] = useState<SalaryVoucher[]>([
+  const [salaries, setSalaries] = useSyncedCrmState<SalaryVoucher>('catering-crm', 'payroll-salaries', [
     {
       id: 'SAL-101',
       staffId: 'CAT-101',

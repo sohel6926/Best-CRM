@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShoppingBag, Printer, Share2, CheckSquare, Square, 
   RefreshCw, TrendingUp, Download, Truck, AlertTriangle, Layers,
@@ -24,7 +25,7 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   // Baseline standard Kirana benchmark per 100 plates
-  const [ingredients, setIngredients] = useState<GroceryItem[]>([
+  const [ingredients, setIngredients] = useSyncedCrmState<GroceryItem>('catering-crm', 'grocery', [
     // Grains & Pulses
     { id: 'g1', category: 'Grains & Pulses', name: 'Royal Long Grain Basmati Rice', per100PlateRatio: 8.5, unit: 'kg', approxUnitRate: 110 },
     { id: 'g2', category: 'Grains & Pulses', name: 'Sharbati Wheat Atta (Tandoor & Roti)', per100PlateRatio: 7.0, unit: 'kg', approxUnitRate: 42 },

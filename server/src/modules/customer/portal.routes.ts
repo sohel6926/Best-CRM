@@ -496,3 +496,30 @@ customerPortalRouter.delete('/staff-access/:id', async (req: Request, res: Respo
   await prisma.user.delete({ where: { id: existing.id } });
   res.json({ deleted: true, id: existing.id });
 });
+
+// --- Owner Read-Only Employee Activity History (AuditLog) ---
+customerPortalRouter.get('/activity-logs', async (req: Request, res: Response) => {
+  if (!['Owner', 'Super Admin'].includes(req.user!.jobRole)) {
+    res.status(403).json({ error: 'Only the Account Owner can view activity history' });
+    return;
+  }
+
+  const logs = await prisma.auditLog.findMany({
+    where: { tenantId: req.user!.tenantId },
+    select: {
+      id: true,
+      userName: true,
+      role: true,
+      action: true,
+      entity: true,
+      entityId: true,
+      reason: true,
+      ip: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
+
+  res.json({ logs });
+});

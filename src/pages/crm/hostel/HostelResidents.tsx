@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, UserPlus, Phone, ShieldCheck, FileCheck, 
   Search, Filter, ExternalLink, Calendar, MapPin, AlertCircle, Share2,
@@ -27,7 +28,7 @@ export const HostelResidents: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
 
-  const [residents, setResidents] = useState<Resident[]>([
+  const [residents, setResidents] = useSyncedCrmState<Resident>('hostel-crm', 'residents', [
     {
       id: 'res-1',
       name: 'Rohan Sharma',

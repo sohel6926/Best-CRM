@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   CreditCard, QrCode, Search, Plus, Download, 
   ArrowUpRight, ArrowDownRight, CheckCircle2, AlertTriangle, RefreshCw, Edit3, Trash2, X
@@ -22,7 +23,7 @@ export const LunchWallet: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
   const [selectedAccount, setSelectedAccount] = useState<WalletAccount | null>(null);
   const [rechargeAmount, setRechargeAmount] = useState(1500);
 
-  const [wallets, setWallets] = useState<WalletAccount[]>([
+  const [wallets, setWallets] = useSyncedCrmState<WalletAccount>('lunch-box-crm', 'wallet', [
     {
       id: 'WAL-101',
       subscriberName: 'Arjun Menon',

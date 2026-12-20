@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Wrench, CheckCircle2, Clock, AlertCircle, 
   Plus, Search, User, Filter, Camera, ArrowRight,
@@ -19,7 +20,7 @@ interface Ticket {
 }
 
 export const HostelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [tickets, setTickets] = useState<Ticket[]>([
+  const [tickets, setTickets] = useSyncedCrmState<Ticket>('hostel-crm', 'complaints', [
     {
       id: 'TCK-201',
       category: 'AC & Electrical',

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Package, Search, Plus, Tag, Flame, Layers, 
   ShoppingBag, ShieldCheck, Download, CheckCircle2, Edit3, Trash2, X
@@ -26,7 +27,7 @@ export const PickleCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [editingProduct, setEditingProduct] = useState<PickleProduct | null>(null);
   const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
 
-  const [products, setProducts] = useState<PickleProduct[]>([
+  const [products, setProducts] = useSyncedCrmState<PickleProduct>('pickles-sales-crm', 'catalogue', [
     {
       id: 'PKL-01',
       name: 'Nuzvid Aam Avakaya (Cut Mango with Mustard & Guntur Chilli)',

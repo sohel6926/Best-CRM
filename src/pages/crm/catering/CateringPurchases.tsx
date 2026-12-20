@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShoppingCart, Plus, Search, Share2, Printer, 
   CheckCircle2, Clock, Building2, Package, Eye,
   Edit3, Trash2, X, Save
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { PurchaseWorkflowModal } from '../../../components/PurchaseWorkflowModal';
+import { OutsideFoodModal } from '../../../components/OutsideFoodModal';
 
 interface PurchaseOrder {
   id: string;
@@ -83,10 +86,12 @@ const INITIAL_POS: PurchaseOrder[] = [
 ];
 
 export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>(INITIAL_POS);
+  const [purchaseOrders, setPurchaseOrders] = useSyncedCrmState<PurchaseOrder>('catering-crm', 'purchases', INITIAL_POS);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showWorkflowModal, setShowWorkflowModal] = useState(false);
+  const [showOutsideModal, setShowOutsideModal] = useState(false);
   const [editingPO, setEditingPO] = useState<PurchaseOrder | null>(null);
   const [deletePOId, setDeletePOId] = useState<string | null>(null);
 
@@ -178,14 +183,32 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAddModal(true)}
-          className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
-        >
-          <Plus className="w-4 h-4" />
-          Draft Mandi PO
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowOutsideModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition"
+          >
+            <Package className="w-4 h-4" />
+            Outside Food Orders
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowWorkflowModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            3-Way Match (GRN / Bill / Pay)
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" />
+            Draft Mandi PO
+          </button>
+        </div>
       </div>
 
       {/* KPI Counters */}
@@ -598,6 +621,16 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
           </div>
         </div>
       )}
+      <PurchaseWorkflowModal
+        open={showWorkflowModal}
+        onClose={() => setShowWorkflowModal(false)}
+        onNotify={onNotify}
+      />
+      <OutsideFoodModal
+        open={showOutsideModal}
+        onClose={() => setShowOutsideModal(false)}
+        onNotify={onNotify}
+      />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShoppingCart, Send, CheckCircle2, Clock, 
   Truck, Search, Filter, Share2, DollarSign, Package, Plus, Edit3, Trash2, X
@@ -23,7 +24,7 @@ export const PickleOrders: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
   const [searchTerm, setSearchTerm] = useState('');
   const [channelFilter, setChannelFilter] = useState('All');
 
-  const [orders, setOrders] = useState<PickleOrder[]>([
+  const [orders, setOrders] = useSyncedCrmState<PickleOrder>('pickles-sales-crm', 'orders', [
     {
       id: 'ord-1',
       orderNumber: 'ORD-PICKLE-8812',

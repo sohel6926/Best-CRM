@@ -728,6 +728,43 @@ adminRouter.patch('/site-config', requirePermission('Edit'), async (req: Request
   res.json({ config: saved.data });
 });
 
+// --- Cross-Tenant Client CRM Data Explorer ---
+adminRouter.get('/crm-records', requirePermission('View'), async (req: Request, res: Response) => {
+  const isSuperAdmin = req.user!.jobRole === 'Super Admin';
+  const tenantId =
+    isSuperAdmin && typeof req.query.tenantId === 'string' && req.query.tenantId !== 'all'
+      ? req.query.tenantId
+      : isSuperAdmin
+      ? undefined
+      : req.user!.tenantId;
+  const crmId = typeof req.query.crmId === 'string' && req.query.crmId !== 'all' ? req.query.crmId : undefined;
+  const moduleKey =
+    typeof req.query.moduleKey === 'string' && req.query.moduleKey !== 'all'
+      ? req.query.moduleKey
+      : undefined;
+
+  const [tenants, records] = await Promise.all([
+    prisma.tenant.findMany({
+      where: isSuperAdmin ? {} : { id: req.user!.tenantId },
+      select: { id: true, name: true, slug: true, planId: true, active: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.crmEntityRecord.findMany({
+      where: {
+        ...(tenantId ? { tenantId } : {}),
+        ...(crmId ? { crmId } : {}),
+        ...(moduleKey ? { moduleKey } : { moduleKey: { notIn: ['subscription', 'site-config'] } }),
+        archivedAt: null,
+      },
+      include: { tenant: { select: { name: true, slug: true } } },
+      orderBy: { updatedAt: 'desc' },
+      take: 250,
+    }),
+  ]);
+
+  res.json({ tenants, records });
+});
+
 // --- Audit Logs ---
 adminRouter.get('/audit-logs', requirePermission('View'), async (req: Request, res: Response) => {
   const logs = await prisma.auditLog.findMany({

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Receipt, DollarSign, Plus, CheckCircle2, 
   Clock, AlertCircle, FileText, ShoppingBag, Truck,
@@ -19,7 +20,7 @@ interface ExpenseItem {
 }
 
 export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [expenses, setExpenses] = useState<ExpenseItem[]>([
+  const [expenses, setExpenses] = useSyncedCrmState<ExpenseItem>('catering-crm', 'expenses', [
     {
       id: 'EXP-401',
       category: 'Dairy & Ice Blocks',

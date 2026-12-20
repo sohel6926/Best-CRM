@@ -40,9 +40,6 @@ async function hasCrmSubscription(req: Request, crmId: string, moduleKey?: strin
     return false;
   }
 
-  if (req.user!.crmId === crmId) {
-    return true;
-  }
   const sub = await prisma.crmEntityRecord.findFirst({
     where: {
       tenantId: req.user!.tenantId,
@@ -52,7 +49,20 @@ async function hasCrmSubscription(req: Request, crmId: string, moduleKey?: strin
       archivedAt: null,
     },
   });
-  return Boolean(sub);
+  if (sub) {
+    const d = sub.data as Record<string, unknown>;
+    const endDate = typeof d?.endDate === 'string' ? new Date(d.endDate) : null;
+    if (endDate && !Number.isNaN(endDate.getTime()) && endDate <= new Date()) {
+      await prisma.crmEntityRecord.update({
+        where: { id: sub.id },
+        data: { status: 'Expired' },
+      });
+      return false;
+    }
+    return true;
+  }
+
+  return req.user!.crmId === crmId;
 }
 
 crmRouter.get('/:crmId/:moduleKey', requirePermission('View'), async (req: Request, res: Response) => {

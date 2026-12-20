@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Sparkles, CheckCircle2, Clock, AlertCircle, 
   User, RefreshCw, BedDouble, ShieldAlert, ArrowRight, Plus, Edit3, Trash2, X
@@ -65,7 +66,7 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
     onNotify?.("Room turnover entry removed!");
   };
 
-  const [rooms, setRooms] = useState<HousekeepingRoom[]>([
+  const [rooms, setRooms] = useSyncedCrmState<HousekeepingRoom>('hotel-crm', 'housekeeping', [
     { roomNo: '101', floor: '1st Floor', type: 'Executive Suite', cleanStatus: 'Occupied Clean', assignedMaid: 'Sunita Bai', linenStatus: 'Changed', minibarStatus: 'Replenished', lastCleanedTime: 'Today 11:30 AM' },
     { roomNo: '102', floor: '1st Floor', type: 'Executive Suite', cleanStatus: 'Vacant Clean (Ready)', assignedMaid: 'Sunita Bai', linenStatus: 'Changed', minibarStatus: 'Replenished', lastCleanedTime: 'Today 01:15 PM' },
     { roomNo: '103', floor: '1st Floor', type: 'Deluxe AC', cleanStatus: 'DND (Do Not Disturb)', assignedMaid: 'Sunita Bai', linenStatus: 'Needs Fresh Linen', minibarStatus: 'Replenished', lastCleanedTime: 'Yesterday' },

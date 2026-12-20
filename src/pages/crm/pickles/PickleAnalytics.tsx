@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   BarChart3, TrendingUp, PieChart, DollarSign, 
   Sparkles, Award, ShieldCheck, ArrowUpRight, Plus, Edit3, Trash2, X
@@ -15,7 +16,7 @@ interface VarietyMetric {
 }
 
 export const PickleAnalytics: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [varieties, setVarieties] = useState<VarietyMetric[]>([
+  const [varieties, setVarieties] = useSyncedCrmState<VarietyMetric>('pickles-sales-crm', 'analytics', [
     { id: 'vm-1', name: 'Grandmother Mango Avakaya', share: 36, monthlyJars: 850, revenue: 250750, marginPercent: 62 },
     { id: 'vm-2', name: 'Sour Gongura Pachadi', share: 24, monthlyJars: 580, revenue: 162400, marginPercent: 65 },
     { id: 'vm-3', name: 'Boneless Chicken Pickle', share: 18, monthlyJars: 320, revenue: 176000, marginPercent: 54 },

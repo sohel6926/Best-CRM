@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Camera, Image, Sparkles, Plus, Share2, 
   ExternalLink, CheckCircle2, Eye, Filter, Heart,
@@ -55,7 +56,7 @@ const INITIAL_PHOTOS: PhotoItem[] = [
 ];
 
 export const CateringPhotos: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [photos, setPhotos] = useState<PhotoItem[]>(INITIAL_PHOTOS);
+  const [photos, setPhotos] = useSyncedCrmState<PhotoItem>('catering-crm', 'photos', INITIAL_PHOTOS);
   const [activeCategory, setActiveCategory] = useState('ALL');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingPhoto, setEditingPhoto] = useState<PhotoItem | null>(null);

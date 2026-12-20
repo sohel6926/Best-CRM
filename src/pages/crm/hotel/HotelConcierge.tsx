@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Car, Star, Heart, Phone, MapPin, 
   Calendar, CheckCircle2, Clock, Plus, Share2, Sparkles, Edit3, Trash2, X
@@ -63,7 +64,7 @@ export const HotelConcierge: React.FC<{ onNotify?: (msg: string) => void }> = ({
     onNotify?.("Concierge request removed!");
   };
 
-  const [requests, setRequests] = useState<ConciergeRequest[]>([
+  const [requests, setRequests] = useSyncedCrmState<ConciergeRequest>('hotel-crm', 'concierge', [
     {
       id: 'cc-1',
       roomNumber: 'Suite 101',

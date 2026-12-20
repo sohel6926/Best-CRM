@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../../context/AppContext';
 import {
   LayoutDashboard,
   Trophy,
@@ -248,6 +249,7 @@ export const BakeryFullSuite: React.FC<{
 }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isModuleAllowed } = useApp();
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 'Overview' },
@@ -293,7 +295,7 @@ export const BakeryFullSuite: React.FC<{
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 px-3 pb-2">
           Bakery & Canteens OS
         </div>
-        {navItems.map((item) => {
+        {navItems.filter((item) => isModuleAllowed(item.id)).map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
@@ -513,6 +515,8 @@ export const BakeryFullSuite: React.FC<{
         {BAKERY_MODULE_CONFIGS[activeTab] && (
           <CrmModuleBoard
             key={activeTab}
+            crmId="bakery-canteen-crm"
+            moduleKey={activeTab}
             config={BAKERY_MODULE_CONFIGS[activeTab]}
             onNotify={onNotify}
           />

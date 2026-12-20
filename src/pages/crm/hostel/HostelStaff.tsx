@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, Shield, Phone, Clock, CheckCircle2, 
   Calendar, Award, UserPlus, DollarSign, Sparkles, Plus, Edit3, Trash2, X
@@ -17,7 +18,7 @@ interface HostelStaffMember {
 }
 
 export const HostelStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [staff, setStaff] = useState<HostelStaffMember[]>([
+  const [staff, setStaff] = useSyncedCrmState<HostelStaffMember>('hostel-crm', 'staff', [
     {
       id: 'st-1',
       name: 'Col. R. S. Rathore (Retd.)',

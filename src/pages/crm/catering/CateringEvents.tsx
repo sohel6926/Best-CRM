@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../../../components/WhatsAppIcon';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 export interface CateringEvent {
   id: string;
@@ -110,20 +111,11 @@ const INITIAL_EVENTS: CateringEvent[] = [
 ];
 
 export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [events, setEvents] = useState<CateringEvent[]>(() => {
-    try {
-      const saved = localStorage.getItem('bestcrm_catering_events');
-      return saved ? JSON.parse(saved) : INITIAL_EVENTS;
-    } catch {
-      return INITIAL_EVENTS;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('bestcrm_catering_events', JSON.stringify(events));
-    } catch {}
-  }, [events]);
+  const [events, setEvents] = useSyncedCrmState<CateringEvent>(
+    'catering-crm',
+    'events',
+    INITIAL_EVENTS
+  );
 
   const [filterType, setFilterType] = useState<string>('All');
   const [addModalOpen, setAddModalOpen] = useState(false);

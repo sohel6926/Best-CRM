@@ -5,6 +5,8 @@ import {
   Building2, Printer, Filter
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { StockMovementModal } from '../../../components/StockMovementModal';
 
 export interface CateringStockItem {
   id: string;
@@ -31,10 +33,15 @@ const INITIAL_STOCK: CateringStockItem[] = [
 ];
 
 export const CateringInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [stockItems, setStockItems] = useState<CateringStockItem[]>(INITIAL_STOCK);
+  const [stockItems, setStockItems] = useSyncedCrmState<CateringStockItem>(
+    'catering-crm',
+    'inventory',
+    INITIAL_STOCK
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showMovementModal, setShowMovementModal] = useState(false);
   const [editingItem, setEditingItem] = useState<CateringStockItem | null>(null);
 
   const [formItem, setFormItem] = useState({
@@ -137,6 +144,32 @@ export const CateringInventory: React.FC<{ onNotify?: (msg: string) => void }> =
   return (
     <div className="space-y-6">
       {/* Top Banner */}
+      <StockMovementModal
+        open={showMovementModal}
+        onClose={() => setShowMovementModal(false)}
+        items={stockItems.map((i) => ({
+          id: i.id,
+          name: i.name,
+          currentStock: i.currentStock,
+          unit: i.unit,
+          folder: i.category,
+        }))}
+        onStockUpdated={(itemId, newStock) => {
+          setStockItems((prev) =>
+            prev.map((item) => {
+              if (item.id !== itemId) return item;
+              const status =
+                newStock <= item.minBuffer * 0.5
+                  ? 'Critical'
+                  : newStock <= item.minBuffer
+                  ? 'Low Stock'
+                  : 'In Stock';
+              return { ...item, currentStock: newStock, status };
+            })
+          );
+        }}
+        onNotify={onNotify}
+      />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-900 via-indigo-900 to-purple-950 rounded-2xl p-6 text-white shadow-md">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold mb-2">
@@ -150,6 +183,14 @@ export const CateringInventory: React.FC<{ onNotify?: (msg: string) => void }> =
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMovementModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 cursor-pointer"
+          >
+            <ArrowDownUp className="w-3.5 h-3.5" />
+            <span>Stock In / Issue / Waste</span>
+          </button>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import {
   Flame,
   Users,
@@ -30,13 +31,13 @@ interface GuestCountLog {
 export function CateringEventControl({ onNotify }: { onNotify?: (msg: string) => void }) {
   const [tab, setTab] = useState<'counters' | 'guests' | 'lifecycle'>('counters');
 
-  const [counters, setCounters] = useState<CounterBoardItem[]>([
+  const [counters, setCounters] = useSyncedCrmState<CounterBoardItem>('catering-crm', 'event-control-counters', [
     { id: 'CNT-1', counterName: 'Mutton Dum Biryani Handi', kitchenSection: 'Non-Veg Kitchen', openingQty: 400, refillQty: 150, servedQty: 420, remainingQty: 130 },
     { id: 'CNT-2', counterName: 'Paneer Butter Masala', kitchenSection: 'Veg Kitchen', openingQty: 300, refillQty: 50, servedQty: 260, remainingQty: 90 },
     { id: 'CNT-3', counterName: 'Live Bobbatlu & Jalebi', kitchenSection: 'Sweets & Chaat', openingQty: 500, refillQty: 200, servedQty: 580, remainingQty: 120 },
   ]);
 
-  const [guestLogs, setGuestLogs] = useState<GuestCountLog[]>([
+  const [guestLogs, setGuestLogs] = useSyncedCrmState<GuestCountLog>('catering-crm', 'event-control-guestlogs', [
     { id: 'G-1', time: '12:30 PM', count: 420, recordedBy: 'Event Captain', reason: 'First Batch Lunch' },
     { id: 'G-2', time: '01:45 PM', count: 890, recordedBy: 'Event Captain', reason: 'Peak Muhurtham Rush (+90 extra)' },
   ]);

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Calendar, CheckCircle2, Search, Plus, Tag, 
   Utensils, Users, DollarSign, ArrowRight, ShieldCheck, Download, Edit3, Trash2, X
@@ -22,7 +23,7 @@ export const LunchPlans: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
   const [editingPlan, setEditingPlan] = useState<MealPlan | null>(null);
   const [deletePlanId, setDeletePlanId] = useState<string | null>(null);
 
-  const [plans, setPlans] = useState<MealPlan[]>([
+  const [plans, setPlans] = useSyncedCrmState<MealPlan>('lunch-box-crm', 'plans', [
     {
       id: 'PLN-01',
       name: 'Homestyle Standard Veg Lunch',

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../../context/AppContext';
 import { 
   Utensils, Users, Calendar, Truck, Sparkles, 
   RotateCcw, Building2, MessageSquare, Package, 
@@ -52,6 +53,7 @@ export type LunchSubPage =
 export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner?: React.ReactNode; statusNotification?: React.ReactNode }> = ({ onNotify, banner, statusNotification }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isModuleAllowed } = useApp();
   const validTabs: LunchSubPage[] = [
     'dashboard', 'targets', 'manifest', 'subscribers', 'calendar', 'cooking', 'dispatch', 'routes', 'menu', 
     'slots', 'counter', 'feedback', 'inventory',
@@ -81,7 +83,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
     { id: 'attendance', label: 'Staff Attendance', icon: UserCheck, badge: 'Daily' },
     { id: 'payroll', label: 'Staff Salary', icon: DollarSign, badge: 'Payouts' },
     { id: 'reports', label: 'Reports', icon: BarChart3, badge: 'Summary' },
-  ];
+  ].filter((item) => isModuleAllowed(item.id));
 
   const currentNav = navigationItems.find(n => n.id === activeSubPage) || navigationItems[0];
 

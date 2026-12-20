@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Store, Building2, Phone, MapPin, DollarSign, 
   CheckCircle2, Plus, Search, Share2, ArrowRight, Edit3, Trash2, X
@@ -17,7 +18,7 @@ interface SupermarketStore {
 }
 
 export const PickleWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [stores, setStores] = useState<SupermarketStore[]>([
+  const [stores, setStores] = useSyncedCrmState<SupermarketStore>('pickles-sales-crm', 'wholesale', [
     {
       id: 'sm-1',
       chainName: 'Ratnadeep Supermarket (Madhapur & Jubilee Hills)',

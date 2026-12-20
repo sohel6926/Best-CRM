@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShieldCheck, AlertTriangle, CheckCircle2, Clock, 
   Flame, Plus, Printer, Thermometer, Droplet, Edit3, Trash2, X
@@ -20,7 +21,7 @@ interface NonVegBatch {
 }
 
 export const PickleNonVegKitchen: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [batches, setBatches] = useState<NonVegBatch[]>([
+  const [batches, setBatches] = useSyncedCrmState<NonVegBatch>('pickles-sales-crm', 'non-veg-kitchen', [
     {
       id: 'nv-1',
       batchCode: 'NV-CHK-2026-081',

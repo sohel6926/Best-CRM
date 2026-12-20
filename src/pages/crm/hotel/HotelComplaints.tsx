@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   AlertCircle, CheckCircle2, Clock, Search, 
   Plus, User, Phone, Eye, ShieldAlert, Sparkles, Building2, Edit3, Trash2, X
@@ -69,7 +70,7 @@ const INITIAL_HOTEL_TICKETS: HotelGuestTicket[] = [
 ];
 
 export const HotelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [tickets, setTickets] = useState<HotelGuestTicket[]>(INITIAL_HOTEL_TICKETS);
+  const [tickets, setTickets] = useSyncedCrmState<HotelGuestTicket>('hotel-crm', 'complaints', INITIAL_HOTEL_TICKETS);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);

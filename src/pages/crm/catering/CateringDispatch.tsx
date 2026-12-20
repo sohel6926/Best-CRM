@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, Clock, MapPin, CheckCircle2, AlertTriangle, 
   Phone, Share2, Printer, Search, ArrowRight, Eye, ShieldCheck, Thermometer,
@@ -105,7 +106,7 @@ const INITIAL_DISPATCHES: DispatchOrder[] = [
 ];
 
 export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [dispatches, setDispatches] = useState<DispatchOrder[]>(INITIAL_DISPATCHES);
+  const [dispatches, setDispatches] = useSyncedCrmState<DispatchOrder>('catering-crm', 'dispatch', INITIAL_DISPATCHES);
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDispatch, setSelectedDispatch] = useState<DispatchOrder | null>(null);

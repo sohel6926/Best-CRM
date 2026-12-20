@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   CheckSquare, Clock, Plus, Search, CheckCircle2, 
   AlertCircle, User, Phone, Share2, Printer, Edit3, Trash2, X
@@ -86,7 +87,7 @@ const INITIAL_TASKS: HostelDailyTask[] = [
 ];
 
 export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [tasks, setTasks] = useState<HostelDailyTask[]>(INITIAL_TASKS);
+  const [tasks, setTasks] = useSyncedCrmState<HostelDailyTask>('hostel-crm', 'tasks', INITIAL_TASKS);
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);

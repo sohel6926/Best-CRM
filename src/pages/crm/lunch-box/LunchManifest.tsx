@@ -4,6 +4,7 @@ import {
   Flame, Sparkles, ChefHat, RefreshCw, Send, Check, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 export interface MealCategory {
   id: string;
@@ -25,14 +26,11 @@ const INITIAL_CATEGORIES: MealCategory[] = [
 
 export const LunchManifest: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [lockedAt] = useState('09:00 AM (Locked for Kitchen Dispatch)');
-  const [categories, setCategories] = useState<MealCategory[]>(() => {
-    try {
-      const saved = localStorage.getItem('bestcrm_lunch_manifest');
-      return saved ? JSON.parse(saved) : INITIAL_CATEGORIES;
-    } catch {
-      return INITIAL_CATEGORIES;
-    }
-  });
+  const [categories, setCategories] = useSyncedCrmState<MealCategory>(
+    'lunch-box-crm',
+    'manifest',
+    INITIAL_CATEGORIES
+  );
 
   useEffect(() => {
     try {

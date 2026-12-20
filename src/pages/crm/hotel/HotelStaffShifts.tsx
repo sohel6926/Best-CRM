@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Users, Clock, Calendar, CheckCircle2, AlertCircle, 
   Search, Plus, ShieldCheck, UserCheck, DollarSign, Filter, Edit3, Trash2, X
@@ -67,7 +68,7 @@ export const HotelStaffShifts: React.FC<{ onNotify?: (msg: string) => void }> = 
     onNotify?.("Staff member removed from shift roster!");
   };
 
-  const [staffList, setStaffList] = useState<StaffMember[]>([
+  const [staffList, setStaffList] = useSyncedCrmState<StaffMember>('hotel-crm', 'staff-shifts', [
     {
       id: 'STF-01',
       name: 'Rajesh Goud',

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   BarChart3, TrendingUp, Users, Truck, RotateCcw, 
   Download, Calendar, ArrowUpRight, CheckCircle2, ShieldCheck, Plus, Edit3, Trash2, X
@@ -23,7 +24,7 @@ export const LunchReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
     { label: 'Subscriber Retention', value: '94.2%', detail: 'Low 5.8% Churn', trend: 'High Loyalty' }
   ];
 
-  const [corridors, setCorridors] = useState<CorridorPerf[]>([
+  const [corridors, setCorridors] = useSyncedCrmState<CorridorPerf>('lunch-box-crm', 'reports', [
     { id: 'CP-1', corridor: 'Madhapur IT Mindspace', dabbasPerDay: 84, onTimeRate: '99.2%', riders: 2 },
     { id: 'CP-2', corridor: 'Gachibowli DLF & Wipro Circle', dabbasPerDay: 72, onTimeRate: '98.5%', riders: 2 },
     { id: 'CP-3', corridor: 'Raidurg Knowledge City / T-Hub', dabbasPerDay: 58, onTimeRate: '98.0%', riders: 1 },

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
+import {
   BedDouble, CheckCircle2, AlertCircle, Clock, 
   Plus, Search, Filter, Shield, User, ArrowRight, Layers,
   Edit3, Trash2, X
 } from 'lucide-react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 
 interface Bed {
   id: string;
@@ -112,20 +113,11 @@ export const HostelRooms: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
   const [selectedFloor, setSelectedFloor] = useState<string>('All');
   const [selectedWing, setSelectedWing] = useState<string>('All');
 
-  const [rooms, setRooms] = useState<Room[]>(() => {
-    try {
-      const saved = localStorage.getItem('bestcrm_hostel_rooms');
-      return saved ? JSON.parse(saved) : INITIAL_ROOMS;
-    } catch {
-      return INITIAL_ROOMS;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('bestcrm_hostel_rooms', JSON.stringify(rooms));
-    } catch {}
-  }, [rooms]);
+  const [rooms, setRooms] = useSyncedCrmState<Room>(
+    'hostel-crm',
+    'rooms',
+    INITIAL_ROOMS
+  );
 
   // Modal states
   const [addRoomModalOpen, setAddRoomModalOpen] = useState(false);

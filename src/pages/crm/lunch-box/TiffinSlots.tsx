@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { Clock, Plus, Edit3, Trash2, X, Utensils } from 'lucide-react';
 
 interface TiffinSlot {
@@ -12,7 +13,7 @@ interface TiffinSlot {
 }
 
 export const TiffinSlots: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [slots, setSlots] = useState<TiffinSlot[]>([
+  const [slots, setSlots] = useSyncedCrmState<TiffinSlot>('lunch-box-crm', 'slots', [
     {
       id: 'TS-01',
       slotName: 'Morning Tiffin',

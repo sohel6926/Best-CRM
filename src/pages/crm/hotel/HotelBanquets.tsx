@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Building2, Calendar, Users, Clock, CheckCircle2, 
   DollarSign, Plus, Printer, Share2, Sparkles, Edit3, Trash2, X
@@ -76,7 +77,7 @@ export const HotelBanquets: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     onNotify?.("Banquet booking removed!");
   };
 
-  const [bookings, setBookings] = useState<BanquetBooking[]>([
+  const [bookings, setBookings] = useSyncedCrmState<BanquetBooking>('hotel-crm', 'banquets', [
     {
       id: 'bnq-1',
       hallName: 'Grand Kohinoor Ballroom',

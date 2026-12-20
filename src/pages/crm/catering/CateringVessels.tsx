@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, CheckSquare, Square, AlertCircle, Plus, 
   RotateCcw, ShieldCheck, Printer, ClipboardCheck, ArrowRight,
@@ -21,7 +22,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedTruck, setSelectedTruck] = useState('Tata 407 (MH 12 QX 4821) - Venue: Grand Leela Palace');
 
-  const [vessels, setVessels] = useState<VesselItem[]>([
+  const [vessels, setVessels] = useSyncedCrmState<VesselItem>('catering-crm', 'vessels', [
     { id: 'v-1', name: 'Giant Copper Biryani Deg (60kg cap)', type: 'Heavy Degs / Handis', totalOwned: 12, dispatchedQty: 4, returnedQty: 4, damagedOrMissing: 0, unitReplacementCost: 14000 },
     { id: 'v-2', name: 'Stainless Steel Handi with Lid (30L)', type: 'Heavy Degs / Handis', totalOwned: 20, dispatchedQty: 8, returnedQty: 8, damagedOrMissing: 0, unitReplacementCost: 3500 },
     { id: 'v-3', name: 'Brass Royal Chafing Dish (Roll-top)', type: 'Buffet Chafing Warmers', totalOwned: 25, dispatchedQty: 12, returnedQty: 11, damagedOrMissing: 1, unitReplacementCost: 4800 },

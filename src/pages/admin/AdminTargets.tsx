@@ -1,555 +1,508 @@
-import { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Trophy,
   Target,
   TrendingUp,
-  Calendar,
   CheckCircle2,
   AlertCircle,
   Plus,
   Edit3,
   Trash2,
   X,
-  Flame,
+  RefreshCw,
   Award,
+  Search,
 } from 'lucide-react';
+import { apiRequest } from '../../lib/api';
+import { PaginatedTable } from '../../components/PaginatedTable';
 
-interface MonthlyTarget {
+type TargetStatus = 'On Track' | 'Exceeding' | 'At Risk';
+
+interface TargetGoalRecord {
   id: string;
-  month: string;
-  quarter: string;
-  targetRevenue: number;
-  achievedRevenue: number;
-  platesTarget: number;
-  platesAchieved: number;
-  eventDescription: string;
-  status: 'Pacing' | 'Exceeded' | 'Action Needed' | 'Upcoming';
+  crmId: string;
+  metric: string;
+  targetVal: string;
+  achievedVal: string;
+  owner: string;
+  status: TargetStatus | string;
+  createdAt?: string;
+}
+
+const CRM_OPTIONS = [
+  { id: 'admin', label: 'Platform / Admin' },
+  { id: 'catering-crm', label: 'Catering CRM' },
+  { id: 'hotel-crm', label: 'Hotel CRM' },
+  { id: 'hostel-crm', label: 'Hostel CRM' },
+  { id: 'lunch-box-crm', label: 'Tiffin CRM' },
+  { id: 'pickle-crm', label: 'Pickles CRM' },
+  { id: 'cloud-kitchen-crm', label: 'Cloud Kitchen CRM' },
+  { id: 'bakery-canteen-crm', label: 'Bakery & Canteens CRM' },
+] as const;
+
+const STATUS_OPTIONS: TargetStatus[] = ['On Track', 'Exceeding', 'At Risk'];
+
+function parseNumeric(val: string): number {
+  const num = Number(String(val).replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(num) ? num : 0;
 }
 
 export function AdminTargets() {
-  const [annualTarget, setAnnualTarget] = useState(25000000);
-  const [achievedRevenue, setAchievedRevenue] = useState(18400000);
-  const [confirmedWeddings, setConfirmedWeddings] = useState(142);
-  const [corporateRecurringLunches, setCorporateRecurringLunches] = useState(264);
+  const [targets, setTargets] = useState<TargetGoalRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCrm, setFilterCrm] = useState('All');
 
-  const [monthlyTargets, setMonthlyTargets] = useState<MonthlyTarget[]>([
-    {
-      id: 'm-1',
-      month: 'April 2026',
-      quarter: 'Q1',
-      targetRevenue: 1800000,
-      achievedRevenue: 1950000,
-      platesTarget: 3500,
-      platesAchieved: 3800,
-      eventDescription: 'Vaisakha Wedding Season & Chaitra Feasts',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-2',
-      month: 'May 2026',
-      quarter: 'Q1',
-      targetRevenue: 2000000,
-      achievedRevenue: 2120000,
-      platesTarget: 4000,
-      platesAchieved: 4250,
-      eventDescription: 'Peak Summer Muhurtham Lagnams',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-3',
-      month: 'June 2026',
-      quarter: 'Q1',
-      targetRevenue: 1200000,
-      achievedRevenue: 1130000,
-      platesTarget: 2800,
-      platesAchieved: 2600,
-      eventDescription: 'Corporate Tech Park Onboarding',
-      status: 'Pacing',
-    },
-    {
-      id: 'm-4',
-      month: 'July 2026',
-      quarter: 'Q2',
-      targetRevenue: 1300000,
-      achievedRevenue: 1420000,
-      platesTarget: 2900,
-      platesAchieved: 3100,
-      eventDescription: 'Monsoon Comfort & Shravanam Inquiries',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-5',
-      month: 'August 2026',
-      quarter: 'Q2',
-      targetRevenue: 2400000,
-      achievedRevenue: 2350000,
-      platesTarget: 4500,
-      platesAchieved: 4400,
-      eventDescription: 'Varalakshmi Vratam & Independence Banquets',
-      status: 'Pacing',
-    },
-    {
-      id: 'm-6',
-      month: 'September 2026',
-      quarter: 'Q2',
-      targetRevenue: 1900000,
-      achievedRevenue: 1780000,
-      platesTarget: 3600,
-      platesAchieved: 3350,
-      eventDescription: 'Ganesh Navaratri Community Prasadams',
-      status: 'Action Needed',
-    },
-    {
-      id: 'm-7',
-      month: 'October 2026',
-      quarter: 'Q3',
-      targetRevenue: 2200000,
-      achievedRevenue: 2290000,
-      platesTarget: 4200,
-      platesAchieved: 4350,
-      eventDescription: 'Navaratri Dussehra Corporate Feasts',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-8',
-      month: 'November 2026',
-      quarter: 'Q3',
-      targetRevenue: 2600000,
-      achievedRevenue: 2710000,
-      platesTarget: 5000,
-      platesAchieved: 5200,
-      eventDescription: 'Kartika Masam Grand Muhurtham Weddings',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-9',
-      month: 'December 2026',
-      quarter: 'Q3',
-      targetRevenue: 2500000,
-      achievedRevenue: 2580000,
-      platesTarget: 4800,
-      platesAchieved: 4950,
-      eventDescription: 'Year-End Corporate Galas & NRI Receptions',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-10',
-      month: 'January 2027',
-      quarter: 'Q4',
-      targetRevenue: 2300000,
-      achievedRevenue: 2240000,
-      platesTarget: 4400,
-      platesAchieved: 4300,
-      eventDescription: 'Sankranti Pongal Harvest Caterings',
-      status: 'Pacing',
-    },
-    {
-      id: 'm-11',
-      month: 'February 2027',
-      quarter: 'Q4',
-      targetRevenue: 2000000,
-      achievedRevenue: 2050000,
-      platesTarget: 3800,
-      platesAchieved: 3900,
-      eventDescription: 'Magha Masam Pre-Wedding Feasts',
-      status: 'Exceeded',
-    },
-    {
-      id: 'm-12',
-      month: 'March 2027 (Active)',
-      quarter: 'Q4',
-      targetRevenue: 2500000,
-      achievedRevenue: 1820000,
-      platesTarget: 4800,
-      platesAchieved: 3700,
-      eventDescription: 'Ugadi Telugu New Year & Fiscal Closing Push',
-      status: 'Pacing',
-    },
-  ]);
+  // Create / Edit modal state
+  const [showModal, setShowModal] = useState(false);
+  const [editingTarget, setEditingTarget] = useState<TargetGoalRecord | null>(null);
+  const [crmId, setCrmId] = useState('admin');
+  const [metric, setMetric] = useState('');
+  const [targetVal, setTargetVal] = useState('');
+  const [achievedVal, setAchievedVal] = useState('');
+  const [owner, setOwner] = useState('');
+  const [status, setStatus] = useState<TargetStatus>('On Track');
 
-  const [quarterFilter, setQuarterFilter] = useState<'All' | 'Q1' | 'Q2' | 'Q3' | 'Q4'>('All');
-  const [showAddMonth, setShowAddMonth] = useState(false);
-  const [editingMonth, setEditingMonth] = useState<MonthlyTarget | null>(null);
-  const [deleteMonthId, setDeleteMonthId] = useState<string | null>(null);
-
-  const [showAnnualModal, setShowAnnualModal] = useState(false);
-
-  const [formData, setFormData] = useState({
-    month: '',
-    quarter: 'Q1',
-    targetRevenue: 2000000,
-    achievedRevenue: 1800000,
-    platesTarget: 4000,
-    platesAchieved: 3600,
-    eventDescription: '',
-    status: 'Pacing' as MonthlyTarget['status']
-  });
-
-  const handleOpenAdd = () => {
-    setFormData({
-      month: '',
-      quarter: 'Q1',
-      targetRevenue: 2000000,
-      achievedRevenue: 1800000,
-      platesTarget: 4000,
-      platesAchieved: 3600,
-      eventDescription: '',
-      status: 'Pacing'
-    });
-    setShowAddMonth(true);
+  const fetchTargets = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest<{ targets: TargetGoalRecord[] }>('/api/admin/targets');
+      setTargets(res.targets || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load targets');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleOpenEdit = (m: MonthlyTarget) => {
-    setEditingMonth(m);
-    setFormData({
-      month: m.month,
-      quarter: m.quarter,
-      targetRevenue: m.targetRevenue,
-      achievedRevenue: m.achievedRevenue,
-      platesTarget: m.platesTarget,
-      platesAchieved: m.platesAchieved,
-      eventDescription: m.eventDescription,
-      status: m.status
-    });
+  useEffect(() => {
+    void fetchTargets();
+  }, []);
+
+  const openCreateModal = () => {
+    setEditingTarget(null);
+    setCrmId('admin');
+    setMetric('');
+    setTargetVal('');
+    setAchievedVal('0');
+    setOwner('');
+    setStatus('On Track');
+    setError('');
+    setShowModal(true);
   };
 
-  const handleSaveAdd = (e: React.FormEvent) => {
+  const openEditModal = (t: TargetGoalRecord) => {
+    setEditingTarget(t);
+    setCrmId(t.crmId || 'admin');
+    setMetric(t.metric);
+    setTargetVal(t.targetVal);
+    setAchievedVal(t.achievedVal);
+    setOwner(t.owner);
+    setStatus(
+      STATUS_OPTIONS.includes(t.status as TargetStatus)
+        ? (t.status as TargetStatus)
+        : 'On Track',
+    );
+    setError('');
+    setShowModal(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.month.trim()) return;
-    const newM: MonthlyTarget = {
-      id: `m-${Date.now()}`,
-      ...formData,
-      targetRevenue: Number(formData.targetRevenue),
-      achievedRevenue: Number(formData.achievedRevenue),
-      platesTarget: Number(formData.platesTarget),
-      platesAchieved: Number(formData.platesAchieved)
-    };
-    setMonthlyTargets([...monthlyTargets, newM]);
-    setShowAddMonth(false);
+    setSubmitting(true);
+    setError('');
+    try {
+      const payload = {
+        crmId,
+        metric: metric.trim(),
+        targetVal: targetVal.trim(),
+        achievedVal: achievedVal.trim(),
+        owner: owner.trim(),
+        status,
+      };
+      if (editingTarget) {
+        const res = await apiRequest<{ target: TargetGoalRecord }>(
+          `/api/admin/targets/${encodeURIComponent(editingTarget.id)}`,
+          { method: 'PATCH', body: JSON.stringify(payload) },
+        );
+        setTargets((prev) =>
+          prev.map((item) => (item.id === res.target.id ? res.target : item)),
+        );
+      } else {
+        const res = await apiRequest<{ target: TargetGoalRecord }>('/api/admin/targets', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        setTargets((prev) => [res.target, ...prev]);
+      }
+      setShowModal(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save target');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingMonth || !formData.month.trim()) return;
-    setMonthlyTargets(monthlyTargets.map(m => m.id === editingMonth.id ? {
-      ...m,
-      ...formData,
-      targetRevenue: Number(formData.targetRevenue),
-      achievedRevenue: Number(formData.achievedRevenue),
-      platesTarget: Number(formData.platesTarget),
-      platesAchieved: Number(formData.platesAchieved)
-    } : m));
-    setEditingMonth(null);
+  const handleDelete = async (id: string) => {
+    setError('');
+    try {
+      await apiRequest<{ deleted: boolean }>(`/api/admin/targets/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      setTargets((prev) => prev.filter((t) => t.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete target');
+    }
   };
 
-  const handleDelete = () => {
-    if (!deleteMonthId) return;
-    setMonthlyTargets(monthlyTargets.filter(m => m.id !== deleteMonthId));
-    setDeleteMonthId(null);
-  };
+  const filteredTargets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return targets.filter((t) => {
+      if (filterCrm !== 'All' && t.crmId !== filterCrm) return false;
+      if (!q) return true;
+      return (
+        t.metric.toLowerCase().includes(q) ||
+        t.owner.toLowerCase().includes(q) ||
+        t.crmId.toLowerCase().includes(q)
+      );
+    });
+  }, [targets, filterCrm, searchQuery]);
 
-  const filtered = monthlyTargets.filter(m => quarterFilter === 'All' || m.quarter === quarterFilter);
+  const exceedingCount = targets.filter((t) => t.status === 'Exceeding').length;
+  const onTrackCount = targets.filter((t) => t.status === 'On Track').length;
+  const atRiskCount = targets.filter((t) => t.status === 'At Risk').length;
+
+  const avgCompletion = useMemo(() => {
+    const valid = targets.filter((t) => parseNumeric(t.targetVal) > 0);
+    if (valid.length === 0) return 0;
+    const sumPct = valid.reduce((sum, t) => {
+      const pct = (parseNumeric(t.achievedVal) / parseNumeric(t.targetVal)) * 100;
+      return sum + Math.min(pct, 200);
+    }, 0);
+    return Math.round(sumPct / valid.length);
+  }, [targets]);
+
+  const crmLabel = (id: string) =>
+    CRM_OPTIONS.find((c) => c.id === id)?.label || id;
+
+  const statusBadge = (s: string) => {
+    if (s === 'Exceeding') return 'bg-emerald-100 text-emerald-800';
+    if (s === 'At Risk') return 'bg-rose-100 text-rose-800';
+    return 'bg-purple-100 text-purple-800';
+  };
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#1E1B4B] to-[#4C1D95] text-white p-6 rounded-2xl shadow-lg">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1E1B4B]">Annual Targets & Monthly Progress Tracker (FY 2026-2027)</h1>
-          <p className="text-xs sm:text-sm text-[#64748B]">
-            Track revenue targets, wedding plate goals, corridor subscription KPIs, and quarterly business milestones.
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold mb-2">
+            <Target className="w-3.5 h-3.5 text-amber-300" />
+            Live Targets &amp; KPI Goals
+          </div>
+          <h1 className="text-2xl font-black">Business Targets &amp; Milestones</h1>
+          <p className="text-xs sm:text-sm text-purple-200 mt-1">
+            Set, track, and update live SaaS &amp; CRM-level goals persisted directly in the database.
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleOpenAdd}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
+            onClick={() => void fetchTargets()}
+            className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+            title="Refresh Targets"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Target Month</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
-            onClick={() => setShowAnnualModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5" />
-            <span>Set / Edit Target</span>
+            <Plus className="w-4 h-4" />
+            Add Target Goal
           </button>
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-2xs">
-          <span className="text-xs font-semibold text-[#64748B]">Annual GMV Target</span>
-          <div className="mt-1 text-2xl font-black text-[#1E1B4B]">₹{(achievedRevenue / 10000000).toFixed(2)} Cr</div>
-          <div className="text-xs text-purple-700 font-bold">Target: ₹{(annualTarget / 10000000).toFixed(2)} Cr (74%)</div>
-        </div>
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-2xs">
-          <span className="text-xs font-semibold text-[#64748B]">Confirmed Wedding Contracts</span>
-          <div className="mt-1 text-2xl font-black text-[#1E1B4B]">{confirmedWeddings} Events</div>
-          <div className="text-xs text-emerald-600 font-bold">Target: 180 Events (79%)</div>
-        </div>
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-2xs">
-          <span className="text-xs font-semibold text-[#64748B]">Corporate Recurring Lunches</span>
-          <div className="mt-1 text-2xl font-black text-[#1E1B4B]">{corporateRecurringLunches} Boxes/Day</div>
-          <div className="text-xs text-blue-600 font-bold">Target: 300 Boxes/Day (88%)</div>
-        </div>
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-2xs">
-          <span className="text-xs font-semibold text-[#64748B]">Average Gross Margin</span>
-          <div className="mt-1 text-2xl font-black text-emerald-700">38.4%</div>
-          <div className="text-xs text-gray-500 font-medium">Target: 42% (Mandi price stability)</div>
-        </div>
-      </div>
-
-      {/* Monthly Targets Section */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs">
-        <div className="p-4 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <h3 className="font-extrabold text-sm text-[#1E1B4B]">Monthly Progress & Target Cards ({monthlyTargets.length} Months)</h3>
-          <div className="flex items-center gap-1.5">
-            {(['All', 'Q1', 'Q2', 'Q3', 'Q4'] as const).map(q => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => setQuarterFilter(q)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  quarterFilter === q ? 'bg-[#5B21B6] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {q}
-              </button>
-            ))}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-gray-500 text-[11px] font-bold uppercase">
+            <span>Total Goals</span>
+            <Target className="w-4 h-4 text-purple-600" />
           </div>
+          <p className="text-2xl font-black text-gray-900 mt-1">{targets.length}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Avg. completion: {avgCompletion}%</p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-          {filtered.map(m => (
-            <div key={m.id} className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
-                  {m.quarter}
-                </span>
-                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                  m.status === 'Exceeded' ? 'bg-emerald-100 text-emerald-800' :
-                  m.status === 'Pacing' ? 'bg-blue-100 text-blue-800' :
-                  'bg-amber-100 text-amber-800'
-                }`}>
-                  {m.status}
-                </span>
-              </div>
-              <h4 className="font-extrabold text-sm text-[#1E1B4B]">{m.month}</h4>
-              <p className="text-xs text-gray-500 line-clamp-1">{m.eventDescription}</p>
-
-              <div className="bg-white p-2.5 rounded-lg border border-gray-100 text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Achieved:</span>
-                  <span className="font-bold text-gray-900">₹{(m.achievedRevenue / 100000).toFixed(2)} L / ₹{(m.targetRevenue / 100000).toFixed(2)} L</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Plates Volume:</span>
-                  <span className="font-semibold text-gray-800">{m.platesAchieved.toLocaleString()} / {m.platesTarget.toLocaleString()}</span>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-1.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleOpenEdit(m)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteMonthId(m.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-emerald-700 text-[11px] font-bold uppercase">
+            <span>Exceeding</span>
+            <Award className="w-4 h-4 text-emerald-600" />
+          </div>
+          <p className="text-2xl font-black text-emerald-800 mt-1">{exceedingCount}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Ahead of milestone</p>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-purple-700 text-[11px] font-bold uppercase">
+            <span>On Track</span>
+            <TrendingUp className="w-4 h-4 text-purple-600" />
+          </div>
+          <p className="text-2xl font-black text-purple-900 mt-1">{onTrackCount}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Pacing as planned</p>
+        </div>
+        <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
+          <div className="flex items-center justify-between text-rose-700 text-[11px] font-bold uppercase">
+            <span>At Risk</span>
+            <AlertCircle className="w-4 h-4 text-rose-600" />
+          </div>
+          <p className="text-2xl font-black text-rose-800 mt-1">{atRiskCount}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Needs attention</p>
         </div>
       </div>
 
-      {/* Add / Edit Month Modal */}
-      {(showAddMonth || editingMonth) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
-            <div className="flex justify-between items-center pb-2 border-b">
-              <h3 className="font-bold text-base text-gray-900">{editingMonth ? 'Edit Month Target' : 'Add Target Month'}</h3>
-              <button onClick={() => { setShowAddMonth(false); setEditingMonth(null); }}><X className="w-4 h-4 text-gray-500" /></button>
+      {/* Filters */}
+      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by metric or owner..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+          />
+        </div>
+        <select
+          value={filterCrm}
+          onChange={(e) => setFilterCrm(e.target.value)}
+          className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold bg-white"
+        >
+          <option value="All">All CRMs &amp; Platform</option>
+          {CRM_OPTIONS.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
+        <PaginatedTable defaultPageSize={10} className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase text-left">
+              <th className="py-3 px-4">Metric / Goal</th>
+              <th className="py-3 px-4">CRM Scope</th>
+              <th className="py-3 px-4">Owner</th>
+              <th className="py-3 px-4 text-right">Target</th>
+              <th className="py-3 px-4 text-right">Achieved</th>
+              <th className="py-3 px-4">Progress</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {loading && filteredTargets.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-10 text-center text-gray-500">
+                  Loading targets...
+                </td>
+              </tr>
+            ) : filteredTargets.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-10 text-center text-gray-500">
+                  No targets found. Click &ldquo;Add Target Goal&rdquo; to create your first live target.
+                </td>
+              </tr>
+            ) : (
+              filteredTargets.map((item) => {
+                const targetNum = parseNumeric(item.targetVal);
+                const achievedNum = parseNumeric(item.achievedVal);
+                const pct =
+                  targetNum > 0
+                    ? Math.min(100, Math.round((achievedNum / targetNum) * 100))
+                    : 0;
+                return (
+                  <tr key={item.id} className="hover:bg-gray-50/70">
+                    <td className="py-3 px-4 font-bold text-gray-900">{item.metric}</td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-semibold text-[11px]">
+                        {crmLabel(item.crmId)}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-gray-700 font-medium">{item.owner}</td>
+                    <td className="py-3 px-4 text-right font-semibold text-gray-800">
+                      {item.targetVal}
+                    </td>
+                    <td className="py-3 px-4 text-right font-bold text-emerald-700">
+                      {item.achievedVal}
+                    </td>
+                    <td className="py-3 px-4 w-36">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-purple-600 rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-bold text-gray-600 w-9 text-right">
+                          {pct}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadge(
+                          item.status,
+                        )}`}
+                      >
+                        <CheckCircle2 className="w-3 h-3" />
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item)}
+                          className="p-1.5 rounded-lg text-gray-500 hover:text-purple-700 hover:bg-purple-50 transition cursor-pointer"
+                          title="Edit"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDelete(item.id)}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </PaginatedTable>
+      </div>
+
+      {/* Create / Edit Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <h3 className="text-base font-black text-gray-900">
+                {editingTarget ? 'Edit Target Goal' : 'Add Target Goal'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+                className="text-gray-400 hover:text-gray-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <form onSubmit={editingMonth ? handleSaveEdit : handleSaveAdd} className="space-y-3">
+            <form onSubmit={handleSave} className="space-y-3">
               <div>
-                <label className="font-bold text-gray-700">Month Name</label>
+                <label className="font-bold text-gray-700">CRM / Scope</label>
+                <select
+                  value={crmId}
+                  onChange={(e) => setCrmId(e.target.value)}
+                  className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl bg-white"
+                >
+                  {CRM_OPTIONS.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700">Metric / Goal Name *</label>
                 <input
-                  type="text"
                   required
-                  value={formData.month}
-                  onChange={e => setFormData({ ...formData, month: e.target.value })}
-                  placeholder="e.g. April 2027"
-                  className="w-full mt-1 p-2 border rounded-xl"
+                  minLength={2}
+                  value={metric}
+                  onChange={(e) => setMetric(e.target.value)}
+                  placeholder="e.g. Monthly SaaS Revenue (INR)"
+                  className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700">Quarter</label>
-                  <select
-                    value={formData.quarter}
-                    onChange={e => setFormData({ ...formData, quarter: e.target.value })}
-                    className="w-full mt-1 p-2 border rounded-xl"
-                  >
-                    <option value="Q1">Q1</option>
-                    <option value="Q2">Q2</option>
-                    <option value="Q3">Q3</option>
-                    <option value="Q4">Q4</option>
-                  </select>
+                  <label className="font-bold text-gray-700">Target Value *</label>
+                  <input
+                    required
+                    value={targetVal}
+                    onChange={(e) => setTargetVal(e.target.value)}
+                    placeholder="e.g. 500000"
+                    className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Achieved Value *</label>
+                  <input
+                    required
+                    value={achievedVal}
+                    onChange={(e) => setAchievedVal(e.target.value)}
+                    placeholder="e.g. 320000"
+                    className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Owner *</label>
+                  <input
+                    required
+                    minLength={2}
+                    value={owner}
+                    onChange={(e) => setOwner(e.target.value)}
+                    placeholder="e.g. Sales Lead"
+                    className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl"
+                  />
                 </div>
                 <div>
                   <label className="font-bold text-gray-700">Status</label>
                   <select
-                    value={formData.status}
-                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full mt-1 p-2 border rounded-xl"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as TargetStatus)}
+                    className="w-full mt-1 p-2.5 border border-gray-200 rounded-xl bg-white"
                   >
-                    <option value="Exceeded">Exceeded</option>
-                    <option value="Pacing">Pacing</option>
-                    <option value="Action Needed">Action Needed</option>
-                    <option value="Upcoming">Upcoming</option>
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-gray-700">Target Revenue (₹)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={formData.targetRevenue}
-                    onChange={e => setFormData({ ...formData, targetRevenue: Number(e.target.value) })}
-                    className="w-full mt-1 p-2 border rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-gray-700">Achieved Revenue (₹)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.achievedRevenue}
-                    onChange={e => setFormData({ ...formData, achievedRevenue: Number(e.target.value) })}
-                    className="w-full mt-1 p-2 border rounded-xl"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="font-bold text-gray-700">Event / Campaign Description</label>
-                <input
-                  type="text"
-                  value={formData.eventDescription}
-                  onChange={e => setFormData({ ...formData, eventDescription: e.target.value })}
-                  placeholder="e.g. Peak Summer Muhurtham Lagnams"
-                  className="w-full mt-1 p-2 border rounded-xl"
-                />
-              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => { setShowAddMonth(false); setEditingMonth(null); }}
-                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
+                  onClick={() => setShowModal(false)}
+                  className="px-4 py-2 rounded-xl border border-gray-200 font-bold text-gray-600 hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold disabled:opacity-60"
                 >
-                  Save Target
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirmation */}
-      {deleteMonthId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 text-xs">
-            <h3 className="font-bold text-base text-gray-900">Delete Month</h3>
-            <p className="text-gray-600">Remove target entry <span className="font-bold text-gray-900">{monthlyTargets.find(m => m.id === deleteMonthId)?.month}</span>?</p>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setDeleteMonthId(null)}
-                className="px-4 py-2 border rounded-xl font-bold text-gray-600"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded-xl font-bold"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Annual Targets Modal */}
-      {showAnnualModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
-            <div className="flex justify-between items-center pb-2 border-b">
-              <h3 className="font-bold text-base text-gray-900">Adjust Annual Targets</h3>
-              <button onClick={() => setShowAnnualModal(false)}><X className="w-4 h-4 text-gray-500" /></button>
-            </div>
-            <form onSubmit={e => { e.preventDefault(); setShowAnnualModal(false); }} className="space-y-3">
-              <div>
-                <label className="font-bold text-gray-700">Annual Revenue Target (₹)</label>
-                <input
-                  type="number"
-                  value={annualTarget}
-                  onChange={e => setAnnualTarget(Number(e.target.value))}
-                  className="w-full mt-1 p-2 border rounded-xl"
-                />
-              </div>
-              <div>
-                <label className="font-bold text-gray-700">Confirmed Weddings Target</label>
-                <input
-                  type="number"
-                  value={confirmedWeddings}
-                  onChange={e => setConfirmedWeddings(Number(e.target.value))}
-                  className="w-full mt-1 p-2 border rounded-xl"
-                />
-              </div>
-              <div>
-                <label className="font-bold text-gray-700">Corporate Lunch Boxes Target (Boxes/Day)</label>
-                <input
-                  type="number"
-                  value={corporateRecurringLunches}
-                  onChange={e => setCorporateRecurringLunches(Number(e.target.value))}
-                  className="w-full mt-1 p-2 border rounded-xl"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAnnualModal(false)}
-                  className="px-4 py-2 border rounded-xl font-bold text-gray-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#5B21B6] text-white rounded-xl font-bold"
-                >
-                  Save Annual OKRs
+                  {submitting ? 'Saving...' : editingTarget ? 'Update Goal' : 'Create Goal'}
                 </button>
               </div>
             </form>
