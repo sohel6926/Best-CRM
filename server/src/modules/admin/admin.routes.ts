@@ -774,3 +774,132 @@ adminRouter.get('/audit-logs', requirePermission('View'), async (req: Request, r
   });
   res.json({ auditLogs: logs });
 });
+
+// --- Marketing Campaigns ---
+adminRouter.get('/marketing', requirePermission('View'), async (req: Request, res: Response) => {
+  const records = await prisma.crmEntityRecord.findMany({
+    where: {
+      tenantId: req.user!.tenantId,
+      crmId: 'admin',
+      moduleKey: 'marketing',
+      archivedAt: null,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  const campaigns = records.map((r) => {
+    const d = (r.data as Record<string, unknown>) || {};
+    return {
+      id: r.id,
+      code: r.code,
+      channel: String(d.channel || 'Meta (Instagram & Facebook)'),
+      campaignName: String(d.campaignName || r.code),
+      monthlyBudget: Number(d.monthlyBudget || 0),
+      actualSpend: Number(d.actualSpend || 0),
+      leadsGenerated: Number(d.leadsGenerated || 0),
+      conversions: Number(d.conversions || 0),
+      costPerLead: Number(d.costPerLead || 0),
+      roas: String(d.roas || '0x'),
+      status: r.status || 'Active',
+    };
+  });
+  res.json({ campaigns });
+});
+
+adminRouter.post('/marketing', requirePermission('Create'), async (req: Request, res: Response) => {
+  const schema = z.object({
+    channel: z.string().min(2),
+    campaignName: z.string().min(2),
+    monthlyBudget: z.coerce.number().min(0),
+    actualSpend: z.coerce.number().min(0),
+    leadsGenerated: z.coerce.number().int().min(0),
+    conversions: z.coerce.number().int().min(0),
+    roas: z.string().default('0x'),
+    status: z.enum(['Active', 'Optimizing', 'Paused']).default('Active'),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid campaign payload', details: parsed.error.flatten() });
+    return;
+  }
+  const leadsGen = Math.max(1, parsed.data.leadsGenerated);
+  const costPerLead = Math.round(parsed.data.actualSpend / leadsGen);
+  const count = await prisma.crmEntityRecord.count({
+    where: { tenantId: req.user!.tenantId, crmId: 'admin', moduleKey: 'marketing' },
+  });
+  const code = `AD-${String(count + 1).padStart(2, '0')}`;
+  const created = await prisma.crmEntityRecord.create({
+    data: {
+      tenantId: req.user!.tenantId,
+      crmId: 'admin',
+      moduleKey: 'marketing',
+      code,
+      status: parsed.data.status,
+      data: {
+        ...parsed.data,
+        costPerLead,
+      },
+    },
+  });
+  res.status(201).json({
+    campaign: {
+      id: created.id,
+      code: created.code,
+      ...parsed.data,
+      costPerLead,
+    },
+  });
+});
+
+adminRouter.patch('/marketing/:id', requirePermission('Edit'), async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const existing = await prisma.crmEntityRecord.findFirst({
+    where: { id, tenantId: req.user!.tenantId, crmId: 'admin', moduleKey: 'marketing', archivedAt: null },
+  });
+  if (!existing) {
+    res.status(404).json({ error: 'Campaign not found' });
+    return;
+  }
+  const prev = (existing.data as Record<string, unknown>) || {};
+  const nextData = {
+    channel: typeof req.body?.channel === 'string' ? req.body.channel : prev.channel,
+    campaignName: typeof req.body?.campaignName === 'string' ? req.body.campaignName : prev.campaignName,
+    monthlyBudget: req.body?.monthlyBudget !== undefined ? Number(req.body.monthlyBudget) : Number(prev.monthlyBudget || 0),
+    actualSpend: req.body?.actualSpend !== undefined ? Number(req.body.actualSpend) : Number(prev.actualSpend || 0),
+    leadsGenerated: req.body?.leadsGenerated !== undefined ? Number(req.body.leadsGenerated) : Number(prev.leadsGenerated || 0),
+    conversions: req.body?.conversions !== undefined ? Number(req.body.conversions) : Number(prev.conversions || 0),
+    roas: typeof req.body?.roas === 'string' ? req.body.roas : String(prev.roas || '0x'),
+    status: typeof req.body?.status === 'string' ? req.body.status : existing.status,
+  };
+  const costPerLead = Math.round(Number(nextData.actualSpend) / Math.max(1, Number(nextData.leadsGenerated)));
+  const updated = await prisma.crmEntityRecord.update({
+    where: { id: existing.id },
+    data: {
+      status: String(nextData.status),
+      data: { ...nextData, costPerLead },
+    },
+  });
+  res.json({
+    campaign: {
+      id: updated.id,
+      code: updated.code,
+      ...nextData,
+      costPerLead,
+    },
+  });
+});
+
+adminRouter.delete('/marketing/:id', requirePermission('Cancel'), async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const existing = await prisma.crmEntityRecord.findFirst({
+    where: { id, tenantId: req.user!.tenantId, crmId: 'admin', moduleKey: 'marketing', archivedAt: null },
+  });
+  if (!existing) {
+    res.status(404).json({ error: 'Campaign not found' });
+    return;
+  }
+  await prisma.crmEntityRecord.update({
+    where: { id: existing.id },
+    data: { archivedAt: new Date() },
+  });
+  res.json({ deleted: true, id: existing.id });
+});

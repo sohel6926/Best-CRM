@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Megaphone, DollarSign, TrendingUp, Calendar, Target, 
   Sparkles, CheckCircle2, ArrowUpRight, BarChart3, Plus, Download, Edit3, Trash2, X
 } from 'lucide-react';
+import { apiRequest } from '../../lib/api';
 
 interface AdCampaign {
   id: string;
+  code?: string;
   channel: 'Meta (Instagram & Facebook)' | 'Google Ads (Local Search)' | 'WhatsApp API Broadcast';
   campaignName: string;
   monthlyBudget: number;
@@ -26,44 +28,25 @@ export const AdminMarketing: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [campaigns, setCampaigns] = useState<AdCampaign[]>([
-    {
-      id: 'AD-01',
-      channel: 'Meta (Instagram & Facebook)',
-      campaignName: 'Hyderabad Wedding Muhurtham 2027 Leads',
-      monthlyBudget: 45000,
-      actualSpend: 38200,
-      leadsGenerated: 142,
-      conversions: 18,
-      costPerLead: 269,
-      roas: '6.4x',
-      status: 'Active'
-    },
-    {
-      id: 'AD-02',
-      channel: 'Google Ads (Local Search)',
-      campaignName: 'Top Catering & Luxury PG Near Hitec City',
-      monthlyBudget: 35000,
-      actualSpend: 31400,
-      leadsGenerated: 98,
-      conversions: 24,
-      costPerLead: 320,
-      roas: '5.8x',
-      status: 'Active'
-    },
-    {
-      id: 'AD-03',
-      channel: 'WhatsApp API Broadcast',
-      campaignName: 'Authentic Andhra Podi & Pickles Reorder Drops',
-      monthlyBudget: 15000,
-      actualSpend: 11800,
-      leadsGenerated: 420,
-      conversions: 88,
-      costPerLead: 28,
-      roas: '9.2x',
-      status: 'Active'
-    }
-  ]);
+  const [campaigns, setCampaigns] = useState<AdCampaign[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void apiRequest<{ campaigns: AdCampaign[] }>('/api/admin/marketing')
+      .then((res) => {
+        if (active) setCampaigns(res.campaigns || []);
+      })
+      .catch((err) => {
+        if (active) notify(err instanceof Error ? err.message : 'Failed to load campaigns');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<AdCampaign | null>(null);
@@ -108,49 +91,66 @@ export const AdminMarketing: React.FC = () => {
     });
   };
 
-  const handleSaveAdd = (e: React.FormEvent) => {
+  const handleSaveAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.campaignName.trim()) return;
-    const leadsGen = Number(formData.leadsGenerated) || 1;
-    const spend = Number(formData.actualSpend);
-    const newC: AdCampaign = {
-      id: `AD-${Math.floor(10 + Math.random() * 90)}`,
-      ...formData,
-      monthlyBudget: Number(formData.monthlyBudget),
-      actualSpend: spend,
-      leadsGenerated: leadsGen,
-      conversions: Number(formData.conversions),
-      costPerLead: Math.round(spend / leadsGen)
-    };
-    setCampaigns([newC, ...campaigns]);
-    setShowAddModal(false);
-    notify(`Ad Campaign "${newC.campaignName}" created!`);
+    try {
+      const res = await apiRequest<{ campaign: AdCampaign }>('/api/admin/marketing', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...formData,
+          monthlyBudget: Number(formData.monthlyBudget),
+          actualSpend: Number(formData.actualSpend),
+          leadsGenerated: Number(formData.leadsGenerated) || 0,
+          conversions: Number(formData.conversions) || 0,
+        }),
+      });
+      setCampaigns((prev) => [res.campaign, ...prev]);
+      setShowAddModal(false);
+      notify(`Ad Campaign "${res.campaign.campaignName}" created!`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to create campaign');
+    }
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingCampaign || !formData.campaignName.trim()) return;
-    const leadsGen = Number(formData.leadsGenerated) || 1;
-    const spend = Number(formData.actualSpend);
-    setCampaigns(campaigns.map(c => c.id === editingCampaign.id ? {
-      ...c,
-      ...formData,
-      monthlyBudget: Number(formData.monthlyBudget),
-      actualSpend: spend,
-      leadsGenerated: leadsGen,
-      conversions: Number(formData.conversions),
-      costPerLead: Math.round(spend / leadsGen)
-    } : c));
-    setEditingCampaign(null);
-    notify(`Campaign #${editingCampaign.id} updated!`);
+    try {
+      const res = await apiRequest<{ campaign: AdCampaign }>(
+        `/api/admin/marketing/${encodeURIComponent(editingCampaign.id)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            ...formData,
+            monthlyBudget: Number(formData.monthlyBudget),
+            actualSpend: Number(formData.actualSpend),
+            leadsGenerated: Number(formData.leadsGenerated) || 0,
+            conversions: Number(formData.conversions) || 0,
+          }),
+        },
+      );
+      setCampaigns((prev) => prev.map((c) => (c.id === res.campaign.id ? res.campaign : c)));
+      setEditingCampaign(null);
+      notify(`Campaign ${res.campaign.code || res.campaign.id} updated!`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to update campaign');
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteCampaignId) return;
-    const c = campaigns.find(x => x.id === deleteCampaignId);
-    setCampaigns(campaigns.filter(x => x.id !== deleteCampaignId));
-    setDeleteCampaignId(null);
-    notify(`Campaign ${c?.campaignName || deleteCampaignId} deleted.`);
+    const c = campaigns.find((x) => x.id === deleteCampaignId);
+    try {
+      await apiRequest(`/api/admin/marketing/${encodeURIComponent(deleteCampaignId)}`, {
+        method: 'DELETE',
+      });
+      setCampaigns((prev) => prev.filter((x) => x.id !== deleteCampaignId));
+      setDeleteCampaignId(null);
+      notify(`Campaign ${c?.campaignName || deleteCampaignId} deleted.`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Failed to delete campaign');
+    }
   };
 
   return (
@@ -186,13 +186,22 @@ export const AdminMarketing: React.FC = () => {
       </div>
 
       {/* Campaigns Grid */}
+      {loading && campaigns.length === 0 ? (
+        <div className="bg-white p-8 rounded-2xl border border-gray-200 text-center text-xs text-gray-500">
+          Loading marketing campaigns...
+        </div>
+      ) : campaigns.length === 0 ? (
+        <div className="bg-white p-8 rounded-2xl border border-gray-200 text-center text-xs text-gray-500">
+          No marketing campaigns yet. Click &ldquo;Add Campaign&rdquo; to create your first campaign.
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {campaigns.map(c => (
           <div key={c.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-3">
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
-                  {c.id}
+                  {c.code || c.id}
                 </span>
                 <h3 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{c.campaignName}</h3>
                 <p className="text-xs text-gray-500">{c.channel}</p>
@@ -241,6 +250,7 @@ export const AdminMarketing: React.FC = () => {
           </div>
         ))}
       </div>
+      )}
 
       {/* Add / Edit Modal */}
       {(showAddModal || editingCampaign) && (

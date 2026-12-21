@@ -38,10 +38,35 @@ export function SeoHead() {
           title: 'Pickle Sales CRM — Bharani Jaadi Curing & Fermentation | bestCRM',
           description: 'Traditional Indian pickle manufacturing CRM for ceramic jaadi aging, oil levels, shelf-life pH monitoring, and retail orders.',
         };
-      } else if (cleanPath === '/lunchboxes-crm' || cleanPath === '/lunch-boxes-crm' || cleanPath === '/lunch-box-crm') {
+      } else if (
+        cleanPath === '/tiffin-crm' ||
+        cleanPath === '/lunchboxes-crm' ||
+        cleanPath === '/lunch-boxes-crm' ||
+        cleanPath === '/lunch-box-crm'
+      ) {
         meta = {
-          title: 'Lunch Boxes CRM — Kitchen Production Manifest & Routes | bestCRM',
-          description: 'Dabba and corporate lunch subscription CRM for automated meal splits, roti counts, dispatch routes, and kitchen manifests.',
+          title: 'Tiffin CRM — Kitchen Production Manifest & Routes | bestCRM',
+          description: 'Tiffin and corporate lunch subscription CRM for automated meal splits, delivery slots, dispatch routes, and kitchen manifests.',
+        };
+      } else if (cleanPath === '/cloud-kitchen-crm') {
+        meta = {
+          title: 'Cloud Kitchen CRM — Multi-Brand Orders, KOT & Delivery | bestCRM',
+          description: 'Cloud kitchen CRM for multi-brand aggregator orders, recipe costing, kitchen display, inventory, and dispatch management.',
+        };
+      } else if (
+        cleanPath === '/bakery-canteen-crm' ||
+        cleanPath === '/bakery-crm' ||
+        cleanPath === '/canteens-crm' ||
+        cleanPath === '/canteen-crm'
+      ) {
+        meta = {
+          title: 'Bakery & Canteens CRM — Daily Batches, POS & Canteen Billing | bestCRM',
+          description: 'Bakery and canteen management CRM for daily baking batches, counter POS, corporate canteen billing, inventory, and staff.',
+        };
+      } else if (cleanPath.startsWith('/profile')) {
+        meta = {
+          title: 'My Account — Plans, Tickets & Console | bestCRM',
+          description: 'Manage your bestCRM profile, active CRM subscriptions, support tickets, and launch your CRM workspaces.',
         };
       }
     }
@@ -131,10 +156,20 @@ export function SeoHead() {
           title: 'Pickle Sales CRM — Bharani Jaadi Curing & Fermentation | bestCRM',
           description: 'Traditional Indian pickle manufacturing CRM for ceramic jaadi aging, oil levels, shelf-life pH monitoring, and retail orders.',
         };
-      } else if (cleanPath.includes('lunch')) {
+      } else if (cleanPath.includes('lunch') || cleanPath.includes('tiffin')) {
         meta = {
-          title: 'Lunch Boxes CRM — Kitchen Production Manifest & Routes | bestCRM',
-          description: 'Dabba and corporate lunch subscription CRM for automated meal splits, roti counts, dispatch routes, and kitchen manifests.',
+          title: 'Tiffin CRM — Kitchen Production Manifest & Routes | bestCRM',
+          description: 'Tiffin and corporate lunch subscription CRM for automated meal splits, delivery slots, dispatch routes, and kitchen manifests.',
+        };
+      } else if (cleanPath.includes('cloud-kitchen')) {
+        meta = {
+          title: 'Cloud Kitchen CRM — Multi-Brand Orders, KOT & Delivery | bestCRM',
+          description: 'Cloud kitchen CRM for multi-brand aggregator orders, recipe costing, kitchen display, inventory, and dispatch management.',
+        };
+      } else if (cleanPath.includes('bakery') || cleanPath.includes('canteen')) {
+        meta = {
+          title: 'Bakery & Canteens CRM — Daily Batches, POS & Canteen Billing | bestCRM',
+          description: 'Bakery and canteen management CRM for daily baking batches, counter POS, corporate canteen billing, inventory, and staff.',
         };
       } else if (cleanPath.startsWith('/admin')) {
         meta = {

@@ -303,8 +303,8 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   const activeSubForCrm = purchasedPlans.find((p) => p.crmId === selectedCrmId);
   const isSubExpired = Boolean(
     activeSubForCrm &&
-      activeSubForCrm.endDate &&
-      new Date(activeSubForCrm.endDate) <= new Date()
+    activeSubForCrm.endDate &&
+    new Date(activeSubForCrm.endDate) <= new Date()
   );
 
   const hasCrmAccess =
@@ -317,8 +317,8 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     customerUser?.jobRole === 'Owner' || customerUser?.jobRole === 'Super Admin';
   const employeeAllowedModules =
     !isOwnerOrAdmin &&
-    Array.isArray(customerUser?.allowedModules) &&
-    customerUser.allowedModules.length > 0
+      Array.isArray(customerUser?.allowedModules) &&
+      customerUser.allowedModules.length > 0
       ? customerUser.allowedModules
       : null;
 
@@ -522,11 +522,10 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
                 key={modKey}
                 type="button"
                 onClick={() => setSearchParams({ tab: modKey })}
-                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                  active
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${active
                     ? 'bg-[#5B21B6] text-white'
                     : 'bg-white border border-[#DDD6FE] text-[#475569] hover:text-[#1E1B4B]'
-                }`}
+                  }`}
               >
                 {label}
               </button>
@@ -564,37 +563,37 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             </div>
           }
         >
-        {selectedCrmId === 'catering-crm' && (
-          <CateringFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'catering-crm' && (
+            <CateringFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {selectedCrmId === 'hostel-crm' && (
-          <HostelFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'hostel-crm' && (
+            <HostelFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {selectedCrmId === 'hotel-crm' && (
-          <HotelFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'hotel-crm' && (
+            <HotelFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {/* {selectedCrmId === 'karam-podi-crm' && (
+          {/* {selectedCrmId === 'karam-podi-crm' && (
           <KaramFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
         )} */}
 
-        {selectedCrmId === 'pickles-sales-crm' && (
-          <PickleFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'pickles-sales-crm' && (
+            <PickleFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {selectedCrmId === 'lunch-box-crm' && (
-          <LunchFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'lunch-box-crm' && (
+            <LunchFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {selectedCrmId === 'cloud-kitchen-crm' && (
-          <CloudKitchenFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'cloud-kitchen-crm' && (
+            <CloudKitchenFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
 
-        {selectedCrmId === 'bakery-canteen-crm' && (
-          <BakeryFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
-        )}
+          {selectedCrmId === 'bakery-canteen-crm' && (
+            <BakeryFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
+          )}
         </Suspense>
       </div>
     </div>

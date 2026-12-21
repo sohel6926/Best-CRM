@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   UserCog,
@@ -21,7 +21,7 @@ import {
 import { PaginatedTable } from '../../components/PaginatedTable';
 
 export function AdminSettings() {
-  const { role, setRole, auditLogs, logAuditAction } = useAdmin();
+  const { role, setRole, auditLogs, logAuditAction, siteConfig, updateSiteConfig } = useAdmin();
   const {
     currentRole,
     setCurrentRole,
@@ -38,13 +38,20 @@ export function AdminSettings() {
     gstInclusive,
     setGstInclusive,
   } = useRbac();
-  const [razorpayKey, setRazorpayKey] = useState('rzp_live_928374829103847');
-  const [gstRate, setGstRate] = useState(18);
+  const [razorpayKey, setRazorpayKey] = useState('');
+  const [gstRate, setGstRate] = useState<number>(siteConfig.gstRate ?? 18);
   const [savedSettings, setSavedSettings] = useState(false);
+
+  useEffect(() => {
+    if (typeof siteConfig.gstRate === 'number') {
+      setGstRate(siteConfig.gstRate);
+    }
+  }, [siteConfig.gstRate]);
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    logAuditAction(`Updated payment gateway keys & tax rate (${gstRate}%)`);
+    updateSiteConfig({ gstRate: Number(gstRate) || 18 });
+    logAuditAction(`Updated GST Output Rate to ${gstRate}%`);
     setSavedSettings(true);
     setTimeout(() => setSavedSettings(false), 3000);
   };
@@ -146,6 +153,7 @@ export function AdminSettings() {
                 type="text"
                 value={razorpayKey}
                 onChange={(e) => setRazorpayKey(e.target.value)}
+                placeholder="Configured on payment gateway launch"
                 className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 font-mono text-xs text-[#1E1B4B]"
               />
             </div>

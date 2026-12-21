@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { 
-  Utensils, Clock, CheckCircle2, AlertTriangle, Printer, 
+import {
+  Utensils, Clock, CheckCircle2, AlertTriangle, Printer,
   Flame, Sparkles, ChefHat, RefreshCw, Send, Check, Plus, Edit3, Trash2, X
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
@@ -217,13 +217,12 @@ export const LunchManifest: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                     <select
                       value={c.status}
                       onChange={(e) => handleQuickStatus(c.id, e.target.value as any)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold border cursor-pointer ${
-                        c.status === 'Ready' 
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
-                          : c.status === 'Packing' 
-                          ? 'bg-blue-50 text-blue-800 border-blue-200' 
-                          : 'bg-amber-50 text-amber-800 border-amber-200'
-                      }`}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold border cursor-pointer ${c.status === 'Ready'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : c.status === 'Packing'
+                            ? 'bg-blue-50 text-blue-800 border-blue-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
                     >
                       <option value="Cooking">Cooking</option>
                       <option value="Packing">Packing</option>

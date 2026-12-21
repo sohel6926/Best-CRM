@@ -86,29 +86,29 @@ function AppContent() {
     return (
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
-        {/* Dedicated Standalone CRM URLs */}
-        <Route path="/catering-crm" element={<CrmWorkspacePage fixedCrmId="catering-crm" />} />
-        <Route path="/hostel-crm" element={<CrmWorkspacePage fixedCrmId="hostel-crm" />} />
-        <Route path="/hotel-crm" element={<CrmWorkspacePage fixedCrmId="hotel-crm" />} />
-        {/* <Route path="/karampodi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
-        {/* <Route path="/karam-podi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
-        <Route path="/picklesales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
-        <Route path="/pickle-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
-        <Route path="/pickles-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
-        <Route path="/lunchboxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
-        <Route path="/lunch-boxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
-        <Route path="/lunch-box-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
-        <Route path="/tiffin-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
-        <Route path="/cloud-kitchen-crm" element={<CrmWorkspacePage fixedCrmId="cloud-kitchen-crm" />} />
-        <Route path="/bakery-canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
-        <Route path="/bakery-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
-        <Route path="/canteens-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
-        <Route path="/canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+          {/* Dedicated Standalone CRM URLs */}
+          <Route path="/catering-crm" element={<CrmWorkspacePage fixedCrmId="catering-crm" />} />
+          <Route path="/hostel-crm" element={<CrmWorkspacePage fixedCrmId="hostel-crm" />} />
+          <Route path="/hotel-crm" element={<CrmWorkspacePage fixedCrmId="hotel-crm" />} />
+          {/* <Route path="/karampodi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
+          {/* <Route path="/karam-podi-crm" element={<CrmWorkspacePage fixedCrmId="karam-podi-crm" />} /> */}
+          <Route path="/picklesales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
+          <Route path="/pickle-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
+          <Route path="/pickles-sales-crm" element={<CrmWorkspacePage fixedCrmId="pickles-sales-crm" />} />
+          <Route path="/lunchboxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+          <Route path="/lunch-boxes-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+          <Route path="/lunch-box-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+          <Route path="/tiffin-crm" element={<CrmWorkspacePage fixedCrmId="lunch-box-crm" />} />
+          <Route path="/cloud-kitchen-crm" element={<CrmWorkspacePage fixedCrmId="cloud-kitchen-crm" />} />
+          <Route path="/bakery-canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+          <Route path="/bakery-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+          <Route path="/canteens-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
+          <Route path="/canteen-crm" element={<CrmWorkspacePage fixedCrmId="bakery-canteen-crm" />} />
 
-        {/* Generic & Legacy /app routes */}
-        <Route path="/app/:crmId" element={<CrmWorkspacePage />} />
-        <Route path="/app" element={<CrmWorkspacePage />} />
-      </Routes>
+          {/* Generic & Legacy /app routes */}
+          <Route path="/app/:crmId" element={<CrmWorkspacePage />} />
+          <Route path="/app" element={<CrmWorkspacePage />} />
+        </Routes>
       </Suspense>
     );
   }

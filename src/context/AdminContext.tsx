@@ -163,6 +163,7 @@ export interface SiteConfig {
   supportPhone: string;
   supportEmail: string;
   supportWhatsApp: string;
+  gstRate?: number;
 }
 
 const DEFAULT_ANNOUNCEMENT: WebsiteAnnouncement = {
@@ -181,6 +182,7 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   supportPhone: '+91 98490 22110',
   supportEmail: 'contact@bestcrm.in',
   supportWhatsApp: '+919849022110',
+  gstRate: 18,
 };
 
 interface AdminContextType {
