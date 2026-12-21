@@ -181,12 +181,6 @@ export function Header() {
               <span>Download App</span>
             </NavLink>
 
-            <NavLink
-              to="/admin"
-              className="inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#5B21B6] bg-[#F3EEFF] hover:bg-[#EDE9FE]"
-            >
-              <span>Admin & Pricing Portal</span>
-            </NavLink>
           </nav>
 
           <div className="mt-4 pt-3 border-t border-[#EDE9FE]">
