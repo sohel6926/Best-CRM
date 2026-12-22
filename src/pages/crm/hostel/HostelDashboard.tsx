@@ -42,7 +42,7 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
       </div>
 
       {/* KPI Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div 
           onClick={() => onNavigate?.('rooms')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
@@ -121,7 +121,7 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
 
           {/* Occupancy and Rent Watch */}
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
                 <h3 className="font-extrabold text-base text-gray-900">Floor-Wise Occupancy & Dues</h3>
                 <p className="text-xs text-gray-500">Live bed allocation and pending fee collection status</p>
@@ -129,7 +129,7 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
               <button
                 type="button"
                 onClick={() => onNavigate?.('rooms')}
-                className="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap self-start sm:self-auto cursor-pointer"
               >
                 <span>View All Rooms</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -137,32 +137,32 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="font-extrabold text-xs text-gray-900 block">Ground Floor (AC Deluxe 2-Sharing)</span>
                   <span className="text-[11px] text-gray-500">Rooms G01-G10 • 20/20 Beds Occupied</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0">
                   100% Full
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="font-extrabold text-xs text-gray-900 block">1st Floor (Non-AC 3-Sharing)</span>
                   <span className="text-[11px] text-gray-500">Rooms 101-112 • 34/36 Beds Occupied</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 self-start sm:self-auto shrink-0">
                   2 Vacant Beds
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="font-extrabold text-xs text-gray-900 block">2nd Floor (Standard 4-Sharing)</span>
                   <span className="text-[11px] text-gray-500">Rooms 201-212 • 42/48 Beds Occupied</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800 self-start sm:self-auto shrink-0">
                   6 Vacant Beds
                 </span>
               </div>

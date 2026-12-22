@@ -272,22 +272,6 @@ export const HostelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
         {banner}
         {statusNotification}
 
-        {/* Dynamic Breadcrumb Header */}
-        <div className="bg-white rounded-2xl px-5 py-3 border border-[#E2E8F0] shadow-2xs flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-          <div className="flex items-center gap-2 text-xs text-[#64748B]">
-            <span>Hostel & PG CRM</span>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-            <span className="font-bold text-[#5B21B6]">{currentNav.label}</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-[#64748B]">Active Section:</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#5B21B6] font-extrabold text-[11px]">
-              {currentNav.label} ({currentNav.badge})
-            </span>
-          </div>
-        </div>
-
         {/* Active Page Component */}
         <div className="transition-all">
           {activeSubPage === 'dashboard' && <HostelDashboard onNavigate={(t) => setActiveSubPage(t as HostelSubPage)} onNotify={onNotify} />}

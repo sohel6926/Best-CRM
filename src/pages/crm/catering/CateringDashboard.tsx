@@ -42,14 +42,14 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
       </div>
 
       {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div 
           onClick={() => onNavigate?.('events')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
-          <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Active Bookings</span>
-            <Calendar className="w-4 h-4 text-purple-600" />
+          <div className="flex items-center justify-between gap-2 text-gray-500">
+            <span className="text-[11px] font-bold uppercase tracking-wide">Active Bookings</span>
+            <Calendar className="w-4 h-4 shrink-0 text-purple-600" />
           </div>
           <p className="text-2xl font-black text-gray-900 mt-1">5 Events</p>
           <span className="text-[10px] text-emerald-600 font-bold">2,750 Plates this week</span>
@@ -59,9 +59,9 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
           onClick={() => onNavigate?.('cooking')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
-          <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Kitchen Bhatthi</span>
-            <Flame className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center justify-between gap-2 text-gray-500">
+            <span className="text-[11px] font-bold uppercase tracking-wide">Kitchen Bhatthi</span>
+            <Flame className="w-4 h-4 shrink-0 text-amber-500" />
           </div>
           <p className="text-2xl font-black text-amber-600 mt-1">6 Batches</p>
           <span className="text-[10px] text-gray-500 font-medium">4 Degs active on dum</span>
@@ -71,9 +71,9 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
           onClick={() => onNavigate?.('dispatch')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
-          <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Transit Dispatches</span>
-            <Truck className="w-4 h-4 text-blue-600" />
+          <div className="flex items-center justify-between gap-2 text-gray-500">
+            <span className="text-[11px] font-bold uppercase tracking-wide">Transit Dispatches</span>
+            <Truck className="w-4 h-4 shrink-0 text-blue-600" />
           </div>
           <p className="text-2xl font-black text-blue-600 mt-1">3 Vans</p>
           <span className="text-[10px] text-gray-500 font-medium">18 Hot-boxes on road</span>
@@ -83,9 +83,9 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
           onClick={() => onNavigate?.('costing')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
-          <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Monthly Realized</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+          <div className="flex items-center justify-between gap-2 text-gray-500">
+            <span className="text-[11px] font-bold uppercase tracking-wide">Monthly Realized</span>
+            <TrendingUp className="w-4 h-4 shrink-0 text-emerald-600" />
           </div>
           <p className="text-2xl font-black text-emerald-700 mt-1">₹18.2 Lakhs</p>
           <span className="text-[10px] text-purple-700 font-bold">Target 74% Achieved</span>
@@ -97,7 +97,7 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
         {/* Left Column: Today's Operations & Live Functions */}
         <div className="lg:col-span-2 space-y-5">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
                 <h3 className="font-extrabold text-base text-gray-900">Today & Upcoming Muhurtham Events</h3>
                 <p className="text-xs text-gray-500">Live contracts, plate headcounts, venue timings and advances</p>
@@ -105,7 +105,7 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
               <button
                 type="button"
                 onClick={() => onNavigate?.('events')}
-                className="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap self-start sm:self-auto cursor-pointer"
               >
                 <span>All Events</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -113,54 +113,54 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-xl border border-purple-100 bg-purple-50/40 space-y-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div className="p-4 rounded-xl border border-purple-100 bg-purple-50/40 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <span className="font-black text-gray-900 text-sm">
                     Srikanth & Deepthi Grand Wedding
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 self-start">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 self-start shrink-0">
                     Confirmed • Cooking Underway
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-purple-600" />
-                    Tomorrow 08:45 AM (Dhanur Lagnam)
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-3 text-xs text-gray-600">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 shrink-0 text-purple-600" />
+                    <span>Tomorrow 08:45 AM (Dhanur Lagnam)</span>
                   </span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-red-500" />
-                    N Convention, Madhapur
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 text-red-500" />
+                    <span>N Convention, Madhapur</span>
                   </span>
                   <span className="font-bold text-purple-900">1,600 Plates</span>
                 </div>
-                <div className="pt-2 border-t border-purple-100 flex items-center justify-between text-xs">
-                  <span className="text-gray-500">Client: M. Varma (+91 98490 22334)</span>
+                <div className="pt-2 border-t border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                  <span className="text-gray-600">Client: M. Varma (+91 98490 22334)</span>
                   <span className="font-black text-gray-900">Contract: ₹8,80,000 (Advance ₹3.5L)</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <span className="font-black text-gray-900 text-sm">
                     Dr. Rahul & Sneha Sangeet Night
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 self-start">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 self-start shrink-0">
                     Confirmed • Menu Locked
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-purple-600" />
-                    Friday 07:00 PM Dinner
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-3 text-xs text-gray-600">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 shrink-0 text-purple-600" />
+                    <span>Friday 07:00 PM Dinner</span>
                   </span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-red-500" />
-                    Fort Grand, Shamshabad
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 text-red-500" />
+                    <span>Fort Grand, Shamshabad</span>
                   </span>
                   <span className="font-bold text-purple-900">800 Plates</span>
                 </div>
-                <div className="pt-2 border-t border-gray-200 flex items-center justify-between text-xs">
-                  <span className="text-gray-500">Client: Dr. K. S. Rao (+91 97001 88992)</span>
+                <div className="pt-2 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                  <span className="text-gray-600">Client: Dr. K. S. Rao (+91 97001 88992)</span>
                   <span className="font-black text-gray-900">Contract: ₹4,80,000 (Advance ₹2.0L)</span>
                 </div>
               </div>

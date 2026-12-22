@@ -94,6 +94,19 @@
   .crm-mobile-enhanced .p-5 {
     padding: 1.35rem;
   }
+
+  .crm-mobile-enhanced table th {
+    white-space: nowrap;
+  }
+
+  .crm-mobile-enhanced table th,
+  .crm-mobile-enhanced table td {
+    padding: 0.75rem 0.875rem;
+  }
+
+  .crm-mobile-enhanced .flex.items-center.justify-between {
+    gap: 0.5rem;
+  }
 }
 
 @keyframes review-glide {

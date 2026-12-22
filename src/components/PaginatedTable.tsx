@@ -45,8 +45,8 @@ export const PaginatedTable: React.FC<PaginatedTableProps> = ({
   return (
     <>
       <table {...tableProps}>{slicedChildren}</table>
-      <div className="sticky left-0 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2.5 border-t border-[#EDE9FE] bg-[#FAF8FF]/80 text-[11px] text-[#64748B]">
-        <div className="flex items-center gap-2">
+      <div className="sticky left-0 flex flex-col sm:flex-row items-center justify-between gap-2.5 px-4 py-3 border-t border-[#EDE9FE] bg-[#FAF8FF]/80 text-[11px] text-[#64748B]">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <span>
             Showing{' '}
             <strong className="text-[#1E1B4B]">

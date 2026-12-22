@@ -42,7 +42,7 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
       </div>
 
       {/* KPI Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div 
           onClick={() => onNavigate?.('tape-chart')}
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
@@ -121,7 +121,7 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
 
           {/* Front Desk Live Feed */}
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
                 <h3 className="font-extrabold text-base text-gray-900">Today's Arrival & Departure Schedule</h3>
                 <p className="text-xs text-gray-500">Express Aadhaar digital verified check-ins and folios</p>
@@ -129,7 +129,7 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
               <button
                 type="button"
                 onClick={() => onNavigate?.('check-in')}
-                className="text-xs font-bold text-purple-700 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap self-start sm:self-auto cursor-pointer"
               >
                 <span>Full Reception List</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -137,22 +137,22 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 rounded-xl border border-purple-100 bg-purple-50/40 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-purple-100 bg-purple-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="font-black text-xs text-gray-900 block">Room 304 • Executive Suite</span>
                   <span className="text-[11px] text-gray-600">Mr. K. Rajasekhar (Business Corporate) • Check-Out Tomorrow</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 self-start sm:self-auto shrink-0">
                   Checked In (Aadhaar OK)
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-gray-100 bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span className="font-black text-xs text-gray-900 block">Room 210 • Deluxe Double</span>
                   <span className="text-[11px] text-gray-600">Dr. Sudheer & Family • Arrival: 03:00 PM (Direct Booking)</span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 self-start sm:self-auto shrink-0">
                   Room Clean & Ready
                 </span>
               </div>

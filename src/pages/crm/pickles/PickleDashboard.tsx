@@ -58,7 +58,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div 
           onClick={() => onNavigate('curing')}
           className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs hover:border-purple-300 transition cursor-pointer"
@@ -121,7 +121,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Active Bharanis */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="font-extrabold text-sm text-[#1E1B4B]">Ceramic Curing Bharanis & Oil Level</h3>
               <p className="text-xs text-[#64748B]">Traditional clay jar aging with cold-pressed sesame oil seal</p>
@@ -129,7 +129,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
             <button
               type="button"
               onClick={() => onNavigate('curing')}
-              className="text-xs font-bold text-[#5B21B6] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#5B21B6] hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap self-start sm:self-auto cursor-pointer"
             >
               <span>View All Bharanis</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -144,13 +144,13 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
               { jar: 'Bharani #BH-104: Usirikaya (Amla) Achar', capacity: '100 Kg', day: 'Day 8 / 21 Cured', oil: 'High Acidity Mustard Seal', status: 'Early Stage', color: 'text-blue-700 bg-blue-50 border-blue-200' },
             ].map((b, idx) => (
               <div key={idx} className="p-3.5 rounded-xl border border-gray-100 bg-slate-50/50 space-y-2">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
                   <span className="font-extrabold text-[#1E1B4B]">{b.jar}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${b.color}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border self-start shrink-0 ${b.color}`}>
                     {b.status}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
                   <span className="font-bold text-[#1E1B4B]">{b.capacity}</span>
                   <span>{b.day}</span>
                 </div>

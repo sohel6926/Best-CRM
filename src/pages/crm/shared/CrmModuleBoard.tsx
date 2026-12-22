@@ -293,14 +293,14 @@ export const CrmModuleBoard: React.FC<{
       {/* Table Card */}
       <div className="rounded-2xl border border-[#EDE9FE] bg-white overflow-hidden shadow-xs">
         <div className="p-4 border-b border-[#EDE9FE] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8FF]/60">
-          <div className="relative min-w-[220px]">
+          <div className="relative w-full sm:w-auto sm:min-w-[220px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search records..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-[#EDE9FE] bg-white"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#EDE9FE] bg-white"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">

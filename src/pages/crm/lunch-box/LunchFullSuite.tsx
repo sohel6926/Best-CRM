@@ -276,25 +276,6 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {banner}
         {statusNotification}
 
-        {/* Breadcrumb Header */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] px-5 py-3 shadow-xs flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-gray-500">Tiffin CRM</span>
-            <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
-            <span className="font-extrabold text-[#5B21B6]">{currentNav.label}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNotify?.(`Generated daily run report for ${currentNav.label}`)}
-              className="inline-flex items-center gap-1 text-xs font-bold text-gray-600 hover:text-[#5B21B6] bg-gray-50 hover:bg-purple-50 px-3 py-1.5 rounded-lg border border-gray-200 transition"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Print Daily Sheet</span>
-            </button>
-          </div>
-        </div>
-
         {/* Dynamic Sub-Page Content */}
         {activeSubPage === 'dashboard' && <LunchDashboard onNavigate={setActiveSubPage} onNotify={onNotify} />}
         {activeSubPage === 'targets' && <LunchTargets onNotify={onNotify} />}
