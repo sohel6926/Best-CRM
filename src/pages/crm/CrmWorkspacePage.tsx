@@ -112,6 +112,28 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     setTimeout(() => setStatusNotification(null), 3500);
   };
 
+  const isOwnerOrAdmin =
+    customerUser?.jobRole === 'Owner' || customerUser?.jobRole === 'Super Admin';
+  const employeeAllowedModules =
+    !isOwnerOrAdmin &&
+      Array.isArray(customerUser?.allowedModules) &&
+      customerUser.allowedModules.length > 0
+      ? customerUser.allowedModules
+      : null;
+
+  const currentModulePage = searchParams.get('tab') || 'dashboard';
+
+  useEffect(() => {
+    if (
+      isCustomerLoggedIn &&
+      employeeAllowedModules &&
+      !employeeAllowedModules.includes('all') &&
+      !employeeAllowedModules.includes(currentModulePage)
+    ) {
+      setSearchParams({ tab: employeeAllowedModules[0] }, { replace: true });
+    }
+  }, [isCustomerLoggedIn, employeeAllowedModules, currentModulePage, setSearchParams]);
+
   const handleCrmLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
@@ -313,17 +335,6 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
       (customerUser?.crmId === selectedCrmId ||
         (activeSubForCrm && activeSubForCrm.status === 'Active')));
 
-  const isOwnerOrAdmin =
-    customerUser?.jobRole === 'Owner' || customerUser?.jobRole === 'Super Admin';
-  const employeeAllowedModules =
-    !isOwnerOrAdmin &&
-      Array.isArray(customerUser?.allowedModules) &&
-      customerUser.allowedModules.length > 0
-      ? customerUser.allowedModules
-      : null;
-
-  const currentModulePage = searchParams.get('tab') || 'dashboard';
-
   const switchableCrms = CRM_PRODUCTS.filter((c) => {
     if (customerUser?.jobRole === 'Super Admin') return true;
     const activePlan = purchasedPlans.find(
@@ -334,16 +345,6 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     );
     return Boolean(activePlan || customerUser?.crmId === c.id);
   });
-
-  useEffect(() => {
-    if (
-      employeeAllowedModules &&
-      !employeeAllowedModules.includes('all') &&
-      !employeeAllowedModules.includes(currentModulePage)
-    ) {
-      setSearchParams({ tab: employeeAllowedModules[0] }, { replace: true });
-    }
-  }, [employeeAllowedModules, currentModulePage, setSearchParams]);
 
   if (!hasCrmAccess) {
     return (
