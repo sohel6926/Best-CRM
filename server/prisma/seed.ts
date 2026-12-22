@@ -92,7 +92,7 @@ async function main() {
       data: {
         tenantId: defaultTenant.id,
         month: currentMonth,
-        status: 'Open',
+        locked: false,
       },
     });
   }
