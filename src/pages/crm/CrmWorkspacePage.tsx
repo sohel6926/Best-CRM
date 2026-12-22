@@ -24,6 +24,7 @@ import { CrmApprovalsModal } from '../../components/CrmApprovalsModal';
 import { CrmLedgerModal } from '../../components/CrmLedgerModal';
 import { ForgotPasswordModal } from '../../components/ForgotPasswordModal';
 import { getModulesForCrm } from '../../data/crmModules';
+import { CrmWorkspaceActionsProvider } from './shared/CrmWorkspaceActionsContext';
 const CateringFullSuite = lazy(() =>
   import('./catering/CateringFullSuite').then((m) => ({ default: m.CateringFullSuite })),
 );
@@ -430,20 +431,25 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
       {/* Top Workspace Bar - Standalone Isolated Header (Edge-to-Edge) */}
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white px-4 py-3 shadow-xs sm:px-6">
-        <div className="flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white px-3 py-2.5 shadow-xs sm:px-6 sm:py-3">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
           {/* Left: CRM Brand Logo & Name */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-purple-200">
-              <CrmIcon name={currentCrm.icon} className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-purple-200">
+                <CrmIcon name={currentCrm.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+              </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-extrabold text-sm sm:text-base text-[#1E1B4B] truncate">{currentCrm.name}</span>
+                <span className="hidden lg:inline-block shrink-0 rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-extrabold text-[#5B21B6] border border-purple-200">
+                  CLIENT WORKSPACE
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm sm:text-base text-[#1E1B4B]">{currentCrm.name}</span>
-              <span className="hidden sm:inline-block rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-extrabold text-[#5B21B6] border border-purple-200">
-                CLIENT WORKSPACE
-              </span>
+
+            <div className="flex items-center gap-1.5 lg:hidden shrink-0">
               {switchableCrms.length > 1 && (
                 <select
                   aria-label="Switch CRM Workspace"
@@ -452,7 +458,7 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
                     const nextCrmId = e.target.value;
                     navigate(CRM_STANDALONE_PATHS[nextCrmId] || `/crm/${nextCrmId}`);
                   }}
-                  className="ml-1 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-2.5 py-1 text-xs font-bold text-[#5B21B6] hover:border-[#7C3AED] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
+                  className="max-w-[130px] rounded-lg border border-[#DDD6FE] bg-[#FAF8FF] px-2 py-1 text-[11px] font-bold text-[#5B21B6] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
                 >
                   {switchableCrms.map((crm) => (
                     <option key={crm.id} value={crm.id}>
@@ -461,17 +467,38 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
                   ))}
                 </select>
               )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Live</span>
+              </span>
             </div>
           </div>
 
-          {/* Right: Clean Live Status Indicator + Staff Access + Profile Link */}
-          <div className="flex items-center gap-2">
+          {/* Right: Desktop Status Indicator + Approvals + Cashbook + Staff Access + Profile Link (Hidden on mobile; moved into hamburger drawer) */}
+          <div className="hidden lg:flex items-center gap-2">
+            {switchableCrms.length > 1 && (
+              <select
+                aria-label="Switch CRM Workspace"
+                value={selectedCrmId}
+                onChange={(e) => {
+                  const nextCrmId = e.target.value;
+                  navigate(CRM_STANDALONE_PATHS[nextCrmId] || `/crm/${nextCrmId}`);
+                }}
+                className="rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-2.5 py-1.5 text-xs font-bold text-[#5B21B6] hover:border-[#7C3AED] focus:border-[#7C3AED] focus:outline-none cursor-pointer"
+              >
+                {switchableCrms.map((crm) => (
+                  <option key={crm.id} value={crm.id}>
+                    {crm.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               type="button"
               onClick={() => setApprovalsModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 shadow-xs hover:bg-amber-100 transition cursor-pointer"
             >
-              <ClipboardCheck className="h-3.5 w-3.5" />
+              <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
               <span>Approvals</span>
             </button>
             {isOwnerOrAdmin && (
@@ -481,28 +508,28 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
                   onClick={() => setLedgerModalOpen(true)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-xs hover:bg-emerald-100 transition cursor-pointer"
                 >
-                  <BookOpen className="h-3.5 w-3.5" />
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
                   <span>Cashbook</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setStaffModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#4C1D95] transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#4C1D95] transition cursor-pointer"
                 >
-                  <Users className="h-3.5 w-3.5" />
+                  <Users className="h-3.5 w-3.5 shrink-0" />
                   <span>Staff Access</span>
                 </button>
               </>
             )}
             <Link
               to="/profile/console"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#F3EEFF]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#F3EEFF]"
             >
               <span>My Console</span>
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{customerUser?.email || 'Live Client Workspace'}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 max-w-[220px]">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="truncate">{customerUser?.email || 'Live Client Workspace'}</span>
             </span>
           </div>
         </div>
@@ -556,7 +583,16 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
       />
 
       {/* Main Workspace Body - Edge-to-Edge Full Screen (Same as Admin Panel) */}
-      <div className="flex flex-1 w-full min-h-[calc(100vh-57px)]">
+      <CrmWorkspaceActionsProvider
+        value={{
+          openApprovals: () => setApprovalsModalOpen(true),
+          openCashbook: () => setLedgerModalOpen(true),
+          openStaff: () => setStaffModalOpen(true),
+          isOwnerOrAdmin: Boolean(isOwnerOrAdmin),
+          userEmail: customerUser?.email,
+        }}
+      >
+        <div className="flex flex-1 w-full min-w-0 min-h-[calc(100vh-57px)]">
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center p-12 text-xs font-bold text-[#5B21B6]">
@@ -596,7 +632,8 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             <BakeryFullSuite onNotify={showNotification} banner={crmBanner} statusNotification={notificationElement} />
           )}
         </Suspense>
-      </div>
+        </div>
+      </CrmWorkspaceActionsProvider>
     </div>
   );
 }

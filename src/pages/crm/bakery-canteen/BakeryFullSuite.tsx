@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
+import { CrmMobileWorkspaceTools } from '../shared/CrmWorkspaceActionsContext';
 import {
   LayoutDashboard,
   Trophy,
@@ -18,6 +19,8 @@ import {
   DollarSign,
   BarChart3,
   Menu,
+  X,
+  ChevronDown,
   Plus,
   Clock,
   TrendingUp,
@@ -278,24 +281,86 @@ export const BakeryFullSuite: React.FC<{
     setMobileMenuOpen(false);
   };
 
+  const allowedNavItems = navItems.filter((item) => isModuleAllowed(item.id));
+  const currentNav = allowedNavItems.find((n) => n.id === activeTab) || allowedNavItems[0] || navItems[0];
+
   return (
-    <div className="flex flex-col lg:flex-row flex-1 w-full min-h-[calc(100vh-57px)]">
-      <div className="lg:hidden p-3 bg-white border-b border-[#E2E8F0]">
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF8FF] text-xs font-bold text-[#5B21B6]"
-        >
-          <Menu className="w-4 h-4" />
-          <span>Bakery & Canteens Menu ({navItems.length} Pages)</span>
-        </button>
+    <div className="flex flex-col lg:flex-row flex-1 w-full min-w-0 overflow-x-clip min-h-[calc(100vh-57px)]">
+      {/* Mobile-Only Navigation Bar */}
+      <div className="lg:hidden w-full min-w-0 px-4 pt-3">
+        <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="flex w-full items-center justify-between gap-2 min-w-0 text-xs font-extrabold text-[#1E1B4B] bg-[#F1F5F9] hover:bg-[#E2E8F0] px-3 py-2 rounded-xl transition cursor-pointer"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Menu className="h-4 w-4 shrink-0 text-[#5B21B6]" />
+              <span className="truncate">{currentNav.label}</span>
+              <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] bg-[#5B21B6] text-white">
+                {currentNav.badge}
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" />
+          </button>
+        </div>
       </div>
 
-      <aside className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 shrink-0 bg-white border-r border-[#E2E8F0] p-4 space-y-1`}>
+      {/* Mobile Slide-Over Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden animate-in fade-in">
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+          />
+          <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl p-4 overflow-y-auto z-10 flex flex-col space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5B21B6]">Bakery & Canteens OS</span>
+                <h3 className="font-extrabold text-sm text-[#1E1B4B]">Navigation Menu</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="space-y-1">
+              {allowedNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer text-left ${
+                      active ? 'bg-[#5B21B6] text-white shadow-xs' : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#1E1B4B]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#5B21B6]'}`} />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <span className={`ml-2 shrink-0 text-[10px] px-2 py-0.5 rounded-full font-extrabold ${active ? 'bg-white text-[#5B21B6]' : 'bg-[#EDE9FE] text-[#5B21B6]'}`}>
+                      {item.badge}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+            <CrmMobileWorkspaceTools onAction={() => setMobileMenuOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      <aside className="hidden lg:block w-64 shrink-0 bg-white border-r border-[#E2E8F0] p-4 space-y-1 lg:sticky lg:top-[57px] h-[calc(100vh-57px)] overflow-y-auto">
         <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 px-3 pb-2">
           Bakery & Canteens OS
         </div>
-        {navItems.filter((item) => isModuleAllowed(item.id)).map((item) => {
+        {allowedNavItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
@@ -319,7 +384,7 @@ export const BakeryFullSuite: React.FC<{
         })}
       </aside>
 
-      <main className="flex-1 p-4 sm:p-6 space-y-5">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-5">
         {banner}
         {statusNotification}
 

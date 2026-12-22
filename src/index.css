@@ -17,6 +17,12 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     color: #475569;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -28,6 +34,15 @@
     outline: 2px solid #7C3AED;
     outline-offset: 2px;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes review-glide {

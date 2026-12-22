@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/AppContext';
+import { CrmMobileWorkspaceTools } from '../shared/CrmWorkspaceActionsContext';
 import { 
   Calendar, Utensils, ShoppingBag, Calculator, Users, 
   Truck, FileText, Sparkles, Building2, ChevronRight, 
@@ -140,53 +141,24 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
   const currentNav = allItems.find(n => n.id === activeSubPage) || allItems[0];
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 w-full min-h-[calc(100vh-57px)]">
-      {/* Mobile-Only Navigation Bar & Quick Tabs */}
-      <div className="lg:hidden w-full space-y-2.5">
-        <div className="flex items-center justify-between bg-white p-3 rounded-2xl border border-[#E2E8F0] shadow-xs">
+    <div className="flex flex-col lg:flex-row flex-1 w-full min-w-0 overflow-x-clip min-h-[calc(100vh-57px)]">
+      {/* Mobile-Only Navigation Bar */}
+      <div className="lg:hidden w-full min-w-0 px-4 pt-3">
+        <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-[#E2E8F0] shadow-xs">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex items-center gap-2 text-xs font-extrabold text-[#1E1B4B] bg-[#F1F5F9] hover:bg-[#E2E8F0] px-3 py-2 rounded-xl transition cursor-pointer"
+            className="flex w-full items-center justify-between gap-2 min-w-0 text-xs font-extrabold text-[#1E1B4B] bg-[#F1F5F9] hover:bg-[#E2E8F0] px-3 py-2 rounded-xl transition cursor-pointer"
           >
-            <Menu className="h-4 w-4 text-[#5B21B6]" />
-            <span className="truncate max-w-[170px]">{currentNav.label}</span>
-            <span className="px-1.5 py-0.5 rounded-full text-[9px] bg-[#5B21B6] text-white">
-              {currentNav.badge}
+            <span className="flex items-center gap-2 min-w-0">
+              <Menu className="h-4 w-4 shrink-0 text-[#5B21B6]" />
+              <span className="truncate">{currentNav.label}</span>
+              <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] bg-[#5B21B6] text-white">
+                {currentNav.badge}
+              </span>
             </span>
-            <ChevronDown className="h-3.5 w-3.5 text-gray-500" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" />
           </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="text-xs font-bold text-[#5B21B6] px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 cursor-pointer"
-          >
-            All 23 Tools ▾
-          </button>
-        </div>
-
-        {/* Mobile Swipeable Quick Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
-          {allItems.map(item => {
-            const Icon = item.icon;
-            const isActive = activeSubPage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveSubPage(item.id as CateringSubPage)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
-                  isActive
-                    ? 'bg-[#5B21B6] text-white shadow-xs'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-white' : 'text-[#5B21B6]'}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
         </div>
       </div>
 
@@ -256,6 +228,8 @@ export const CateringFullSuite: React.FC<{ onNotify?: (msg: string) => void; ban
                 ))}
               </nav>
             </div>
+
+            <CrmMobileWorkspaceTools onAction={() => setMobileMenuOpen(false)} />
 
             <div className="pt-3 border-t border-gray-100">
               <button
