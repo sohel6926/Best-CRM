@@ -30,7 +30,7 @@ export const CrmMobileWorkspaceTools: React.FC<{ onAction?: () => void }> = ({ o
             onAction?.();
             actions.openApprovals();
           }}
-          className="flex w-full items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer text-left"
+          className="flex w-full items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer text-left"
         >
           <ClipboardCheck className="h-4 w-4 shrink-0" />
           <span>Approvals</span>
@@ -44,7 +44,7 @@ export const CrmMobileWorkspaceTools: React.FC<{ onAction?: () => void }> = ({ o
                 onAction?.();
                 actions.openCashbook();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer text-left"
+              className="flex w-full items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer text-left"
             >
               <BookOpen className="h-4 w-4 shrink-0" />
               <span>Cashbook</span>
@@ -56,7 +56,7 @@ export const CrmMobileWorkspaceTools: React.FC<{ onAction?: () => void }> = ({ o
                 onAction?.();
                 actions.openStaff();
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl bg-[#5B21B6] px-3 py-2 text-xs font-bold text-white hover:bg-[#4C1D95] transition cursor-pointer text-left"
+              className="flex w-full items-center gap-2.5 rounded-xl bg-[#5B21B6] px-3.5 py-2.5 text-sm font-bold text-white hover:bg-[#4C1D95] transition cursor-pointer text-left"
             >
               <Users className="h-4 w-4 shrink-0" />
               <span>Staff Access</span>
@@ -67,7 +67,7 @@ export const CrmMobileWorkspaceTools: React.FC<{ onAction?: () => void }> = ({ o
         <Link
           to="/profile/console"
           onClick={() => onAction?.()}
-          className="flex w-full items-center gap-2.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-2 text-xs font-bold text-[#5B21B6] hover:bg-[#F3EEFF] transition"
+          className="flex w-full items-center gap-2.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3.5 py-2.5 text-sm font-bold text-[#5B21B6] hover:bg-[#F3EEFF] transition"
         >
           <LayoutGrid className="h-4 w-4 shrink-0" />
           <span>My Console</span>

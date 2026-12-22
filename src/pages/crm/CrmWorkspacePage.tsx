@@ -431,18 +431,18 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   ) : null;
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
+    <div className="crm-mobile-enhanced min-h-screen w-full overflow-x-clip bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
       {/* Top Workspace Bar - Standalone Isolated Header (Edge-to-Edge) */}
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white px-3 py-2.5 shadow-xs sm:px-6 sm:py-3">
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white px-4 py-3 shadow-xs sm:px-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
           {/* Left: CRM Brand Logo & Name */}
           <div className="flex items-center justify-between gap-2 min-w-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-purple-200">
-                <CrmIcon name={currentCrm.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#5B21B6] border border-purple-200">
+                <CrmIcon name={currentCrm.icon} className="h-5 w-5" />
               </div>
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-extrabold text-sm sm:text-base text-[#1E1B4B] truncate">{currentCrm.name}</span>
+                <span className="font-extrabold text-base text-[#1E1B4B] truncate">{currentCrm.name}</span>
                 <span className="hidden lg:inline-block shrink-0 rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-extrabold text-[#5B21B6] border border-purple-200">
                   CLIENT WORKSPACE
                 </span>

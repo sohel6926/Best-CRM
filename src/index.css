@@ -45,6 +45,57 @@
   scrollbar-width: none;
 }
 
+/* Mobile-only readability & touch enhancement across all CRM suites and sub-pages */
+@media (max-width: 1023px) {
+  .crm-mobile-enhanced .text-\[9px\],
+  .crm-mobile-enhanced .text-\[10px\] {
+    font-size: 0.75rem;
+    line-height: 1.05rem;
+  }
+
+  .crm-mobile-enhanced .text-\[11px\] {
+    font-size: 0.8125rem;
+    line-height: 1.15rem;
+  }
+
+  .crm-mobile-enhanced .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.3rem;
+  }
+
+  .crm-mobile-enhanced .text-sm {
+    font-size: 0.96875rem;
+    line-height: 1.4rem;
+  }
+
+  .crm-mobile-enhanced .text-base {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+
+  .crm-mobile-enhanced .text-lg {
+    font-size: 1.1875rem;
+    line-height: 1.65rem;
+  }
+
+  .crm-mobile-enhanced .text-xl {
+    font-size: 1.3125rem;
+    line-height: 1.8rem;
+  }
+
+  .crm-mobile-enhanced .p-3 {
+    padding: 0.9rem;
+  }
+
+  .crm-mobile-enhanced .p-4 {
+    padding: 1.125rem;
+  }
+
+  .crm-mobile-enhanced .p-5 {
+    padding: 1.35rem;
+  }
+}
+
 @keyframes review-glide {
   0% {
     transform: translateX(0);
