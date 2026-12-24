@@ -310,22 +310,22 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
-            <span className="text-[11px] font-bold uppercase text-gray-500">Category</span>
-            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.category}</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-white rounded-xl p-3 border border-purple-100 shadow-2xs">
+            <span className="text-[10px] font-bold uppercase text-gray-500">Category</span>
+            <p className="text-sm font-extrabold text-[#1E1B4B] mt-0.5">{viewingDish.category}</p>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
-            <span className="text-[11px] font-bold uppercase text-gray-500">Cuisine</span>
-            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.cuisine}</p>
+          <div className="bg-white rounded-xl p-3 border border-purple-100 shadow-2xs">
+            <span className="text-[10px] font-bold uppercase text-gray-500">Cuisine</span>
+            <p className="text-sm font-extrabold text-[#1E1B4B] mt-0.5">{viewingDish.cuisine}</p>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
-            <span className="text-[11px] font-bold uppercase text-gray-500">Diet Type</span>
-            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.diet}</p>
+          <div className="bg-white rounded-xl p-3 border border-purple-100 shadow-2xs">
+            <span className="text-[10px] font-bold uppercase text-gray-500">Diet Type</span>
+            <p className="text-sm font-extrabold text-[#1E1B4B] mt-0.5">{viewingDish.diet}</p>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
-            <span className="text-[11px] font-bold uppercase text-gray-500">Benchmark Cost / Plate</span>
-            <p className="text-base font-extrabold text-purple-800 mt-1">₹{viewingDish.approxCostPerPlate} / plate</p>
+          <div className="bg-white rounded-xl p-3 border border-purple-100 shadow-2xs">
+            <span className="text-[10px] font-bold uppercase text-gray-500">Cost / Plate</span>
+            <p className="text-sm font-extrabold text-purple-800 mt-0.5">₹{viewingDish.approxCostPerPlate} / plate</p>
           </div>
         </div>
 
@@ -713,9 +713,10 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
               </div>
               <button 
                 onClick={handleOpenAddDish}
-                className="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-3.5 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Dish
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>Add Dish</span>
               </button>
             </div>
           </div>
@@ -751,10 +752,11 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                         <button
                           type="button"
                           onClick={() => setViewingDish(it)}
-                          className="p-1.5 text-gray-400 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-[#5B21B6] hover:bg-purple-100 border border-purple-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
                           title="View Dish Details"
                         >
                           <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
                         </button>
                         <button 
                           onClick={() => handleOpenEditDish(it)}
