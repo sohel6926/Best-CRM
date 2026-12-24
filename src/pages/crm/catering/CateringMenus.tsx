@@ -2,9 +2,28 @@ import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Plus, Trash2, Edit3, CheckCircle, 
-  Sparkles, DollarSign, ChefHat, Eye, Download, Copy, Search, X
+  Sparkles, DollarSign, ChefHat, Eye, Download, Copy, Search, X, ArrowLeft
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
+
+export interface DishIngredient {
+  name: string;
+  type: string;
+  amount: string;
+}
+
+const INGREDIENT_TYPES = [
+  'Dairy',
+  'Vegetables',
+  'Spices & Masala',
+  'Meat & Seafood',
+  'Grains & Flour',
+  'Oil & Ghee',
+  'Dry Fruits',
+  'Sweetener',
+  'Condiments & Sauces',
+  'Other',
+];
 
 interface MenuItem {
   id: string;
@@ -13,6 +32,7 @@ interface MenuItem {
   cuisine: 'North Indian' | 'South Indian' | 'Mughlai' | 'Continental' | 'Chinese' | 'Gujarati/Rajasthani';
   diet: 'Veg' | 'Non-Veg';
   approxCostPerPlate: number;
+  ingredients?: DishIngredient[];
 }
 
 interface MenuPackage {
@@ -52,14 +72,16 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   // Dish Modal State
   const [showAddDish, setShowAddDish] = useState(false);
   const [editingDish, setEditingDish] = useState<MenuItem | null>(null);
+  const [viewingDish, setViewingDish] = useState<MenuItem | null>(null);
   const [deleteDishId, setDeleteDishId] = useState<string | null>(null);
 
-  const [dishForm, setDishForm] = useState<Omit<MenuItem, 'id'>>({
+  const [dishForm, setDishForm] = useState<Omit<MenuItem, 'id'> & { ingredients: DishIngredient[] }>({
     name: '',
     category: 'Starters',
     cuisine: 'North Indian',
     diet: 'Veg',
-    approxCostPerPlate: 30
+    approxCostPerPlate: 30,
+    ingredients: [{ name: '', type: 'Dairy', amount: '' }],
   });
 
   const handleOpenAddDish = () => {
@@ -68,7 +90,8 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       category: 'Starters',
       cuisine: 'North Indian',
       diet: 'Veg',
-      approxCostPerPlate: 30
+      approxCostPerPlate: 30,
+      ingredients: [{ name: '', type: 'Dairy', amount: '' }],
     });
     setShowAddDish(true);
   };
@@ -80,9 +103,43 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       category: it.category,
       cuisine: it.cuisine,
       diet: it.diet,
-      approxCostPerPlate: it.approxCostPerPlate
+      approxCostPerPlate: it.approxCostPerPlate,
+      ingredients:
+        it.ingredients && it.ingredients.length > 0
+          ? it.ingredients.map((ing) => ({ ...ing }))
+          : [{ name: '', type: 'Dairy', amount: '' }],
     });
   };
+
+  const updateIngredientRow = (idx: number, field: keyof DishIngredient, value: string) => {
+    setDishForm((prev) => ({
+      ...prev,
+      ingredients: prev.ingredients.map((row, i) => (i === idx ? { ...row, [field]: value } : row)),
+    }));
+  };
+
+  const addIngredientRow = () => {
+    setDishForm((prev) => ({
+      ...prev,
+      ingredients: [...prev.ingredients, { name: '', type: 'Vegetables', amount: '' }],
+    }));
+  };
+
+  const removeIngredientRow = (idx: number) => {
+    setDishForm((prev) => ({
+      ...prev,
+      ingredients: prev.ingredients.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const cleanIngredients = (list: DishIngredient[]) =>
+    list
+      .map((ing) => ({
+        name: ing.name.trim(),
+        type: ing.type.trim() || 'Other',
+        amount: ing.amount.trim(),
+      }))
+      .filter((ing) => ing.name.length > 0 || ing.amount.length > 0);
 
   const handleSaveAddDish = (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,7 +147,8 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
     const newIt: MenuItem = {
       id: `${Date.now()}`,
       ...dishForm,
-      approxCostPerPlate: Number(dishForm.approxCostPerPlate)
+      approxCostPerPlate: Number(dishForm.approxCostPerPlate),
+      ingredients: cleanIngredients(dishForm.ingredients),
     };
     setItems([newIt, ...items]);
     setShowAddDish(false);
@@ -100,11 +158,16 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
   const handleSaveEditDish = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingDish || !dishForm.name.trim()) return;
-    setItems(items.map(it => it.id === editingDish.id ? {
-      ...it,
+    const updatedDish: MenuItem = {
+      ...editingDish,
       ...dishForm,
-      approxCostPerPlate: Number(dishForm.approxCostPerPlate)
-    } : it));
+      approxCostPerPlate: Number(dishForm.approxCostPerPlate),
+      ingredients: cleanIngredients(dishForm.ingredients),
+    };
+    setItems(items.map(it => it.id === editingDish.id ? updatedDish : it));
+    if (viewingDish?.id === editingDish.id) {
+      setViewingDish(updatedDish);
+    }
     setEditingDish(null);
     onNotify?.(`Dish "${dishForm.name}" updated successfully!`);
   };
@@ -205,6 +268,126 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                           it.cuisine.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
   });
+
+  if (viewingDish && !editingDish) {
+    const dishIngredients = viewingDish.ingredients || [];
+    return (
+      <div className="space-y-6">
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => setViewingDish(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer mb-1"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dish Library</span>
+            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-black text-[#1E1B4B]">{viewingDish.name}</h2>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  viewingDish.diet === 'Veg'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-red-50 text-red-700 border border-red-200'
+                }`}
+              >
+                {viewingDish.diet}
+              </span>
+            </div>
+            <p className="text-xs text-gray-500">
+              Complete culinary recipe card, benchmark cost, and ingredient quantities
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleOpenEditDish(viewingDish)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-xs cursor-pointer self-start sm:self-auto"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Edit Dish & Ingredients</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Category</span>
+            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.category}</p>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Cuisine</span>
+            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.cuisine}</p>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Diet Type</span>
+            <p className="text-base font-extrabold text-[#1E1B4B] mt-1">{viewingDish.diet}</p>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Benchmark Cost / Plate</span>
+            <p className="text-base font-extrabold text-purple-800 mt-1">₹{viewingDish.approxCostPerPlate} / plate</p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-purple-100 p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-purple-50 pb-3">
+            <div>
+              <h3 className="text-base font-extrabold text-[#1E1B4B]">Ingredients & Quantities Used</h3>
+              <p className="text-xs text-gray-500">
+                Breakdown of ingredient types and exact quantity/amount used per plate
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-purple-50 text-[#5B21B6] text-xs font-bold border border-purple-100 self-start sm:self-auto">
+              {dishIngredients.length} Ingredient{dishIngredients.length === 1 ? '' : 's'} Listed
+            </span>
+          </div>
+
+          {dishIngredients.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-purple-200 bg-purple-50/40 p-6 text-center space-y-2">
+              <p className="text-xs font-semibold text-gray-600">
+                No ingredients have been added for this dish yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleOpenEditDish(viewingDish)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Ingredients Now</span>
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-purple-50/60 text-purple-900 font-bold border-b border-purple-100">
+                  <tr>
+                    <th className="py-3 px-4">#</th>
+                    <th className="py-3 px-4">Ingredient Name</th>
+                    <th className="py-3 px-4">Ingredient Type</th>
+                    <th className="py-3 px-4">Amount / Quantity</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-purple-50">
+                  {dishIngredients.map((ing, i) => (
+                    <tr key={i} className="hover:bg-purple-50/30">
+                      <td className="py-3 px-4 font-bold text-gray-500">{i + 1}</td>
+                      <td className="py-3 px-4 font-bold text-[#1E1B4B]">{ing.name || '—'}</td>
+                      <td className="py-3 px-4">
+                        <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-[#5B21B6] border border-purple-100 text-[11px] font-bold">
+                          {ing.type || 'Other'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-extrabold text-emerald-700">{ing.amount || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -565,6 +748,14 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                     <td className="py-3 px-4 font-semibold text-purple-900">₹{it.approxCostPerPlate} / plate</td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setViewingDish(it)}
+                          className="p-1.5 text-gray-400 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                          title="View Dish Details"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
                         <button 
                           onClick={() => handleOpenEditDish(it)}
                           className="p-1.5 text-gray-400 hover:text-purple-700 hover:bg-purple-100 rounded-lg transition"
@@ -591,8 +782,8 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
 
       {/* Add / Edit Dish Modal */}
       {(showAddDish || editingDish) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 text-xs">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/40 backdrop-blur-xs p-4">
+          <div className="my-auto bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 shadow-xl space-y-4 text-xs">
             <div className="flex justify-between items-center pb-2 border-b">
               <h3 className="font-bold text-base text-gray-900">{editingDish ? 'Edit Dish' : 'Add New Culinary Dish'}</h3>
               <button onClick={() => { setShowAddDish(false); setEditingDish(null); }}><X className="w-4 h-4 text-gray-500" /></button>
@@ -664,6 +855,63 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                   />
                 </div>
               </div>
+
+              <div className="pt-2 border-t border-gray-100 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-bold text-gray-800">Ingredients Used (Type & Amount)</label>
+                  <button
+                    type="button"
+                    onClick={addIngredientRow}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 text-[#5B21B6] border border-purple-200 font-bold hover:bg-purple-100 cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Ingredient</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {dishForm.ingredients.map((ing, idx) => (
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-purple-50/40 border border-purple-100 items-center">
+                      <input
+                        type="text"
+                        placeholder="Ingredient (e.g. Paneer)"
+                        value={ing.name}
+                        onChange={(e) => updateIngredientRow(idx, 'name', e.target.value)}
+                        className="sm:col-span-4 w-full p-2 border rounded-lg bg-white text-xs"
+                      />
+                      <select
+                        value={ing.type}
+                        onChange={(e) => updateIngredientRow(idx, 'type', e.target.value)}
+                        className="sm:col-span-4 w-full p-2 border rounded-lg bg-white text-xs"
+                      >
+                        {INGREDIENT_TYPES.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <div className="sm:col-span-4 flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          placeholder="Amount (e.g. 120 g)"
+                          value={ing.amount}
+                          onChange={(e) => updateIngredientRow(idx, 'amount', e.target.value)}
+                          className="w-full p-2 border rounded-lg bg-white text-xs"
+                        />
+                        {dishForm.ingredients.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeIngredientRow(idx)}
+                            className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg shrink-0 cursor-pointer"
+                            title="Remove Ingredient"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
