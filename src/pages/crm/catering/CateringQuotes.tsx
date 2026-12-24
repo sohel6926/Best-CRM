@@ -350,7 +350,7 @@ export const CateringQuotes: React.FC<{ onNotify?: (msg: string) => void }> = ({
 
                       <button
                         type="button"
-                        onClick={() => onNotify?.(`Quotation ${q.quoteNumber} printed!`)}
+                        onClick={() => { window.print(); onNotify?.(`Quotation ${q.quoteNumber} printed!`); }}
                         className="p-1.5 border border-gray-200 hover:bg-gray-50 rounded-lg text-gray-600"
                         title="Print Quote"
                       >

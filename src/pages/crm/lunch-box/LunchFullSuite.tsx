@@ -174,10 +174,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <div className="pt-3 border-t border-gray-100 space-y-2">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNotify?.("Daily Route Manifest & Rider Bag Badges Generated!");
-                }}
+                onClick={() => { setMobileMenuOpen(false); window.print(); onNotify?.("Daily Route Manifest & Rider Bag Badges Generated!"); }}
                 className="w-full py-2.5 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -263,7 +260,7 @@ export const LunchFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {/* Quick Dispatch Action Button */}
         <button
           type="button"
-          onClick={() => onNotify?.('Triggered all corridor route manifests to delivery riders via WhatsApp!')}
+          onClick={() => { window.print(); onNotify?.('Triggered all corridor route manifests to delivery riders via WhatsApp!'); }}
           className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#1E1B4B] hover:bg-[#2E1065] text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
         >
           <Clock className="h-3.5 w-3.5 text-amber-300" />

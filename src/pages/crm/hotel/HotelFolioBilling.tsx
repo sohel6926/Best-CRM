@@ -290,7 +290,7 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
               )}
 
               <button 
-                onClick={() => onNotify?.(`Printed Corporate GST Tax Invoice for ${selectedFolio.guestName}`)}
+                onClick={() => { window.print(); onNotify?.(`Printed Corporate GST Tax Invoice for ${selectedFolio.guestName}`); }}
                 className="w-full py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5" /> Print GST Tax Bill

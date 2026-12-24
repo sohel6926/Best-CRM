@@ -247,7 +247,7 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
             </p>
             <button
               type="button"
-              onClick={() => onNotify?.("Daily catering schedule printed for head chef!")}
+              onClick={() => { window.print(); onNotify?.("Daily catering schedule printed for head chef!"); }}
               className="w-full py-2 bg-purple-900 hover:bg-purple-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />

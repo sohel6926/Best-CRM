@@ -220,7 +220,7 @@ export const LunchDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.("All driver dispatch route sheets printed!")}
+            onClick={() => { window.print(); onNotify?.("All driver dispatch route sheets printed!"); }}
             className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs flex items-center gap-2 transition"
           >
             <Printer className="w-4 h-4" />

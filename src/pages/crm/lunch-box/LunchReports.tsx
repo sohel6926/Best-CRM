@@ -114,7 +114,7 @@ export const LunchReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
           </select>
           <button
             type="button"
-            onClick={() => onNotify?.('Exported monthly lunch dispatch and corridor performance report!')}
+            onClick={() => { window.print(); onNotify?.('Exported monthly lunch dispatch and corridor performance report!'); }}
             className="px-3.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />

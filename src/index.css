@@ -123,6 +123,19 @@
   }
 }
 
+@media print {
+  header,
+  aside,
+  .lg\:hidden {
+    display: none !important;
+  }
+
+  body,
+  .crm-mobile-enhanced {
+    background: #ffffff !important;
+  }
+}
+
 @keyframes review-glide {
   0% {
     transform: translateX(0);

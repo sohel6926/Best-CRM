@@ -254,7 +254,7 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.("All daily transit loading manifests printed for security gate!")}
+            onClick={() => { window.print(); onNotify?.("All daily transit loading manifests printed for security gate!"); }}
             className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-xs flex items-center gap-2 shadow-sm transition"
           >
             <Printer className="w-4 h-4" />

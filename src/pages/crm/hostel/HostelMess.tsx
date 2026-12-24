@@ -242,7 +242,7 @@ export const HostelMess: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
               <Trash2 className="w-3.5 h-3.5" /> Reset
             </button>
             <button 
-              onClick={() => onNotify?.(`Kitchen grocery requirement sheet printed for ${currentMenu.day}`)}
+              onClick={() => { window.print(); onNotify?.(`Kitchen grocery requirement sheet printed for ${currentMenu.day}`); }}
               className="px-3.5 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-xl text-xs font-bold border border-purple-200"
             >
               Print Prep Slip

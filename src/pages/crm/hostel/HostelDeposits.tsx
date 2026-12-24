@@ -275,7 +275,7 @@ export const HostelDeposits: React.FC<{ onNotify?: (msg: string) => void }> = ({
                           </button>
                         ) : (
                           <button 
-                            onClick={() => onNotify?.(`Printed No-Dues Certificate for ${c.residentName}`)}
+                            onClick={() => { window.print(); onNotify?.(`Printed No-Dues Certificate for ${c.residentName}`); }}
                             className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
                           >
                             <FileText className="w-3.5 h-3.5" /> No-Dues

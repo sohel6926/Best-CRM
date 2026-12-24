@@ -163,7 +163,7 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onNotify?.('Reservation vouchers and arrivals sheet downloaded!')}
+            onClick={() => { window.print(); onNotify?.('Reservation vouchers and arrivals sheet downloaded!'); }}
             className="px-3.5 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-gray-500" />

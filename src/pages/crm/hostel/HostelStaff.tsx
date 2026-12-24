@@ -227,7 +227,7 @@ export const HostelStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
                   <td className="py-3.5 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button 
-                        onClick={() => onNotify?.(`Staff wage slip printed for ${s.name}`)}
+                        onClick={() => { window.print(); onNotify?.(`Staff wage slip printed for ${s.name}`); }}
                         className="text-purple-700 hover:text-purple-900 font-bold text-xs"
                       >
                         Slip

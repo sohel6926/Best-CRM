@@ -281,7 +281,7 @@ export const CateringGrocery: React.FC<{ onNotify?: (msg: string) => void }> = (
               <Share2 className="w-3.5 h-3.5" /> WhatsApp Mandi Parchi
             </button>
             <button 
-              onClick={() => onNotify?.("Printing Kitchen Stores Receipt...")}
+              onClick={() => { window.print(); onNotify?.("Printing Kitchen Stores Receipt..."); }}
               className="px-3 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-purple-200"
             >
               <Printer className="w-3.5 h-3.5" /> Print Store List

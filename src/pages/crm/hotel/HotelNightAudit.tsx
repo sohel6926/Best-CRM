@@ -96,7 +96,7 @@ export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = (
             <Plus className="w-4 h-4" /> Add Audit Step
           </button>
           <button 
-            onClick={() => onNotify?.("Manager Daily Flash Revenue Summary Printed")}
+            onClick={() => { window.print(); onNotify?.("Manager Daily Flash Revenue Summary Printed"); }}
             className="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 rounded-xl text-xs font-bold flex items-center gap-1.5"
           >
             <Printer className="w-4 h-4" /> Print Summary

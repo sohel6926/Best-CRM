@@ -108,7 +108,7 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
         </div>
 
         <button 
-          onClick={() => onNotify?.("Housekeeping Floor Assignment Sheet Printed")}
+          onClick={() => { window.print(); onNotify?.("Housekeeping Floor Assignment Sheet Printed"); }}
           className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold shadow-sm"
         >
           Print Maid Assignment Sheet

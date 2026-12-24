@@ -165,10 +165,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
             <div className="pt-3 border-t border-gray-100 space-y-2">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNotify?.("Pickle Aging Matrix & HACCP Report Printed!");
-                }}
+                onClick={() => { setMobileMenuOpen(false); window.print(); onNotify?.("Pickle Aging Matrix & HACCP Report Printed!"); }}
                 className="w-full py-2.5 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -250,7 +247,7 @@ export const PickleFullSuite: React.FC<{ onNotify?: (msg: string) => void; banne
         {/* Quick Action Button */}
         <button
           type="button"
-          onClick={() => onNotify?.("Daily Bharani Curing Manifest & Bottling Schedule Printed!")}
+          onClick={() => { window.print(); onNotify?.("Daily Bharani Curing Manifest & Bottling Schedule Printed!"); }}
           className="w-full py-2 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />

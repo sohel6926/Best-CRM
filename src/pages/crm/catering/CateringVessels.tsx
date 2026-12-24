@@ -240,7 +240,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
             <Plus className="w-4 h-4" /> Add Vessel / Deg
           </button>
           <button 
-            onClick={() => onNotify?.("Truck Loading Gate-Pass Printed!")}
+            onClick={() => { window.print(); onNotify?.("Truck Loading Gate-Pass Printed!"); }}
             className="px-4 py-2 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Printer className="w-4 h-4" /> Print Loading Gate-Pass

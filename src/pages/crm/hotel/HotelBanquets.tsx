@@ -209,7 +209,7 @@ export const HotelBanquets: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                   <td className="py-3.5 px-4 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button 
-                        onClick={() => onNotify?.(`Printed Banquet Event Order (BEO) for ${b.eventTitle}`)}
+                        onClick={() => { window.print(); onNotify?.(`Printed Banquet Event Order (BEO) for ${b.eventTitle}`); }}
                         className="text-[#5B21B6] hover:underline font-bold text-xs"
                       >
                         BEO

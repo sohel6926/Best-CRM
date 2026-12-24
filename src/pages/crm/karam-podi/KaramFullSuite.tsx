@@ -163,10 +163,7 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <div className="pt-3 border-t border-gray-100 space-y-2">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNotify?.("Daily Mill Grinding Sheet & QC Lab Report Printed!");
-                }}
+                onClick={() => { setMobileMenuOpen(false); window.print(); onNotify?.("Daily Mill Grinding Sheet & QC Lab Report Printed!"); }}
                 className="w-full py-2.5 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -248,7 +245,7 @@ export const KaramFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {/* Quick Action Button */}
         <button
           type="button"
-          onClick={() => onNotify?.("Daily Mill Grinding Sheet & QC Lab Report Printed!")}
+          onClick={() => { window.print(); onNotify?.("Daily Mill Grinding Sheet & QC Lab Report Printed!"); }}
           className="w-full py-2 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />

@@ -111,7 +111,7 @@ export const HostelReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.('Hostel monthly financial report exported to Excel CSV!')}
+            onClick={() => { window.print(); onNotify?.('Hostel monthly financial report exported to Excel CSV!'); }}
             className="px-3.5 py-1.5 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />

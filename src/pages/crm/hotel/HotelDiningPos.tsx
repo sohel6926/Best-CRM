@@ -143,7 +143,7 @@ export const HotelDiningPos: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
 
         <button 
-          onClick={() => onNotify?.("Thermal Kitchen Ticket (KOT) Printed for Chef")}
+          onClick={() => { window.print(); onNotify?.("Thermal Kitchen Ticket (KOT) Printed for Chef"); }}
           className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm"
         >
           <Printer className="w-4 h-4" /> Print Kitchen KOT

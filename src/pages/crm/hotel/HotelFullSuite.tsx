@@ -180,10 +180,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
             <div className="pt-3 border-t border-gray-100">
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNotify?.("Manager Night Audit Flash Summary Printed!");
-                }}
+                onClick={() => { setMobileMenuOpen(false); window.print(); onNotify?.("Manager Night Audit Flash Summary Printed!"); }}
                 className="w-full py-2 px-3 rounded-xl border border-purple-200 bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -265,7 +262,7 @@ export const HotelFullSuite: React.FC<{ onNotify?: (msg: string) => void; banner
         {/* Quick Action Button */}
         <button
           type="button"
-          onClick={() => onNotify?.("Manager Night Audit Flash Summary Printed!")}
+          onClick={() => { window.print(); onNotify?.("Manager Night Audit Flash Summary Printed!"); }}
           className="w-full py-2 px-3 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-[#5B21B6] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer"
         >
           <Printer className="w-3.5 h-3.5" />

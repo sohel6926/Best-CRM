@@ -153,7 +153,7 @@ export const KaramInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
           </button>
           <button 
             type="button"
-            onClick={() => onNotify?.("Thermal Barcode Label Roll Printed with FSSAI License & Expiry!")}
+            onClick={() => { window.print(); onNotify?.("Thermal Barcode Label Roll Printed with FSSAI License & Expiry!"); }}
             className="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />

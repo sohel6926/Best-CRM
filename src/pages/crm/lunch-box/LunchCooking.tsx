@@ -214,7 +214,7 @@ export const LunchCooking: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.("Morning cooking schedule printed for kitchen head cook!")}
+            onClick={() => { window.print(); onNotify?.("Morning cooking schedule printed for kitchen head cook!"); }}
             className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs flex items-center gap-2 transition"
           >
             <Printer className="w-4 h-4" />

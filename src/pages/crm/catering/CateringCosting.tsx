@@ -172,7 +172,7 @@ export const CateringCosting: React.FC<{ onNotify?: (msg: string) => void }> = (
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.(`Exported Cost Audit Sheet for ${plates} plates at ₹${quotedRatePerPlate}/plate`)}
+            onClick={() => { window.print(); onNotify?.(`Exported Cost Audit Sheet for ${plates} plates at ₹${quotedRatePerPlate}/plate`); }}
             className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-sm"
           >
             Export Cost Audit PDF
