@@ -198,7 +198,7 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     }
   };
 
-  if (authLoading) {
+  if (authLoading && !isCustomerLoggedIn) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF8FF] text-sm font-semibold text-[#5B21B6]">
         Verifying your CRM access...
