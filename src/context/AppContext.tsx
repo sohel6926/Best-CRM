@@ -1,7 +1,34 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CRM_PRODUCTS, CrmProduct, PRICING_PLANS, PricingPlan } from '../data/content';
-import { apiRequest, clearAuthTokens, getAccessToken, setAuthTokens } from '../lib/api';
+import { apiRequest, clearAuthTokens, getAccessToken, getRefreshToken, setAuthTokens } from '../lib/api';
+
+const CUSTOMER_USER_STORAGE_KEY = 'bestcrm_customer_user';
+
+function readStoredCustomerUser(): CustomerUser | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const token = getAccessToken() || getRefreshToken();
+    if (!token) return null;
+    const raw = window.localStorage.getItem(CUSTOMER_USER_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as CustomerUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredCustomerUser(user: CustomerUser | null) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (user) {
+      window.localStorage.setItem(CUSTOMER_USER_STORAGE_KEY, JSON.stringify(user));
+    } else {
+      window.localStorage.removeItem(CUSTOMER_USER_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export type BillingCycle = 'monthly' | 'yearly';
 
@@ -132,8 +159,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [checkout, setCheckout] = useState<CheckoutState>(DEFAULT_CHECKOUT);
-  const [customerUser, setCustomerUser] = useState<CustomerUser | null>(null);
-  const [purchasedPlans, setPurchasedPlans] = useState<PurchasedPlan[]>([]);
+  const [customerUser, setCustomerUser] = useState<CustomerUser | null>(() => readStoredCustomerUser());
+  const [purchasedPlans, setPurchasedPlans] = useState<PurchasedPlan[]>(() => {
+    const stored = readStoredCustomerUser();
+    if (getAccessToken() === 'demo-test-session' && stored?.crmId) {
+      return [buildPurchasedPlan(stored.crmId, stored.planId, stored.billingCycle)];
+    }
+    return [];
+  });
   const [customerInquiries, setCustomerInquiries] = useState<CustomerInquiryItem[]>([]);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
@@ -157,13 +190,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     const restoreSession = async () => {
       try {
-        if (getAccessToken()) {
+        const token = getAccessToken();
+        if (token === 'demo-test-session') {
+          const stored = readStoredCustomerUser();
+          if (active && stored) {
+            setCustomerUser(stored);
+            applyUserToCheckout(stored);
+          }
+          return;
+        }
+        if (token) {
           const meRes = await apiRequest<{ user: CustomerUser }>('/api/auth/me');
           if (active && meRes.user) {
             setCustomerUser(meRes.user);
+            writeStoredCustomerUser(meRes.user);
             applyUserToCheckout(meRes.user);
           }
         } else {
+          const storedRefresh = getRefreshToken();
           const refreshRes = await apiRequest<{
             accessToken: string;
             refreshToken?: string;
@@ -171,15 +215,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }>('/api/auth/refresh', {
             method: 'POST',
             skipAuth: true,
+            body: JSON.stringify(storedRefresh ? { refreshToken: storedRefresh } : {}),
           });
           if (active && refreshRes.accessToken && refreshRes.user) {
             setAuthTokens(refreshRes.accessToken, refreshRes.refreshToken);
             setCustomerUser(refreshRes.user);
+            writeStoredCustomerUser(refreshRes.user);
             applyUserToCheckout(refreshRes.user);
           }
         }
-      } catch {
-        // Visitor has no active session — allowed on public browsing
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        // Only clear session if the server explicitly rejected the credentials (not on transient network errors)
+        if (msg.includes('401') || msg.toLowerCase().includes('unauthorized') || msg.toLowerCase().includes('invalid')) {
+          clearAuthTokens();
+          writeStoredCustomerUser(null);
+          if (active) setCustomerUser(null);
+        }
       } finally {
         if (active) setAuthLoading(false);
       }
@@ -199,6 +251,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAuthTokens(accessToken, refreshToken);
     }
     setCustomerUser(user);
+    writeStoredCustomerUser(user);
     applyUserToCheckout(user);
     if (accessToken === 'demo-test-session' && user.crmId) {
       setPurchasedPlans((prev) =>
@@ -238,6 +291,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // ignore logout network errors
     }
     clearAuthTokens();
+    writeStoredCustomerUser(null);
     setCustomerUser(null);
     setPurchasedPlans([]);
     setCustomerInquiries([]);

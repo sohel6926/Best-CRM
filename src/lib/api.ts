@@ -2,32 +2,71 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:5000'
 ).replace(/\/+$/, '');
 
+const ACCESS_TOKEN_KEY = 'bestcrm_access_token';
+const REFRESH_TOKEN_KEY = 'bestcrm_refresh_token';
+
 let accessTokenMemory: string | null = null;
 let refreshTokenMemory: string | null = null;
 
+function readStorage(key: string): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (value) {
+      window.localStorage.setItem(key, value);
+    } else {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage quota/private mode errors
+  }
+}
+
 export function setAuthTokens(accessToken: string | null, refreshToken?: string | null) {
   accessTokenMemory = accessToken;
+  writeStorage(ACCESS_TOKEN_KEY, accessToken);
   if (refreshToken !== undefined) {
     refreshTokenMemory = refreshToken;
+    writeStorage(REFRESH_TOKEN_KEY, refreshToken);
   }
 }
 
 export function getAccessToken(): string | null {
+  if (!accessTokenMemory) {
+    accessTokenMemory = readStorage(ACCESS_TOKEN_KEY);
+  }
   return accessTokenMemory;
+}
+
+export function getRefreshToken(): string | null {
+  if (!refreshTokenMemory) {
+    refreshTokenMemory = readStorage(REFRESH_TOKEN_KEY);
+  }
+  return refreshTokenMemory;
 }
 
 export function clearAuthTokens() {
   accessTokenMemory = null;
   refreshTokenMemory = null;
+  writeStorage(ACCESS_TOKEN_KEY, null);
+  writeStorage(REFRESH_TOKEN_KEY, null);
 }
 
 async function refreshSession(): Promise<string | null> {
   try {
+    const storedRefresh = getRefreshToken();
     const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(refreshTokenMemory ? { refreshToken: refreshTokenMemory } : {}),
+      body: JSON.stringify(storedRefresh ? { refreshToken: storedRefresh } : {}),
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -57,8 +96,9 @@ export async function apiRequest<T = unknown>(
     reqHeaders.set('Content-Type', 'application/json');
   }
 
-  if (!skipAuth && accessTokenMemory) {
-    reqHeaders.set('Authorization', `Bearer ${accessTokenMemory}`);
+  const activeToken = getAccessToken();
+  if (!skipAuth && activeToken) {
+    reqHeaders.set('Authorization', `Bearer ${activeToken}`);
   }
 
   if (idempotencyKey) {

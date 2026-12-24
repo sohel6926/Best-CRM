@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Building2,
@@ -20,12 +20,17 @@ import { ForgotPasswordModal } from '../components/ForgotPasswordModal';
 
 export function AuthPage() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { isCustomerLoggedIn, setCustomerSession } = useApp();
 
   const redirectPath = searchParams.get('redirect') || '/profile';
   const reason = searchParams.get('reason');
-  const initialTab = searchParams.get('tab') === 'signin' ? 'signin' : 'register';
+  const tabParam = searchParams.get('tab');
+  const initialTab =
+    tabParam === 'signin' || (tabParam !== 'register' && location.pathname === '/login')
+      ? 'signin'
+      : 'register';
 
   const [activeTab, setActiveTab] = useState<'register' | 'signin'>(initialTab);
   const [registerStep, setRegisterStep] = useState<'details' | 'otp'>('details');
