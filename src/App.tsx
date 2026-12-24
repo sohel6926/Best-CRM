@@ -83,6 +83,51 @@ function EnforceTenDigitPhones() {
   return null;
 }
 
+function EnforceCleanNumberInputs() {
+  useEffect(() => {
+    const handleInput = (e: Event) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== 'number') return;
+
+      if (target.value === '') {
+        target.dataset.emptyNum = '1';
+        queueMicrotask(() => {
+          if (
+            document.activeElement === target &&
+            target.dataset.emptyNum === '1' &&
+            target.value === '0'
+          ) {
+            target.value = '';
+          }
+        });
+      } else {
+        delete target.dataset.emptyNum;
+        if (/^0+\d/.test(target.value)) {
+          target.value = target.value.replace(/^0+(?=\d)/, '');
+        }
+      }
+    };
+
+    const handleBlur = (e: Event) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== 'number') return;
+      delete target.dataset.emptyNum;
+      if (target.value === '') {
+        target.value = '0';
+      }
+    };
+
+    document.addEventListener('input', handleInput, true);
+    document.addEventListener('blur', handleBlur, true);
+    return () => {
+      document.removeEventListener('input', handleInput, true);
+      document.removeEventListener('blur', handleBlur, true);
+    };
+  }, []);
+
+  return null;
+}
+
 const STANDALONE_CRM_ROUTES = [
   '/catering-crm',
   '/hostel-crm',
@@ -198,6 +243,7 @@ export default function App() {
             <RbacProvider>
               <ScrollToTop />
               <EnforceTenDigitPhones />
+              <EnforceCleanNumberInputs />
               <SeoHead />
               <AppContent />
             </RbacProvider>
