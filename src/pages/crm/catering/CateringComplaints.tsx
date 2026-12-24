@@ -302,9 +302,9 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
               </div>
             </div>
 
-            <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
-              <div className="flex items-center gap-2">
-                <User className="w-3.5 h-3.5 text-purple-700" />
+            <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <User className="w-3.5 h-3.5 shrink-0 text-purple-700" />
                 <span className="font-bold text-gray-800">{ticket.clientName}</span>
                 <a
                   href={`tel:${ticket.clientPhone}`}
@@ -315,13 +315,13 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                 </a>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSelectedTicket(ticket)}
-                  className="px-2.5 py-1 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-xs"
+                  className="px-2.5 py-1 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-xs whitespace-nowrap cursor-pointer"
                 >
-                  View Log
+                  View Details
                 </button>
                 <button
                   type="button"
@@ -364,20 +364,42 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
             </div>
 
             <div className="space-y-3 text-xs text-gray-700">
-              <div>
-                <span className="font-bold text-gray-500 uppercase text-[10px]">Client Details</span>
-                <p className="font-bold text-gray-900 mt-0.5">{selectedTicket.clientName} ({selectedTicket.clientPhone})</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span className="font-bold text-gray-500 uppercase text-[10px] block">Problem Type</span>
+                  <p className="font-bold text-gray-900 mt-0.5">{selectedTicket.category}</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+                  <span className="font-bold text-gray-500 uppercase text-[10px] block">Urgency & Status</span>
+                  <p className="font-bold text-purple-800 mt-0.5">{selectedTicket.severity} • {selectedTicket.status}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <span className="font-bold text-gray-500 uppercase text-[10px]">Customer Name & Phone</span>
+                  <p className="font-bold text-gray-900 mt-0.5">{selectedTicket.clientName} ({selectedTicket.clientPhone})</p>
+                </div>
+                <div>
+                  <span className="font-bold text-gray-500 uppercase text-[10px]">Person In-Charge</span>
+                  <p className="font-bold text-gray-900 mt-0.5">{selectedTicket.assignedSupervisor || 'Floor Incharge'}</p>
+                </div>
               </div>
 
               <div>
-                <span className="font-bold text-gray-500 uppercase text-[10px]">Complaint Description</span>
+                <span className="font-bold text-gray-500 uppercase text-[10px]">Reported Date & Time</span>
+                <p className="font-semibold text-gray-700 mt-0.5">{selectedTicket.reportedDate}</p>
+              </div>
+
+              <div>
+                <span className="font-bold text-gray-500 uppercase text-[10px]">What Happened (Problem)</span>
                 <p className="mt-0.5 p-2.5 bg-gray-50 rounded-xl text-gray-800 border border-gray-100">
                   {selectedTicket.description}
                 </p>
               </div>
 
               <div>
-                <span className="font-bold text-gray-500 uppercase text-[10px]">Supervisor Resolution Action</span>
+                <span className="font-bold text-gray-500 uppercase text-[10px]">Action Taken / Fix</span>
                 <p className="mt-0.5 p-2.5 bg-purple-50 rounded-xl text-purple-900 font-medium">
                   {selectedTicket.resolutionNotes}
                 </p>
@@ -387,8 +409,18 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
             <div className="pt-2 flex justify-end gap-2">
               <button
                 type="button"
+                onClick={() => {
+                  setEditingTicket({ ...selectedTicket });
+                  setSelectedTicket(null);
+                }}
+                className="px-4 py-2 border border-purple-200 bg-purple-50 text-[#5B21B6] rounded-xl text-xs font-bold cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
                 onClick={() => setSelectedTicket(null)}
-                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold cursor-pointer"
               >
                 Close
               </button>
@@ -402,7 +434,7 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <form onSubmit={handleCreateTicket} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-extrabold text-base text-gray-900">Log New Service Ticket</h3>
+              <h3 className="font-extrabold text-base text-gray-900">Add New Complaint</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -427,7 +459,7 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Host Name</label>
+                  <label className="font-bold text-gray-700 block mb-1">Customer Name</label>
                   <input
                     type="text"
                     placeholder="e.g. M. Varma"
@@ -437,20 +469,22 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Phone</label>
+                  <label className="font-bold text-gray-700 block mb-1">Mobile Number</label>
                   <input
                     type="tel"
-                    placeholder="+91 98480 12345"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-digit mobile number"
                     value={newTicket.clientPhone}
-                    onChange={e => setNewTicket({ ...newTicket, clientPhone: e.target.value })}
+                    onChange={e => setNewTicket({ ...newTicket, clientPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Issue Category</label>
+                  <label className="font-bold text-gray-700 block mb-1">Problem Type</label>
                   <select
                     value={newTicket.category}
                     onChange={e => setNewTicket({ ...newTicket, category: e.target.value as ComplaintTicket['category'] })}
@@ -539,9 +573,9 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Client Name</label>
+                  <label className="font-bold text-gray-700 block mb-1">Customer Name</label>
                   <input
                     type="text"
                     required
@@ -551,20 +585,22 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Client Phone</label>
+                  <label className="font-bold text-gray-700 block mb-1">Mobile Number</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     required
                     value={editingTicket.clientPhone}
-                    onChange={e => setEditingTicket({ ...editingTicket, clientPhone: e.target.value })}
+                    onChange={e => setEditingTicket({ ...editingTicket, clientPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Category</label>
+                  <label className="font-bold text-gray-700 block mb-1">Problem Type</label>
                   <select
                     value={editingTicket.category}
                     onChange={e => setEditingTicket({ ...editingTicket, category: e.target.value as any })}
@@ -578,7 +614,7 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
                   </select>
                 </div>
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Severity</label>
+                  <label className="font-bold text-gray-700 block mb-1">Urgency</label>
                   <select
                     value={editingTicket.severity}
                     onChange={e => setEditingTicket({ ...editingTicket, severity: e.target.value as any })}
@@ -605,7 +641,18 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
               </div>
 
               <div>
-                <label className="font-bold text-gray-700 block mb-1">Problem Description</label>
+                <label className="font-bold text-gray-700 block mb-1">Person In-Charge</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Floor Incharge / Supervisor Name"
+                  value={editingTicket.assignedSupervisor}
+                  onChange={e => setEditingTicket({ ...editingTicket, assignedSupervisor: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">What Happened (Problem)</label>
                 <textarea
                   rows={2}
                   required
@@ -616,7 +663,7 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
               </div>
 
               <div>
-                <label className="font-bold text-gray-700 block mb-1">Supervisor Resolution Action</label>
+                <label className="font-bold text-gray-700 block mb-1">Action Taken / Fix</label>
                 <textarea
                   rows={2}
                   value={editingTicket.resolutionNotes}

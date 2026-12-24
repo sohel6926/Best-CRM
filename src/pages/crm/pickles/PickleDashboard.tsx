@@ -107,7 +107,7 @@ export const PickleDashboard: React.FC<PickleDashboardProps> = ({ onNavigate, on
           className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#64748B] text-xs font-bold">
-            <span>Monthly Pacing</span>
+            <span>Monthly Sales</span>
             <Trophy className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-black text-[#5B21B6] mt-2">₹11.80 L</div>

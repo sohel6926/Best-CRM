@@ -13,11 +13,11 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-purple-200 text-xs font-bold mb-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            Operations Command Center
+            Operations Center
           </div>
           <h1 className="text-2xl font-black">Catering Master Dashboard</h1>
           <p className="text-xs sm:text-sm text-purple-200 mt-1">
-            Real-time wedding contracts, kitchen floor production, venue dispatches, and financial revenue pacing.
+            Track wedding bookings, kitchen cooking, van deliveries, and monthly income in one place.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2 text-gray-500">
-            <span className="text-[11px] font-bold uppercase tracking-wide">Transit Dispatches</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide">Vans on Road</span>
             <Truck className="w-4 h-4 shrink-0 text-blue-600" />
           </div>
           <p className="text-2xl font-black text-blue-600 mt-1">3 Vans</p>
@@ -84,7 +84,7 @@ export const CateringDashboard: React.FC<{ onNavigate?: (tab: string) => void; o
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between gap-2 text-gray-500">
-            <span className="text-[11px] font-bold uppercase tracking-wide">Monthly Realized</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide">Monthly Income</span>
             <TrendingUp className="w-4 h-4 shrink-0 text-emerald-600" />
           </div>
           <p className="text-2xl font-black text-emerald-700 mt-1">₹18.2 Lakhs</p>

@@ -107,7 +107,7 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
           className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between text-[#64748B] text-xs font-bold">
-            <span>Monthly Pacing</span>
+            <span>Monthly Goal</span>
             <Trophy className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-2xl font-black text-[#5B21B6] mt-2">88% of Goal</div>
@@ -123,8 +123,8 @@ export const LunchDashboard: React.FC<LunchDashboardProps> = ({ onNavigate, onNo
         <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="font-extrabold text-sm text-[#1E1B4B]">Corridor Dispatch & Route Status</h3>
-              <p className="text-xs text-[#64748B]">Live delivery runsheets for Hyderabad IT corridors</p>
+              <h3 className="font-extrabold text-sm text-[#1E1B4B]">Delivery Areas & Route Status</h3>
+              <p className="text-xs text-[#64748B]">Live delivery sheets for Hyderabad IT areas</p>
             </div>
             <button
               type="button"

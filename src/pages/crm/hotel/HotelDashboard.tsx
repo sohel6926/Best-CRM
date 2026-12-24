@@ -84,7 +84,7 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Room Service Desk</span>
+            <span className="text-[11px] font-bold uppercase">Guest Requests</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
           <p className="text-2xl font-black text-amber-600 mt-1">1 In-Progress</p>
@@ -124,7 +124,7 @@ export const HotelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onNo
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div>
                 <h3 className="font-extrabold text-base text-gray-900">Today's Arrival & Departure Schedule</h3>
-                <p className="text-xs text-gray-500">Express Aadhaar digital verified check-ins and folios</p>
+                <p className="text-xs text-gray-500">Quick Aadhaar guest check-ins and room bills</p>
               </div>
               <button
                 type="button"

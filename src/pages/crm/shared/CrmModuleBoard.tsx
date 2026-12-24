@@ -283,7 +283,7 @@ export const CrmModuleBoard: React.FC<{
         </div>
         <div className="bg-white p-4 rounded-2xl border border-[#EDE9FE] shadow-2xs flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase text-gray-500">Needs Attention</span>
+            <span className="text-[10px] font-bold uppercase text-gray-500">Pending / Check</span>
             <p className="text-xl font-black text-amber-600 mt-0.5">{attentionCount}</p>
           </div>
           <Clock className="w-5 h-5 text-amber-500" />

@@ -60,7 +60,7 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Monthly Rent Khata</span>
+            <span className="text-[11px] font-bold uppercase">Monthly Rent Collected</span>
             <IndianRupee className="w-4 h-4 text-emerald-600" />
           </div>
           <p className="text-2xl font-black text-emerald-700 mt-1">₹9.60 Lakhs</p>
@@ -84,7 +84,7 @@ export const HostelDashboard: React.FC<{ onNavigate?: (tab: string) => void; onN
           className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs hover:border-purple-300 transition cursor-pointer"
         >
           <div className="flex items-center justify-between text-gray-500">
-            <span className="text-[11px] font-bold uppercase">Maintenance Tickets</span>
+            <span className="text-[11px] font-bold uppercase">Repair Requests</span>
             <Wrench className="w-4 h-4 text-blue-600" />
           </div>
           <p className="text-2xl font-black text-blue-600 mt-1">2 Open</p>
