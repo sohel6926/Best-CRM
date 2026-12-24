@@ -216,17 +216,17 @@ export function PurchaseWorkflowModal({
         <div className="flex items-start justify-between gap-4 border-b border-[#EDE9FE] pb-3">
           <div>
             <h2 className="text-lg font-extrabold text-[#1E1B4B] flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5 text-[#5B21B6]" />
-              <span>3-Way Match Purchase Workflow (PO → GRN → Bill → Pay)</span>
+              <ShoppingCart className="h-5 w-5 shrink-0 text-[#5B21B6]" />
+              <span>Purchase Steps (Order → Receive → Bill → Pay)</span>
             </h2>
-            <p className="text-xs text-[#64748B]">
-              Enforces PO vs. GRN vs. Vendor Bill matching and Segregation of Duties.
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Make sure the order, delivered items, and supplier bill match before paying.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#DDD6FE] p-1.5 text-[#64748B] hover:text-[#1E1B4B]"
+            className="rounded-xl border border-[#DDD6FE] p-1.5 text-[#64748B] hover:text-[#1E1B4B] shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -236,10 +236,10 @@ export function PurchaseWorkflowModal({
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4C1D95]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white hover:bg-[#4C1D95] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>{showCreate ? 'Close PO Form' : 'Issue New PO'}</span>
+            <span>{showCreate ? 'Close Form' : 'New Order'}</span>
           </button>
           <button
             type="button"
@@ -261,62 +261,80 @@ export function PurchaseWorkflowModal({
         {showCreate && (
           <form
             onSubmit={handleCreatePo}
-            className="rounded-2xl border border-[#EDE9FE] bg-[#FAF8FF] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
+            className="rounded-2xl border border-[#EDE9FE] bg-[#FAF8FF] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"
           >
-            <input
-              type="text"
-              required
-              value={vendor}
-              onChange={(e) => setVendor(e.target.value)}
-              placeholder="Vendor Name *"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
-            <input
-              type="text"
-              required
-              value={itemSummary}
-              onChange={(e) => setItemSummary(e.target.value)}
-              placeholder="Items Summary *"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
-            <input
-              type="text"
-              required
-              value={eventRef}
-              onChange={(e) => setEventRef(e.target.value)}
-              placeholder="Event / Overhead Ref *"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
-            <input
-              type="number"
-              min={1}
-              required
-              value={orderedQty}
-              onChange={(e) => setOrderedQty(Number(e.target.value))}
-              placeholder="Ordered Qty"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
-            <input
-              type="number"
-              min={1}
-              required
-              value={poAmount}
-              onChange={(e) => setPoAmount(Number(e.target.value))}
-              placeholder="PO Amount (₹)"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
-            <input
-              type="text"
-              value={emergencyReason}
-              onChange={(e) => setEmergencyReason(e.target.value)}
-              placeholder="Emergency Reason (optional)"
-              className="rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
-            />
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">Supplier / Shop Name *</label>
+              <input
+                type="text"
+                required
+                value={vendor}
+                onChange={(e) => setVendor(e.target.value)}
+                placeholder="e.g. Gowtham Traders"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">Items Ordered *</label>
+              <input
+                type="text"
+                required
+                value={itemSummary}
+                onChange={(e) => setItemSummary(e.target.value)}
+                placeholder="e.g. Rice 200kg, Ghee 30kg"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">For Event / Purpose *</label>
+              <input
+                type="text"
+                required
+                value={eventRef}
+                onChange={(e) => setEventRef(e.target.value)}
+                placeholder="e.g. Srikanth Wedding or Stock"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">Total Quantity Ordered *</label>
+              <input
+                type="number"
+                min={1}
+                required
+                value={orderedQty}
+                onChange={(e) => setOrderedQty(Number(e.target.value))}
+                placeholder="e.g. 50"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">Order Amount (₹) *</label>
+              <input
+                type="number"
+                min={1}
+                required
+                value={poAmount}
+                onChange={(e) => setPoAmount(Number(e.target.value))}
+                placeholder="e.g. 25000"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#1E1B4B] mb-1">Urgent / Special Note (Optional)</label>
+              <input
+                type="text"
+                value={emergencyReason}
+                onChange={(e) => setEmergencyReason(e.target.value)}
+                placeholder="Optional note"
+                className="w-full rounded-xl border border-[#DDD6FE] bg-white px-3 py-2"
+              />
+            </div>
             <button
               type="submit"
-              className="sm:col-span-3 rounded-xl bg-[#5B21B6] py-2.5 text-xs font-bold text-white hover:bg-[#4C1D95]"
+              className="sm:col-span-2 lg:col-span-3 rounded-xl bg-[#5B21B6] py-2.5 text-xs font-bold text-white hover:bg-[#4C1D95] cursor-pointer"
             >
-              Submit & Issue PO
+              Save & Create Order
             </button>
           </form>
         )}
@@ -326,11 +344,11 @@ export function PurchaseWorkflowModal({
             onSubmit={activeAction.mode === 'grn' ? handleRecordGrn : handlePostBill}
             className="rounded-2xl border border-[#DDD6FE] bg-[#FAF8FF] p-4 space-y-3 text-xs"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <strong className="text-[#1E1B4B]">
                 {activeAction.mode === 'grn'
-                  ? `Record GRN for ${activeAction.po.code} (Ordered: ${activeAction.po.orderedQty})`
-                  : `Post Vendor Bill for ${activeAction.po.code} (PO: ₹${activeAction.po.poAmount})`}
+                  ? `Check Delivered Items for ${activeAction.po.code} (Ordered: ${activeAction.po.orderedQty})`
+                  : `Enter Supplier Bill for ${activeAction.po.code} (Order: ₹${activeAction.po.poAmount})`}
               </strong>
               <button
                 type="button"
@@ -342,7 +360,7 @@ export function PurchaseWorkflowModal({
             </div>
 
             {activeAction.mode === 'grn' ? (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-bold mb-1">Delivered Qty</label>
                   <input
@@ -399,9 +417,9 @@ export function PurchaseWorkflowModal({
 
             <button
               type="submit"
-              className="rounded-xl bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white"
+              className="rounded-xl bg-[#5B21B6] px-4 py-2 text-xs font-bold text-white cursor-pointer"
             >
-              {activeAction.mode === 'grn' ? 'Confirm GRN' : 'Run 3-Way Match & Save Bill'}
+              {activeAction.mode === 'grn' ? 'Confirm Delivery' : 'Check Match & Save Bill'}
             </button>
           </form>
         )}
@@ -409,7 +427,7 @@ export function PurchaseWorkflowModal({
         <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
           {orders.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#DDD6FE] bg-[#FAF8FF] p-6 text-center text-xs text-[#64748B]">
-              No Purchase Orders in the 3-Way Match ledger yet. Issue a PO above to start.
+              No orders yet. Click &quot;New Order&quot; above to create one.
             </div>
           ) : (
             orders.map((po) => (
