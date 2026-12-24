@@ -107,6 +107,20 @@
   .crm-mobile-enhanced .flex.items-center.justify-between {
     gap: 0.5rem;
   }
+
+  /* Ensure all CRM modals and forms scroll cleanly on mobile instead of clipping */
+  .crm-mobile-enhanced .fixed.inset-0.z-50 {
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+
+  .crm-mobile-enhanced .fixed.inset-0.z-50 > form,
+  .crm-mobile-enhanced .fixed.inset-0.z-50 > div:not(.fixed):not(.h-full) {
+    max-height: 90dvh;
+    overflow-y: auto;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
 }
 
 @keyframes review-glide {

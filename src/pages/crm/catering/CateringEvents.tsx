@@ -131,6 +131,9 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
   const [venue, setVenue] = useState('');
   const [plates, setPlates] = useState<number>(500);
   const [rate, setRate] = useState<number>(600);
+  const [budget, setBudget] = useState<number>(300000);
+  const [advance, setAdvance] = useState<number>(75000);
+  const [status, setStatus] = useState<CateringEvent['status']>('Confirmed');
   const [muhurtham, setMuhurtham] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -139,6 +142,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !client) return;
+    const totalBudgetVal = Number(budget) || Number(plates) * Number(rate);
     const newEv: CateringEvent = {
       id: `CAT-2026-0${events.length + 1}`,
       eventName: name,
@@ -147,11 +151,11 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
       phone: phone || '+91 98000 00000',
       eventDate: date,
       venue: venue || 'Client Residence / Banquet',
-      meals: [{ mealName: 'Main Meal', time: '12:30 PM', plates: Number(plates), plateRate: Number(rate) }],
+      meals: [{ mealName: 'Main Meal', time: muhurtham || '12:30 PM', plates: Number(plates), plateRate: Number(rate) }],
       totalPlates: Number(plates),
-      totalBudget: Number(plates) * Number(rate),
-      advancePaid: Math.round(Number(plates) * Number(rate) * 0.25),
-      status: 'Confirmed',
+      totalBudget: totalBudgetVal,
+      advancePaid: Number(advance) || 0,
+      status,
       muhurthamTime: muhurtham,
       notes,
     };
@@ -160,6 +164,10 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
     onNotify(`Created new catering contract for ${name}!`);
     setName('');
     setClient('');
+    setPhone('');
+    setVenue('');
+    setMuhurtham('');
+    setNotes('');
   };
 
   const handleUpdateStatus = (id: string, status: CateringEvent['status']) => {
@@ -342,8 +350,8 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
 
       {/* Event Details Drawer */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs">
+          <div className="my-auto w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex justify-between items-start border-b pb-3">
               <div>
                 <span className="text-xs font-bold text-[#5B21B6]">{selectedEvent.id}</span>
@@ -399,8 +407,8 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
 
       {/* Edit Event Modal */}
       {editingEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleSaveEdit} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleSaveEdit} className="my-auto w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
                 <span className="text-[10px] font-bold text-[#5B21B6] uppercase">Edit Contract #{editingEvent.id}</span>
@@ -574,8 +582,8 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
 
       {/* Book Event Modal */}
       {addModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleCreate} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleCreate} className="my-auto w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
                 <span className="text-[10px] font-bold text-[#5B21B6] uppercase">New Contract</span>
@@ -614,6 +622,21 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
               </div>
 
               <div>
+                <label className="font-semibold text-gray-700">Status</label>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as any)}
+                  className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
+                >
+                  <option value="Inquiry">Inquiry</option>
+                  <option value="Tasting">Tasting</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Cooking">Cooking</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="font-semibold text-gray-700">Client / Family Name</label>
                 <input
                   type="text"
@@ -628,6 +651,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Phone</label>
                 <input
                   type="tel"
+                  required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
@@ -638,8 +662,20 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Event Date</label>
                 <input
                   type="date"
+                  required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-gray-700">Muhurtham / Time</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 08:45 AM (Dhanur Lagnam)"
+                  value={muhurtham}
+                  onChange={(e) => setMuhurtham(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
                 />
               </div>
@@ -648,6 +684,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Venue / Location</label>
                 <input
                   type="text"
+                  required
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
@@ -655,11 +692,16 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
               </div>
 
               <div>
-                <label className="font-semibold text-gray-700">Estimated Guests / Plates</label>
+                <label className="font-semibold text-gray-700">Total Plates</label>
                 <input
                   type="number"
+                  required
                   value={plates}
-                  onChange={(e) => setPlates(Number(e.target.value))}
+                  onChange={(e) => {
+                    const p = Number(e.target.value);
+                    setPlates(p);
+                    setBudget(Math.round(p * rate));
+                  }}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
                 />
               </div>
@@ -668,8 +710,45 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Rate per Plate (₹)</label>
                 <input
                   type="number"
+                  required
                   value={rate}
-                  onChange={(e) => setRate(Number(e.target.value))}
+                  onChange={(e) => {
+                    const r = Number(e.target.value);
+                    setRate(r);
+                    setBudget(Math.round(plates * r));
+                  }}
+                  className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-gray-700">Total Contract Budget (₹)</label>
+                <input
+                  type="number"
+                  required
+                  value={budget}
+                  onChange={(e) => setBudget(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-gray-700">Advance Paid (₹)</label>
+                <input
+                  type="number"
+                  value={advance}
+                  onChange={(e) => setAdvance(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="font-semibold text-gray-700">Special Notes & Menu Instructions</label>
+                <textarea
+                  rows={2}
+                  placeholder="Dietary notes, live counters, serving instructions..."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
                 />
               </div>
