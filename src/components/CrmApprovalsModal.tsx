@@ -6,6 +6,7 @@ import {
   Plus,
   RefreshCw,
   ShieldAlert,
+  ArrowLeft,
   Unlock,
   X,
   XCircle,
@@ -219,52 +220,56 @@ export function CrmApprovalsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#1E1B4B] to-[#5B21B6] text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-              <ClipboardCheck className="w-5 h-5 text-amber-300" />
-            </div>
-            <div>
-              <h3 className="text-base font-black">Approvals &amp; Sign-Offs</h3>
-              <p className="text-[11px] text-purple-200">
-                Request or approve discounts, emergency purchases, refunds &amp; overrides
-              </p>
-            </div>
-          </div>
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto">
+      <div className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6 shadow-2xs">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
           <div className="flex items-center gap-2">
             {activeTab === 'approvals' && (
               <button
                 type="button"
                 onClick={() => setShowCreate((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Request Approval
+                <span>{showCreate ? 'Close Form' : 'Request Approval'}</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => void fetchApprovals()}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+              className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 transition cursor-pointer"
               title="Refresh"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
+        <div className="rounded-2xl bg-gradient-to-r from-[#1E1B4B] to-[#5B21B6] text-white p-5 sm:p-6 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <ClipboardCheck className="w-5 h-5 text-amber-300" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-black">Approvals &amp; Month Locks</h2>
+            <p className="text-xs text-purple-200 mt-0.5">
+              Request or approve discounts, urgent purchases, refunds, and month locks.
+            </p>
           </div>
         </div>
 
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
         {/* Tabs */}
-        <div className="flex items-center gap-2 px-6 pt-3 border-b border-gray-200 bg-gray-50/60 shrink-0 text-xs">
+        <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 pt-3 border-b border-gray-200 bg-gray-50/60 text-xs">
           <button
             type="button"
             onClick={() => setActiveTab('approvals')}
@@ -292,7 +297,7 @@ export function CrmApprovalsModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs">
+        <div className="p-4 sm:p-6 space-y-4 text-xs">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -304,7 +309,7 @@ export function CrmApprovalsModal({
             <>
 
           {/* Summary Strip */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3">
               <span className="text-[11px] font-bold text-amber-700 uppercase">Pending</span>
               <p className="text-lg font-black text-amber-900 mt-0.5">{pendingCount}</p>
@@ -693,6 +698,7 @@ export function CrmApprovalsModal({
               </div>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

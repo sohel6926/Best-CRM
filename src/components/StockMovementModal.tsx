@@ -3,9 +3,9 @@ import {
   ArrowDownUp,
   History,
   PlusCircle,
+  ArrowLeft,
   RefreshCw,
   Upload,
-  X,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { uploadMediaFile } from '../lib/mediaUpload';
@@ -192,25 +192,31 @@ export function StockMovementModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[#DDD6FE] bg-white p-6 shadow-2xl space-y-5">
-        <div className="flex items-start justify-between gap-4 border-b border-[#EDE9FE] pb-3">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#1E1B4B] flex items-center gap-2">
-              <ArrowDownUp className="h-5 w-5 text-[#5B21B6]" />
-              <span>Stock Movements & Waste Control</span>
-            </h2>
-            <p className="text-xs text-[#64748B]">
-              Record Stock In (GRN), Kitchen Issue, or Waste with reason & audit trail.
-            </p>
-          </div>
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto">
+      <div className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6 shadow-2xs">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#DDD6FE] p-1.5 text-[#64748B] hover:text-[#1E1B4B]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back</span>
           </button>
+          <span className="text-xs font-bold text-[#5B21B6]">Stock In / Out &amp; Waste</span>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto p-4 sm:p-6">
+        <div className="rounded-2xl border border-[#DDD6FE] bg-white p-5 sm:p-6 shadow-2xs space-y-5">
+        <div className="border-b border-[#EDE9FE] pb-3">
+          <h2 className="text-lg font-extrabold text-[#1E1B4B] flex items-center gap-2">
+            <ArrowDownUp className="h-5 w-5 text-[#5B21B6]" />
+            <span>Stock Movements &amp; Waste Control</span>
+          </h2>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Record stock added, stock used in kitchen, or wasted items with reason.
+          </p>
         </div>
 
         <div className="flex gap-2">
@@ -390,6 +396,7 @@ export function StockMovementModal({
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

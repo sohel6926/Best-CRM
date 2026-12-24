@@ -98,9 +98,23 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
   } = useApp();
 
   const [statusNotification, setStatusNotification] = useState<string | null>(null);
-  const [staffModalOpen, setStaffModalOpen] = useState(false);
-  const [approvalsModalOpen, setApprovalsModalOpen] = useState(false);
-  const [ledgerModalOpen, setLedgerModalOpen] = useState(false);
+  const activeWorkspaceView = searchParams.get('view');
+  const staffModalOpen = activeWorkspaceView === 'staff';
+  const approvalsModalOpen = activeWorkspaceView === 'approvals';
+  const ledgerModalOpen = activeWorkspaceView === 'cashbook';
+
+  const setWorkspaceView = (view: 'staff' | 'approvals' | 'cashbook' | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (view) {
+      next.set('view', view);
+    } else {
+      next.delete('view');
+    }
+    setSearchParams(next);
+  };
+  const setStaffModalOpen = (open: boolean) => setWorkspaceView(open ? 'staff' : null);
+  const setApprovalsModalOpen = (open: boolean) => setWorkspaceView(open ? 'approvals' : null);
+  const setLedgerModalOpen = (open: boolean) => setWorkspaceView(open ? 'cashbook' : null);
   const [forgotModalOpen, setForgotModalOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');

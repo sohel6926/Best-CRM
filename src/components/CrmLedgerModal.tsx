@@ -5,6 +5,7 @@ import {
   BookOpen,
   Plus,
   RefreshCw,
+  ArrowLeft,
   ShieldAlert,
   X,
 } from 'lucide-react';
@@ -118,50 +119,52 @@ export function CrmLedgerModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#1E1B4B] to-[#0F766E] text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-emerald-300" />
-            </div>
-            <div>
-              <h3 className="text-base font-black">Cashbook &amp; Financial Ledger</h3>
-              <p className="text-[11px] text-teal-100">
-                All Credit &amp; Debit transactions, including 3-Way Match PO payments
-              </p>
-            </div>
-          </div>
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto">
+      <div className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6 shadow-2xs">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowCreate((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
-              New Entry
+              <span>{showCreate ? 'Close Form' : 'New Entry'}</span>
             </button>
             <button
               type="button"
               onClick={() => void fetchEntries()}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+              className="p-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 transition cursor-pointer"
               title="Refresh"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
+        <div className="rounded-2xl bg-gradient-to-r from-[#1E1B4B] to-[#0F766E] text-white p-5 sm:p-6 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <BookOpen className="w-5 h-5 text-emerald-300" />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-black">Cashbook &amp; Money Register</h2>
+            <p className="text-xs text-teal-100 mt-0.5">
+              All money received (Credit) and money paid out (Debit) in one place.
+            </p>
           </div>
         </div>
 
-        {/* Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs">
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-2xs space-y-4 text-xs">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -170,7 +173,7 @@ export function CrmLedgerModal({
           )}
 
           {/* Summary Strip */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
               <span className="text-[11px] font-bold text-emerald-700 uppercase">Total Credit</span>
               <p className="text-lg font-black text-emerald-900 mt-0.5">

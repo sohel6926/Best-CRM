@@ -12,8 +12,8 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
+  ArrowLeft,
   User,
-  X,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { getModulesForCrm } from '../data/crmModules';
@@ -215,28 +215,33 @@ export function StaffAccessManager({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B4B]/50 backdrop-blur-xs p-4">
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[24px] border border-[#DDD6FE] bg-white p-6 sm:p-8 shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-[#EDE9FE] pb-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-bold text-[#5B21B6]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Owner Access Control
-            </span>
-            <h2 className="mt-2 text-xl sm:text-2xl font-extrabold text-[#1E1B4B]">
-              Employee Credentials — {crmName}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#475569]">
-              Create Email + Password logins for your staff and choose which pages they can open.
-            </p>
-          </div>
+    <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto">
+      <div className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-white px-4 py-3 sm:px-6 shadow-2xs">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[#DDD6FE] p-2 text-[#64748B] hover:bg-[#FAF8FF] hover:text-[#1E1B4B]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3 py-1.5 text-xs font-bold text-[#5B21B6] hover:bg-[#EDE9FE] cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to {crmName}</span>
           </button>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3EEFF] px-3 py-1 text-xs font-bold text-[#5B21B6]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Staff Access</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto p-4 sm:p-6">
+        <div className="rounded-2xl border border-[#DDD6FE] bg-white p-5 sm:p-7 shadow-2xs">
+        <div className="border-b border-[#EDE9FE] pb-4">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E1B4B]">
+            Staff Logins &amp; Permissions — {crmName}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] mt-1">
+            Create Email + Password logins for your staff and choose which pages they can open.
+          </p>
         </div>
 
         {error && (
@@ -539,6 +544,7 @@ export function StaffAccessManager({
           </div>
         </div>
         )}
+        </div>
       </div>
     </div>
   );
