@@ -3,7 +3,7 @@ import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, CheckSquare, Square, AlertCircle, Plus, 
   RotateCcw, ShieldCheck, Printer, ClipboardCheck, ArrowRight,
-  Edit3, Trash2, X, Save
+  Edit3, Trash2, X, Save, Eye, ArrowLeft
 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 
@@ -36,6 +36,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
 
   const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
   const [editingVessel, setEditingVessel] = useState<VesselItem | null>(null);
+  const [viewingVesselId, setViewingVesselId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<Omit<VesselItem, 'id' | 'damagedOrMissing'>>({
@@ -104,14 +105,19 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
   };
 
   const updateReturned = (id: string, delta: number) => {
+    let feedback = '';
     setVessels(prev => 
       prev.map(it => {
         if (it.id !== id) return it;
         const newReturned = Math.min(it.dispatchedQty, Math.max(0, it.returnedQty + delta));
-        const missing = it.dispatchedQty - newReturned;
+        const missing = Math.max(0, it.dispatchedQty - newReturned);
+        if (newReturned !== it.returnedQty) {
+          feedback = `${it.name}: ${newReturned} / ${it.dispatchedQty} returned (${missing} missing)`;
+        }
         return { ...it, returnedQty: newReturned, damagedOrMissing: missing };
       })
     );
+    if (feedback) onNotify?.(feedback);
   };
 
   const totalDispatched = vessels.reduce((acc, c) => acc + c.dispatchedQty, 0);
@@ -122,6 +128,95 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
   const filtered = activeFilter === 'All' 
     ? vessels 
     : vessels.filter(v => v.type === activeFilter);
+
+  const viewingVessel = viewingVesselId ? vessels.find(v => v.id === viewingVesselId) || null : null;
+
+  if (viewingVessel && !modalMode) {
+    const lostValue = viewingVessel.damagedOrMissing * viewingVessel.unitReplacementCost;
+    return (
+      <div className="space-y-5">
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-purple-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => setViewingVesselId(null)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B21B6] hover:underline cursor-pointer mb-1.5"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Vessels List</span>
+            </button>
+            <h2 className="text-xl font-black text-gray-900">{viewingVessel.name}</h2>
+            <p className="text-xs text-gray-500 mt-0.5">{viewingVessel.type} • Tempo: {selectedTruck}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openEditModal(viewingVessel)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5B21B6] hover:bg-[#4C1D95] text-white text-xs font-bold cursor-pointer self-start sm:self-auto"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Edit Item</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">In Stock (Godown)</span>
+            <p className="text-xl font-black text-gray-900 mt-1">{viewingVessel.totalOwned}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Sent to Venue</span>
+            <p className="text-xl font-black text-purple-900 mt-1">{viewingVessel.dispatchedQty}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Returned Count</span>
+            <p className="text-xl font-black text-emerald-700 mt-1">{viewingVessel.returnedQty}</p>
+          </div>
+          <div className="bg-white rounded-xl p-4 border border-purple-100 shadow-2xs">
+            <span className="text-[11px] font-bold uppercase text-gray-500">Missing / Damaged</span>
+            <p className={`text-xl font-black mt-1 ${viewingVessel.damagedOrMissing > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+              {viewingVessel.damagedOrMissing}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-purple-100 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 text-xs">
+            <p className="text-gray-600">
+              Unit Replacement Cost: <strong className="text-gray-900">₹{viewingVessel.unitReplacementCost.toLocaleString('en-IN')} / item</strong>
+            </p>
+            <p className="text-gray-600">
+              Total Lost Value: <strong className={lostValue > 0 ? 'text-red-600' : 'text-emerald-700'}>
+                {lostValue > 0 ? `₹${lostValue.toLocaleString('en-IN')}` : '₹0 (All Returned)'}
+              </strong>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-gray-700">Update Returned:</span>
+            <button
+              type="button"
+              disabled={viewingVessel.returnedQty <= 0}
+              onClick={() => updateReturned(viewingVessel.id, -1)}
+              className="w-8 h-8 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 disabled:opacity-40 font-bold cursor-pointer"
+            >
+              -
+            </button>
+            <span className="px-3 py-1 rounded-lg bg-gray-50 border text-xs font-extrabold text-gray-900 tabular-nums">
+              {viewingVessel.returnedQty} / {viewingVessel.dispatchedQty}
+            </span>
+            <button
+              type="button"
+              disabled={viewingVessel.returnedQty >= viewingVessel.dispatchedQty}
+              onClick={() => updateReturned(viewingVessel.id, 1)}
+              className="w-8 h-8 rounded-lg bg-purple-700 text-white hover:bg-purple-800 disabled:opacity-40 font-bold cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -202,18 +297,118 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Single-Card List */}
+        <div className="lg:hidden p-4 space-y-3">
+          {filtered.map(v => (
+            <div key={v.id} className="rounded-2xl border border-purple-100 bg-purple-50/20 p-4 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block px-2 py-0.5 rounded-md bg-purple-50 text-[#5B21B6] border border-purple-100 text-[10px] font-bold mb-1">
+                    {v.type}
+                  </span>
+                  <h4 className="font-extrabold text-sm text-gray-900">{v.name}</h4>
+                </div>
+                {v.damagedOrMissing > 0 ? (
+                  <span className="shrink-0 px-2.5 py-0.5 bg-red-100 text-red-700 text-[11px] font-bold rounded-full">
+                    {v.damagedOrMissing} Missing
+                  </span>
+                ) : (
+                  <span className="shrink-0 px-2.5 py-0.5 bg-emerald-100 text-emerald-700 text-[11px] font-bold rounded-full">
+                    All Returned
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-white border border-purple-100 p-2.5 text-center text-xs">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-gray-400 block">In Stock</span>
+                  <span className="font-extrabold text-gray-800">{v.totalOwned}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Sent Out</span>
+                  <span className="font-extrabold text-purple-900">{v.dispatchedQty}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Returned</span>
+                  <span className="font-extrabold text-emerald-700">{v.returnedQty}</span>
+                </div>
+              </div>
+
+              {v.damagedOrMissing > 0 && (
+                <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-100 rounded-xl px-3 py-1.5 flex justify-between">
+                  <span>Lost Value:</span>
+                  <span>₹{(v.damagedOrMissing * v.unitReplacementCost).toLocaleString('en-IN')}</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-purple-100">
+                <div className="inline-flex items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-gray-600">Check Return:</span>
+                  <button
+                    type="button"
+                    disabled={v.returnedQty <= 0}
+                    onClick={() => updateReturned(v.id, -1)}
+                    className="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 disabled:opacity-40 font-bold cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <span className="text-xs font-extrabold text-gray-900 tabular-nums px-1">
+                    {v.returnedQty}/{v.dispatchedQty}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={v.returnedQty >= v.dispatchedQty}
+                    onClick={() => updateReturned(v.id, 1)}
+                    className="w-7 h-7 rounded-lg bg-purple-700 text-white hover:bg-purple-800 disabled:opacity-40 font-bold cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setViewingVesselId(v.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-50 text-[#5B21B6] border border-purple-200 text-[11px] font-bold cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(v)}
+                    className="p-1.5 rounded-lg text-gray-500 hover:text-purple-700 hover:bg-purple-50 cursor-pointer"
+                    title="Edit Vessel"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteId(v.id)}
+                    className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                    title="Delete Vessel"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden lg:block overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
-                <th className="py-3 px-4">Item & Specification</th>
+                <th className="py-3 px-4">Item Name</th>
                 <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4 text-center">In Godown</th>
-                <th className="py-3 px-4 text-center">Dispatched</th>
-                <th className="py-3 px-4 text-center">Returned Count</th>
-                <th className="py-3 px-4 text-center">Missing / Damaged</th>
+                <th className="py-3 px-4 text-center">In Stock</th>
+                <th className="py-3 px-4 text-center">Sent Out</th>
+                <th className="py-3 px-4 text-center">Returned</th>
+                <th className="py-3 px-4 text-center">Missing</th>
                 <th className="py-3 px-4 text-right">Lost Value</th>
-                <th className="py-3 px-4 text-center">Audit</th>
+                <th className="py-3 px-4 text-center">Check Return</th>
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
@@ -227,7 +422,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                   <td className="py-3.5 px-4 text-center font-bold text-emerald-700">{v.returnedQty}</td>
                   <td className="py-3.5 px-4 text-center">
                     {v.damagedOrMissing > 0 ? (
-                      <span className="px-2 py-0.5 bg-red-100 text-red-700 font-bold rounded-md">
+                      <span className="px-2 py-0.5 bg-red-100 text-red-700 font-bold rounded-md whitespace-nowrap">
                         {v.damagedOrMissing} missing
                       </span>
                     ) : (
@@ -238,17 +433,24 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                     {v.damagedOrMissing > 0 ? `₹${(v.damagedOrMissing * v.unitReplacementCost).toLocaleString()}` : '—'}
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <div className="inline-flex items-center gap-1">
+                    <div className="inline-flex items-center gap-1.5">
                       <button 
+                        type="button"
+                        disabled={v.returnedQty <= 0}
                         onClick={() => updateReturned(v.id, -1)}
-                        className="w-6 h-6 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold cursor-pointer"
+                        className="w-6 h-6 rounded bg-purple-50 text-purple-700 hover:bg-purple-100 disabled:opacity-40 font-bold cursor-pointer"
                         title="Reduce Returned"
                       >
                         -
                       </button>
+                      <span className="text-[11px] font-bold text-gray-700 tabular-nums min-w-[34px]">
+                        {v.returnedQty}/{v.dispatchedQty}
+                      </span>
                       <button 
+                        type="button"
+                        disabled={v.returnedQty >= v.dispatchedQty}
                         onClick={() => updateReturned(v.id, 1)}
-                        className="w-6 h-6 rounded bg-purple-700 text-white hover:bg-purple-800 font-bold cursor-pointer"
+                        className="w-6 h-6 rounded bg-purple-700 text-white hover:bg-purple-800 disabled:opacity-40 font-bold cursor-pointer"
                         title="Increase Returned"
                       >
                         +
@@ -257,6 +459,15 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewingVesselId(v.id)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-50 text-[#5B21B6] hover:bg-purple-100 border border-purple-200 text-[11px] font-bold cursor-pointer"
+                        title="View Details"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEditModal(v)}
