@@ -384,10 +384,10 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
 
       {/* Add Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <form onSubmit={handleCreatePO} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/40 p-4">
+          <form onSubmit={handleCreatePO} className="my-auto bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-extrabold text-base text-gray-900">Create Supplier Indent / PO</h3>
+              <h3 className="font-extrabold text-base text-gray-900">New Supplier Order (PO)</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -399,7 +399,7 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-gray-700 block mb-1">Vendor / Mandi Shop Name</label>
+                <label className="font-bold text-gray-700 block mb-1">Supplier / Shop Name</label>
                 <input
                   type="text"
                   required
@@ -410,7 +410,7 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Category</label>
                   <select
@@ -427,7 +427,7 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
                 </div>
 
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Estimated Amount (₹)</label>
+                  <label className="font-bold text-gray-700 block mb-1">Total Amount (₹)</label>
                   <input
                     type="number"
                     value={newPO.totalAmount}
@@ -437,11 +437,37 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Delivery Date / Time</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Tomorrow 06:00 AM"
+                    value={newPO.expectedDelivery}
+                    onChange={e => setNewPO({ ...newPO, expectedDelivery: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Payment Type</label>
+                  <select
+                    value={newPO.paymentTerms}
+                    onChange={e => setNewPO({ ...newPO, paymentTerms: e.target.value as PurchaseOrder['paymentTerms'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Credit (15 Days)">Credit (15 Days)</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="Advance 50%">Advance 50%</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="font-bold text-gray-700 block mb-1">Target Event / Function</label>
+                <label className="font-bold text-gray-700 block mb-1">For Event / Function</label>
                 <input
                   type="text"
-                  placeholder="e.g. Srikanth Wedding (1,600 Pax)"
+                  placeholder="e.g. Srikanth Wedding (1,600 Plates)"
                   value={newPO.targetEvent}
                   onChange={e => setNewPO({ ...newPO, targetEvent: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-gray-200"
@@ -473,7 +499,7 @@ export const CateringPurchases: React.FC<{ onNotify?: (msg: string) => void }> =
                 type="submit"
                 className="px-4 py-2 bg-purple-900 text-white rounded-xl text-xs font-bold hover:bg-purple-800"
               >
-                Issue PO
+                Save Order
               </button>
             </div>
           </form>
