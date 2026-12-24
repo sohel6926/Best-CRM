@@ -387,35 +387,44 @@ export const CrmModuleBoard: React.FC<{
               <button onClick={() => setShowModal(false)}><X className="w-4 h-4 text-gray-500" /></button>
             </div>
             <form onSubmit={handleSave} className="space-y-3">
-              {config.fields.map((f) => (
-                <div key={f.key}>
-                  <label className="font-bold text-gray-700">{f.label}</label>
-                  {f.type === 'select' && f.options ? (
-                    <select
-                      value={form[f.key] || ''}
-                      onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                      className="w-full mt-1 p-2 border rounded-xl"
-                    >
-                      {f.options.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type={f.type || 'text'}
-                      required={f.required !== false}
-                      value={form[f.key] ?? ''}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          [f.key]: f.type === 'number' ? Number(e.target.value) : e.target.value,
-                        })
-                      }
-                      className="w-full mt-1 p-2 border rounded-xl"
-                    />
-                  )}
-                </div>
-              ))}
+              {config.fields.map((f) => {
+                const isPhoneField = /phone|mobile/i.test(`${f.key} ${f.label}`);
+                return (
+                  <div key={f.key}>
+                    <label className="font-bold text-gray-700">{f.label}</label>
+                    {f.type === 'select' && f.options ? (
+                      <select
+                        value={form[f.key] || ''}
+                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                        className="w-full mt-1 p-2 border rounded-xl"
+                      >
+                        {f.options.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={isPhoneField ? 'tel' : f.type || 'text'}
+                        inputMode={isPhoneField ? 'numeric' : undefined}
+                        maxLength={isPhoneField ? 10 : undefined}
+                        required={f.required !== false}
+                        value={form[f.key] ?? ''}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            [f.key]: isPhoneField
+                              ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                              : f.type === 'number'
+                              ? Number(e.target.value)
+                              : e.target.value,
+                          })
+                        }
+                        className="w-full mt-1 p-2 border rounded-xl"
+                      />
+                    )}
+                  </div>
+                );
+              })}
               <div>
                 <label className="font-bold text-gray-700">Attach Photo / Document</label>
                 <label className="mt-1 flex items-center gap-2 rounded-xl border border-dashed border-[#DDD6FE] bg-[#FAF8FF] px-3 py-2 cursor-pointer text-xs font-semibold text-[#5B21B6]">

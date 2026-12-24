@@ -44,6 +44,45 @@ function ScrollToTop() {
   return null;
 }
 
+function EnforceTenDigitPhones() {
+  useEffect(() => {
+    const isPhoneInput = (el: HTMLInputElement): boolean => {
+      if (el.type === 'tel') return true;
+      if (el.type !== 'text' && el.type !== 'number') return false;
+      const placeholder = (el.placeholder || '').toLowerCase();
+      const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+      const name = (el.name || '').toLowerCase();
+      const id = (el.id || '').toLowerCase();
+      const labelText = (
+        el.closest('div')?.querySelector('label')?.textContent || ''
+      ).toLowerCase();
+      const combined = `${placeholder} ${aria} ${name} ${id} ${labelText}`;
+      if (/search|filter|email|driver|vehicle|hub|address|emergency|alt/.test(combined) && !/mobile|phone/.test(labelText)) {
+        return false;
+      }
+      if (placeholder.includes('search')) return false;
+      return /\b(phone|mobile|whatsapp)\b|10-digit/.test(combined);
+    };
+
+    const handleInput = (e: Event) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) || !isPhoneInput(target)) return;
+      const digitsOnly = target.value.replace(/\D/g, '').slice(0, 10);
+      if (target.maxLength !== 10 && target.type !== 'number') {
+        target.maxLength = 10;
+      }
+      if (target.value !== digitsOnly) {
+        target.value = digitsOnly;
+      }
+    };
+
+    document.addEventListener('input', handleInput, true);
+    return () => document.removeEventListener('input', handleInput, true);
+  }, []);
+
+  return null;
+}
+
 const STANDALONE_CRM_ROUTES = [
   '/catering-crm',
   '/hostel-crm',
@@ -158,6 +197,7 @@ export default function App() {
           <AdminProvider>
             <RbacProvider>
               <ScrollToTop />
+              <EnforceTenDigitPhones />
               <SeoHead />
               <AppContent />
             </RbacProvider>

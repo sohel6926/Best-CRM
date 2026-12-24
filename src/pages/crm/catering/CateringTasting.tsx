@@ -292,10 +292,12 @@ export const CateringTasting: React.FC<{ onNotify?: (msg: string) => void }> = (
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Phone Number</label>
                   <input
-                    type="text"
-                    placeholder="+91 98480 12345"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-digit mobile number"
                     value={newSession.phone}
-                    onChange={e => setNewSession({ ...newSession, phone: e.target.value })}
+                    onChange={e => setNewSession({ ...newSession, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>

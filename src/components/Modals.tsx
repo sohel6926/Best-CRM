@@ -278,10 +278,12 @@ function LeadModalForm({ mode, open, onClose, initialRequirement }: LeadModalFor
               <input
                 id={`${mode}-phone`}
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 required
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98765 43210"
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="10-digit mobile number"
                 className="mt-1.5 w-full rounded-xl border border-[#DDD6FE] bg-[#FAF8FF] px-3.5 py-2.5 text-sm text-[#1E1B4B] placeholder:text-[#94A3B8] focus:border-[#7C3AED] focus:bg-white focus:outline-none"
               />
             </div>

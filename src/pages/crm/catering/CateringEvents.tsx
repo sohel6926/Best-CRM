@@ -475,9 +475,12 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Phone</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   required
+                  placeholder="10-digit mobile number"
                   value={editingEvent.phone}
-                  onChange={(e) => setEditingEvent({ ...editingEvent, phone: e.target.value })}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
                 />
               </div>
@@ -651,9 +654,12 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <label className="font-semibold text-gray-700">Phone</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   required
+                  placeholder="10-digit mobile number"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                   className="mt-1 w-full rounded-xl border border-gray-200 p-2.5 text-xs text-[#1E1B4B]"
                 />
               </div>
