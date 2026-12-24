@@ -39,9 +39,13 @@ export function useSyncedCrmState<T extends object>(
         if (!active || !Array.isArray(res.records) || res.records.length === 0) return;
         const map = new Map<string, string>();
         const hydrated = res.records.map((r, idx) => {
+          const shortCode =
+            r.code && !/^c[a-z0-9]{20,}$/i.test(r.code)
+              ? r.code
+              : `#${String(idx + 1).padStart(2, '0')}`;
           const item = {
             ...(r.data as unknown as T),
-            id: r.id,
+            id: shortCode,
             status: r.status,
           };
           map.set(getRowKey(item, idx), r.id);

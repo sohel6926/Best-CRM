@@ -336,7 +336,13 @@ export const CrmModuleBoard: React.FC<{
             <tbody className="divide-y divide-[#EDE9FE]">
               {filtered.map((row) => (
                 <tr key={row.id} className="hover:bg-[#FAF8FF]/70 transition">
-                  <td className="p-3.5 font-mono font-bold text-[#5B21B6]">{row.id}</td>
+                  <td className="p-3.5 font-mono font-bold text-[#5B21B6]">
+                    {row.code && !/^c[a-z0-9]{20,}$/i.test(String(row.code))
+                      ? row.code
+                      : /^c[a-z0-9]{20,}$/i.test(String(row.id))
+                      ? `#${String(row.id).slice(-4).toUpperCase()}`
+                      : row.id}
+                  </td>
                   {config.fields.map((f, idx) => (
                     <td
                       key={f.key}

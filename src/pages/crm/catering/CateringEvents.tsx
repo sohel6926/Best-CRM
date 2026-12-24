@@ -239,15 +239,15 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
             key={ev.id}
             className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs hover:border-[#7C3AED] transition space-y-4"
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="inline-block rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6]">
-                  {ev.eventType} • {ev.id}
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <span className="inline-block max-w-full truncate rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6]">
+                  {ev.eventType} • {/^c[a-z0-9]{20,}$/i.test(ev.id) ? `#${ev.id.slice(-4).toUpperCase()}` : ev.id}
                 </span>
-                <h3 className="mt-1 text-base font-bold text-[#1E1B4B]">{ev.eventName}</h3>
+                <h3 className="mt-1 text-base font-bold text-[#1E1B4B] break-words">{ev.eventName}</h3>
                 <p className="text-xs text-[#64748B] flex items-center gap-1 mt-0.5">
                   <MapPin className="h-3 w-3 text-red-500 shrink-0" />
-                  <span>{ev.venue}</span>
+                  <span className="break-words">{ev.venue}</span>
                 </p>
               </div>
 
@@ -255,7 +255,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
               <select
                 value={ev.status}
                 onChange={(e) => handleUpdateStatus(ev.id, e.target.value as any)}
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border cursor-pointer focus:outline-none ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border cursor-pointer focus:outline-none ${
                   ev.status === 'Confirmed'
                     ? 'bg-green-50 text-green-800 border-green-200'
                     : ev.status === 'Cooking'
@@ -274,7 +274,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
             </div>
 
             {/* Date, Muhurtham & Plate Metrics */}
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#FAF8FF] p-3 text-xs border border-[#F3EEFF]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl bg-[#FAF8FF] p-3 text-xs border border-[#F3EEFF]">
               <div>
                 <span className="text-[#64748B]">Date & Time:</span>
                 <p className="font-bold text-[#1E1B4B]">{ev.eventDate}</p>
@@ -287,7 +287,7 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
                 <p className="text-[10px] text-gray-500">{ev.meals.length} Meal Session(s)</p>
               </div>
 
-              <div className="text-right">
+              <div className="sm:text-right">
                 <span className="text-[#64748B]">Contract Value:</span>
                 <p className="font-extrabold text-[#1E1B4B] tabular-nums text-sm">₹{ev.totalBudget.toLocaleString('en-IN')}</p>
                 <p className="text-[10px] text-green-700 font-semibold">Advance: ₹{ev.advancePaid.toLocaleString('en-IN')}</p>
