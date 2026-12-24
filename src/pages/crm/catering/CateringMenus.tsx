@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Utensils, Plus, Trash2, Edit3, CheckCircle, 
@@ -46,7 +47,9 @@ interface MenuPackage {
 }
 
 export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
+  const [, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'packages' | 'itemMaster' | 'customBuilder'>('packages');
+  const [showProposalModal, setShowProposalModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
@@ -405,26 +408,26 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           </div>
         </div>
 
-        <div className="flex bg-purple-50 p-1.5 rounded-xl border border-purple-100">
+        <div className="grid grid-cols-1 sm:inline-flex w-full md:w-auto gap-1.5 bg-purple-50 p-1.5 rounded-xl border border-purple-100">
           <button 
             onClick={() => setActiveTab('packages')} 
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all ${
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'packages' ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-700 hover:bg-purple-100'
             }`}
           >
-            Fixed Packages (3)
+            Fixed Packages ({packages.length})
           </button>
           <button 
             onClick={() => setActiveTab('customBuilder')} 
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all ${
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'customBuilder' ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-700 hover:bg-purple-100'
             }`}
           >
-            Interactive Quote Builder
+            Quote Builder
           </button>
           <button 
             onClick={() => setActiveTab('itemMaster')} 
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all ${
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'itemMaster' ? 'bg-purple-700 text-white shadow-sm' : 'text-purple-700 hover:bg-purple-100'
             }`}
           >
@@ -510,43 +513,42 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
           {/* Left 2 Cols: Item Selector */}
           <div className="lg:col-span-2 space-y-4">
             <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <label className="text-[11px] font-bold text-gray-500 uppercase">Event / Client Name</label>
-                    <input 
-                      type="text" 
-                      value={customClientName} 
-                      onChange={e => setCustomClientName(e.target.value)}
-                      className="text-base font-bold text-gray-900 border-b border-purple-200 focus:outline-none focus:border-purple-600 pb-0.5"
-                    />
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                <div className="sm:col-span-6">
+                  <label className="text-[11px] font-bold text-gray-500 uppercase block mb-1">Event / Client Name</label>
+                  <input 
+                    type="text" 
+                    value={customClientName} 
+                    onChange={e => setCustomClientName(e.target.value)}
+                    placeholder="e.g. Rahul & Pooja Sangeet"
+                    className="w-full px-3 py-2 text-sm font-bold text-gray-900 border border-purple-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-600"
+                  />
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="grid grid-cols-2 gap-3 sm:col-span-6">
                   <div>
-                    <label className="text-[11px] font-bold text-gray-500 uppercase block">Expected Plates</label>
+                    <label className="text-[11px] font-bold text-gray-500 uppercase block mb-1">Expected Plates</label>
                     <input 
                       type="number" 
                       value={customGuestCount} 
                       onChange={e => setCustomGuestCount(Number(e.target.value) || 0)}
-                      className="w-24 px-3 py-1.5 text-sm font-semibold border border-purple-200 rounded-lg text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600"
+                      className="w-full px-3 py-2 text-sm font-semibold border border-purple-200 rounded-xl text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold text-gray-500 uppercase block">Target Margin %</label>
+                    <label className="text-[11px] font-bold text-gray-500 uppercase block mb-1">Target Margin %</label>
                     <input 
                       type="number" 
                       value={targetMarginPercent} 
                       onChange={e => setTargetMarginPercent(Number(e.target.value) || 0)}
-                      className="w-20 px-3 py-1.5 text-sm font-semibold border border-purple-200 rounded-lg text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600"
+                      className="w-full px-3 py-2 text-sm font-semibold border border-purple-200 rounded-xl text-gray-900 focus:outline-none focus:ring-1 focus:ring-purple-600"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Category Filter Pills */}
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-purple-50">
+              <div className="flex flex-wrap gap-2 pt-3 border-t border-purple-50">
                 {['All', 'Welcome Drinks', 'Starters', 'Main Course', 'Breads & Rice', 'Desserts', 'Live Counters'].map(cat => (
                   <button
                     key={cat}
@@ -565,9 +567,11 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
 
             {/* Menu Items Grid to Select From */}
             <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm space-y-3">
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-xs font-bold text-gray-700 uppercase">Click to Add / Remove Dishes ({filteredItems.length})</span>
-                <span className="text-xs text-purple-700 font-semibold">{selectedItemIds.length} Items Selected</span>
+              <div className="flex flex-wrap justify-between items-center gap-2 pb-1">
+                <span className="text-xs font-bold text-gray-700 uppercase">Tap Dishes to Select ({filteredItems.length})</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 text-xs font-bold border border-purple-100 shrink-0 whitespace-nowrap">
+                  {selectedItemIds.length} Selected
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-1">
@@ -675,18 +679,118 @@ export const CateringMenus: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
 
               <div className="pt-2 space-y-2">
                 <button 
-                  onClick={() => onNotify?.(`Formal Proposal generated for ${customClientName} at ₹${suggestedSellingRate}/plate!`)}
-                  className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-sm"
+                  type="button"
+                  onClick={() => {
+                    if (selectedMenuItems.length === 0) {
+                      onNotify?.('Please select at least 1 dish first.');
+                      return;
+                    }
+                    setShowProposalModal(true);
+                  }}
+                  className="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" /> Generate WhatsApp & PDF Quote
                 </button>
                 <button 
-                  onClick={() => onNotify?.(`Kirana list auto-synced with Grocery Estimator for ${customGuestCount} guests`)}
-                  className="w-full py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-semibold border border-purple-200"
+                  type="button"
+                  onClick={() => {
+                    if (selectedMenuItems.length === 0) {
+                      onNotify?.('Please select at least 1 dish to transfer.');
+                      return;
+                    }
+                    try {
+                      window.localStorage.setItem(
+                        'bestcrm_kirana_transfer',
+                        JSON.stringify({
+                          clientName: customClientName,
+                          guestCount: customGuestCount,
+                          dishes: selectedMenuItems.map((d) => ({
+                            name: d.name,
+                            category: d.category,
+                            ingredients: d.ingredients || [],
+                          })),
+                          transferredAt: new Date().toISOString(),
+                        })
+                      );
+                    } catch {}
+                    onNotify?.(`Transferred ${selectedMenuItems.length} dishes for ${customGuestCount} plates to Kirana Estimator!`);
+                    setSearchParams({ tab: 'grocery' });
+                  }}
+                  className="w-full py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-semibold border border-purple-200 cursor-pointer"
                 >
                   Transfer to Kirana Estimator
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Proposal Preview & Share Modal */}
+      {showProposalModal && (
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-black/50 backdrop-blur-xs p-4">
+          <div className="my-auto bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex justify-between items-center pb-3 border-b">
+              <div>
+                <h3 className="font-extrabold text-base text-[#1E1B4B]">Proposal Quote Ready</h3>
+                <p className="text-xs text-gray-500">{customClientName} • {customGuestCount} Plates</p>
+              </div>
+              <button type="button" onClick={() => setShowProposalModal(false)} className="p-1 text-gray-400 hover:text-gray-700">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-purple-50/70 border border-purple-100 p-4 space-y-2">
+              <div className="flex justify-between font-bold text-[#1E1B4B]">
+                <span>Quote Rate / Plate:</span>
+                <span className="text-purple-700">₹{suggestedSellingRate}</span>
+              </div>
+              <div className="flex justify-between font-extrabold text-sm text-[#1E1B4B]">
+                <span>Total Proposal Value:</span>
+                <span className="text-purple-900">₹{totalContractValue.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="pt-2 border-t border-purple-100">
+                <span className="font-bold text-gray-700 block mb-1">Selected Menu ({selectedMenuItems.length} Dishes):</span>
+                <ul className="space-y-1 text-gray-700 max-h-40 overflow-y-auto">
+                  {selectedMenuItems.map((d, i) => (
+                    <li key={d.id}>• {i + 1}. {d.name} ({d.category})</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `*Catering Proposal: ${customClientName}*\nGuests: ${customGuestCount} Plates\nRate: ₹${suggestedSellingRate}/plate\nTotal Value: ₹${totalContractValue.toLocaleString('en-IN')}\n\n*Menu Included (${selectedMenuItems.length} Dishes):*\n${selectedMenuItems.map((d, i) => `${i + 1}. ${d.name}`).join('\n')}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center"
+              >
+                Send on WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  window.print();
+                  onNotify?.('Print / Save as PDF opened!');
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold cursor-pointer"
+              >
+                Print / Save PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Catering Proposal: ${customClientName}\nGuests: ${customGuestCount} Plates\nRate: ₹${suggestedSellingRate}/plate\nTotal: ₹${totalContractValue.toLocaleString('en-IN')}\nDishes: ${selectedMenuItems.map((d) => d.name).join(', ')}`;
+                  navigator.clipboard?.writeText(text).catch(() => {});
+                  onNotify?.('Proposal copied to clipboard!');
+                }}
+                className="py-2.5 px-4 rounded-xl border border-purple-200 bg-purple-50 text-purple-700 font-bold cursor-pointer"
+              >
+                Copy
+              </button>
             </div>
           </div>
         </div>
