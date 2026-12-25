@@ -16,6 +16,7 @@ interface VehicleItem {
   departureTime: string;
   status: 'Loading at Kitchen' | 'In Transit to Venue' | 'At Function Venue' | 'Returned to Depot';
   dieselFilledLiters: number;
+  loadSummary?: string;
 }
 
 export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
@@ -68,6 +69,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
     departureTime: '11:00 AM',
     status: 'Loading at Kitchen',
     dieselFilledLiters: 20,
+    loadSummary: '',
   });
 
   const openAddModal = () => {
@@ -81,21 +83,24 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
       departureTime: '11:00 AM',
       status: 'Loading at Kitchen',
       dieselFilledLiters: 20,
+      loadSummary: '',
     });
     setModalMode('add');
   };
 
   const openEditModal = (v: VehicleItem) => {
     setEditingVeh(v);
+    const digits = v.driverPhone.replace(/\D/g, '');
     setFormData({
       vehicleNumber: v.vehicleNumber,
       model: v.model,
       driverName: v.driverName,
-      driverPhone: v.driverPhone,
+      driverPhone: digits.length > 10 ? digits.slice(-10) : digits,
       assignedEvent: v.assignedEvent,
       departureTime: v.departureTime,
       status: v.status,
       dieselFilledLiters: v.dieselFilledLiters,
+      loadSummary: v.loadSummary || '',
     });
     setModalMode('edit');
   };
@@ -166,7 +171,9 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
               <span className="text-[11px] font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                 v.status === 'At Function Venue' ? 'bg-emerald-100 text-emerald-800' :
-                v.status === 'In Transit to Venue' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
+                v.status === 'In Transit to Venue' ? 'bg-blue-100 text-blue-800' :
+                v.status === 'Returned to Depot' ? 'bg-gray-100 text-gray-700' :
+                'bg-amber-100 text-amber-800'
               }`}>
                 {v.status}
               </span>
@@ -194,6 +201,12 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                 <span>Diesel:</span>
                 <span className="font-bold text-amber-600">{v.dieselFilledLiters} Liters</span>
               </div>
+              {v.loadSummary && (
+                <div className="flex items-center justify-between gap-2">
+                  <span>Load:</span>
+                  <span className="font-semibold text-[#1E1B4B] text-right">{v.loadSummary}</span>
+                </div>
+              )}
             </div>
 
             <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-1.5">
@@ -220,8 +233,8 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
 
       {/* Add / Edit Vehicle Modal */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <form onSubmit={handleFormSubmit} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
+          <form onSubmit={handleFormSubmit} className="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">
                 {modalMode === 'add' ? 'Add Delivery Vehicle' : `Edit: ${editingVeh?.vehicleNumber}`}
@@ -236,7 +249,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Vehicle Plate No</label>
                   <input
@@ -249,7 +262,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Model / Spec</label>
+                  <label className="font-bold text-gray-700 block mb-1">Vehicle Model</label>
                   <input
                     type="text"
                     required
@@ -261,7 +274,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Driver Name</label>
                   <input
@@ -277,10 +290,12 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                   <label className="font-bold text-gray-700 block mb-1">Driver Phone</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     required
-                    placeholder="+91 98854 00000"
+                    placeholder="10-digit mobile number"
                     value={formData.driverPhone}
-                    onChange={e => setFormData({ ...formData, driverPhone: e.target.value })}
+                    onChange={e => setFormData({ ...formData, driverPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
                   />
                 </div>
@@ -298,13 +313,13 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-3 items-end">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Departure</label>
+                  <label className="font-bold text-gray-700 block mb-1">Departure Time</label>
                   <input
                     type="text"
                     required
-                    placeholder="10:30 AM"
+                    placeholder="e.g. 10:30 AM"
                     value={formData.departureTime}
                     onChange={e => setFormData({ ...formData, departureTime: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
@@ -314,25 +329,38 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
                   <label className="font-bold text-gray-700 block mb-1">Diesel (Liters)</label>
                   <input
                     type="number"
+                    min="0"
                     required
                     value={formData.dieselFilledLiters}
                     onChange={e => setFormData({ ...formData, dieselFilledLiters: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
                   />
                 </div>
-                <div>
-                  <label className="font-bold text-gray-700 block mb-1">Status</label>
-                  <select
-                    value={formData.status}
-                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
-                  >
-                    <option value="Loading at Kitchen">Loading at Kitchen</option>
-                    <option value="In Transit to Venue">In Transit to Venue</option>
-                    <option value="At Function Venue">At Function Venue</option>
-                    <option value="Returned to Depot">Returned to Depot</option>
-                  </select>
-                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Current Status</label>
+                <select
+                  value={formData.status}
+                  onChange={e => setFormData({ ...formData, status: e.target.value as VehicleItem['status'] })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                >
+                  <option value="Loading at Kitchen">Loading at Kitchen</option>
+                  <option value="In Transit to Venue">In Transit to Venue</option>
+                  <option value="At Function Venue">At Function Venue</option>
+                  <option value="Returned to Depot">Returned to Depot</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Items / Load (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 18 Hot-Boxes, 6 Brass Degs"
+                  value={formData.loadSummary || ''}
+                  onChange={e => setFormData({ ...formData, loadSummary: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                />
               </div>
             </div>
 
