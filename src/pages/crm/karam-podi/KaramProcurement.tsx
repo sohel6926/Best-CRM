@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   ShoppingBag, Truck, MapPin, DollarSign, CheckCircle2, 
   Plus, Search, AlertCircle, TrendingUp, Edit3, Trash2, X
@@ -143,59 +144,72 @@ export const KaramProcurement: React.FC<{ onNotify?: (msg: string) => void }> = 
         </div>
       </div>
 
-      {/* Spices Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map(s => (
-          <div key={s.id} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-3">
-            <div className="flex justify-between items-start">
-              <div>
-                <h3 className="font-bold text-sm text-gray-900">{s.name}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{s.sourcingOrigin}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold bg-purple-50 text-[#5B21B6] px-2 py-0.5 rounded-md">
-                  {s.grade}
-                </span>
-                <button
-                  onClick={() => setEditingSpice(s)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Spice"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setDeleteSpiceId(s.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Spice"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">In Stock:</span>
-                <span className="font-extrabold text-gray-900 text-sm">{s.availableStockKg} kg</span>
-              </div>
-              <div>
-                <span className="text-gray-400 block text-[10px] uppercase font-bold">Last Rate:</span>
-                <span className="font-extrabold text-emerald-700 text-sm">₹{s.lastPurchaseRatePerKg} / kg</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              <span className="text-gray-500 text-[11px]">Vendor: <b>{s.primaryVendor}</b></span>
-              <button
-                type="button"
-                onClick={() => onNotify?.(`PO Request sent to ${s.primaryVendor} (${s.vendorPhone})!`)}
-                className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#5B21B6] hover:bg-purple-100 font-bold text-[11px]"
-              >
-                Send Mandi PO
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Spices Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Commodity &amp; Origin</th>
+              <th className="py-3 px-4">Grade</th>
+              <th className="py-3 px-4">In Stock</th>
+              <th className="py-3 px-4">Last Rate</th>
+              <th className="py-3 px-4">Vendor &amp; Phone</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.map(s => (
+              <tr key={s.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4">
+                  <p className="font-bold text-gray-900">{s.name}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{s.sourcingOrigin}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-bold bg-purple-50 text-[#5B21B6] px-2 py-0.5 rounded-md">
+                    {s.grade}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-extrabold text-gray-900">
+                  {s.availableStockKg} kg
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-extrabold text-emerald-700">
+                  ₹{s.lastPurchaseRatePerKg} / kg
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{s.primaryVendor}</p>
+                  <p className="text-[11px] text-gray-500 font-mono">{s.vendorPhone}</p>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onNotify?.(`PO Request sent to ${s.primaryVendor} (${s.vendorPhone})!`)}
+                      className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#5B21B6] hover:bg-purple-100 font-bold text-[11px] cursor-pointer"
+                    >
+                      Send PO
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingSpice(s)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Spice"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteSpiceId(s.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Spice"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

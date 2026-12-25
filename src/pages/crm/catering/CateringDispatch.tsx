@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Truck, Clock, MapPin, CheckCircle2, AlertTriangle, 
   Phone, Share2, Printer, Search, ArrowRight, Eye, ShieldCheck, Thermometer,
@@ -326,158 +327,160 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
         </div>
       </div>
 
-      {/* Dispatches List */}
-      <div className="space-y-4">
-        {filteredDispatches.map(order => (
-          <div
-            key={order.id}
-            className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs hover:border-purple-200 transition space-y-3"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
-              <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
+      {/* Dispatches Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1050px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Order &amp; Event</th>
+              <th className="py-3 px-4">Venue</th>
+              <th className="py-3 px-4">Vehicle &amp; Driver</th>
+              <th className="py-3 px-4">Timing</th>
+              <th className="py-3 px-4">Load &amp; Incharge</th>
+              <th className="py-3 px-4">Temp &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filteredDispatches.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-gray-500">
+                  No dispatch runs match your filter.
+                </td>
+              </tr>
+            ) : (
+              filteredDispatches.map(order => (
+                <tr key={order.id} className="hover:bg-purple-50/30 transition align-top">
+                  <td className="py-3.5 px-4">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
                       {order.orderNumber}
                     </span>
-                    <span className="text-xs font-bold text-gray-500">• {order.mealType}</span>
-                  </div>
-                  <select
-                    value={order.status}
-                    onChange={e => updateStatus(order.id, e.target.value as DispatchOrder['status'])}
-                    className="lg:hidden px-2.5 py-1 rounded-xl text-xs font-bold border border-gray-200 bg-white shrink-0"
-                  >
-                    <option value="Loading">Loading</option>
-                    <option value="Dispatched">Dispatched</option>
-                    <option value="Arrived">Arrived</option>
-                    <option value="Handover Done">Handover Done</option>
-                  </select>
-                </div>
-                <h3 className="text-base font-black text-gray-900">{order.eventName}</h3>
-                <p className="flex items-start gap-1.5 text-xs text-gray-600">
-                  <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
-                  <span>
-                    <span className="font-semibold text-gray-800">{order.venueName}</span>{' '}
-                    <span className="text-gray-500">({order.venueAddress})</span>
-                  </span>
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:w-auto shrink-0">
-                <div className="px-3 py-2 bg-gray-50 rounded-xl text-xs space-y-0.5 border border-gray-100">
-                  <div className="flex items-center gap-1.5 font-bold text-gray-800">
-                    <Truck className="w-3.5 h-3.5 shrink-0 text-purple-700" />
-                    <span className="truncate">{order.assignedVehicle}</span>
-                  </div>
-                  <div className="text-[11px] text-gray-500 flex items-center gap-2">
-                    <span>Driver: {order.driverName}</span>
-                    <a
-                      href={`tel:${order.driverPhone}`}
-                      className="text-purple-700 font-bold hover:underline inline-flex items-center gap-0.5 shrink-0"
+                    <p className="font-extrabold text-gray-900 mt-1">{order.eventName}</p>
+                    <p className="text-[11px] text-gray-500">{order.mealType}</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[210px]">
+                    <p className="font-bold text-gray-800 flex items-start gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
+                      <span>{order.venueName}</span>
+                    </p>
+                    {order.venueAddress && (
+                      <p className="text-[11px] text-gray-500 mt-0.5 pl-4.5">{order.venueAddress}</p>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <p className="font-bold text-gray-800 flex items-center gap-1">
+                      <Truck className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                      <span>{order.assignedVehicle}</span>
+                    </p>
+                    <p className="text-[11px] text-gray-600 mt-0.5">
+                      {order.driverName}
+                      {order.driverPhone && (
+                        <>
+                          {' • '}
+                          <a
+                            href={`tel:${order.driverPhone}`}
+                            className="text-purple-700 font-bold hover:underline inline-flex items-center gap-0.5"
+                          >
+                            <Phone className="w-3 h-3" />
+                            {order.driverPhone}
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <div className="font-bold text-purple-900 flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                      <span>{order.departureTime}</span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-0.5">ETA: {order.expectedArrivalTime}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-900">{order.totalPax} Plates</p>
+                    <p className="text-[11px] text-gray-600">
+                      {order.hotBoxesCount} Boxes • {order.degContainersCount} Degs
+                    </p>
+                    <p className="text-[11px] text-gray-500 mt-0.5">Incharge: {order.supervisorName}</p>
+                  </td>
+                  <td className="py-3.5 px-4 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleTempCheck(order.id)}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
+                        order.foodTempChecked
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                      }`}
                     >
-                      <Phone className="w-3 h-3" />
-                      Call
-                    </a>
-                  </div>
-                </div>
-
-                <div className="px-3 py-2 bg-purple-50/50 rounded-xl text-xs space-y-0.5 border border-purple-100">
-                  <div className="text-[11px] text-gray-500">Departure &amp; ETA</div>
-                  <div className="font-black text-purple-900 flex items-center gap-1 whitespace-nowrap">
-                    <Clock className="w-3.5 h-3.5 shrink-0 text-purple-600" />
-                    <span>{order.departureTime} → {order.expectedArrivalTime}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleTempCheck(order.id)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                    order.foodTempChecked
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                      : 'bg-red-50 text-red-700 border border-red-200'
-                  }`}
-                >
-                  <Thermometer className="w-3.5 h-3.5 shrink-0" />
-                  <span>{order.foodTempChecked ? 'Temp OK (>65°C)' : 'Check Food Temp'}</span>
-                </button>
-
-                <select
-                  value={order.status}
-                  onChange={e => updateStatus(order.id, e.target.value as DispatchOrder['status'])}
-                  className="hidden lg:inline-block px-2.5 py-1.5 rounded-xl text-xs font-bold border border-gray-200 bg-white cursor-pointer"
-                >
-                  <option value="Loading">Loading</option>
-                  <option value="Dispatched">Dispatched</option>
-                  <option value="Arrived">Arrived</option>
-                  <option value="Handover Done">Handover Done</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => sendWhatsAppGatePass(order)}
-                  className="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-2xs cursor-pointer whitespace-nowrap"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedDispatch(order)}
-                  className="p-1.5 border border-gray-200 hover:bg-gray-50 rounded-xl text-gray-600 cursor-pointer"
-                  title="View Full Loading Manifest"
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setEditingDispatch(order)}
-                  className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl text-[#5B21B6] cursor-pointer"
-                  title="Edit Gate Pass"
-                >
-                  <Edit3 className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDeleteDispatchId(order.id)}
-                  className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-xl text-red-600 cursor-pointer"
-                  title="Delete Gate Pass"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between text-xs text-gray-600 gap-2">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span><strong>Plates:</strong> {order.totalPax}</span>
-                <span><strong>Hot-Boxes:</strong> {order.hotBoxesCount}</span>
-                <span><strong>Degs:</strong> {order.degContainersCount}</span>
-              </div>
-              <div>
-                <span>Site Incharge: <strong className="text-gray-900">{order.supervisorName}</strong></span>
-              </div>
-            </div>
-          </div>
-        ))}
+                      <Thermometer className="w-3 h-3 shrink-0" />
+                      <span>{order.foodTempChecked ? 'Temp OK (>65°C)' : 'Check Temp'}</span>
+                    </button>
+                    <div>
+                      <select
+                        value={order.status}
+                        onChange={e => updateStatus(order.id, e.target.value as DispatchOrder['status'])}
+                        className="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-200 bg-white cursor-pointer"
+                      >
+                        <option value="Loading">Loading</option>
+                        <option value="Dispatched">Dispatched</option>
+                        <option value="Arrived">Arrived</option>
+                        <option value="Handover Done">Handover Done</option>
+                      </select>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => sendWhatsAppGatePass(order)}
+                        className="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        title="Send WhatsApp Pass"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>Pass</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDispatch(order)}
+                        className="p-1.5 border border-gray-200 hover:bg-gray-50 rounded-lg text-gray-600 cursor-pointer"
+                        title="View Full Manifest"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingDispatch(order)}
+                        className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6] cursor-pointer"
+                        title="Edit Gate Pass"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteDispatchId(order.id)}
+                        className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600 cursor-pointer"
+                        title="Delete Gate Pass"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Manifest Modal */}
       {selectedDispatch && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase text-purple-700">{selectedDispatch.orderNumber}</span>
+                <span className="text-[10px] font-bold uppercase text-purple-700">
+                  {selectedDispatch.orderNumber} • {selectedDispatch.mealType}
+                </span>
                 <h3 className="font-extrabold text-base text-gray-900">{selectedDispatch.eventName}</h3>
               </div>
               <button
@@ -485,20 +488,27 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 onClick={() => setSelectedDispatch(null)}
                 className="text-gray-400 hover:text-gray-600"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs text-gray-700">
               <div className="p-3 bg-purple-50 rounded-xl space-y-1">
                 <p><strong>Destination:</strong> {selectedDispatch.venueName}</p>
-                <p><strong>Address:</strong> {selectedDispatch.venueAddress}</p>
+                <p><strong>Address:</strong> {selectedDispatch.venueAddress || '—'}</p>
                 <p><strong>Assigned Van:</strong> {selectedDispatch.assignedVehicle}</p>
-                <p><strong>Driver:</strong> {selectedDispatch.driverName} ({selectedDispatch.driverPhone})</p>
+                <p><strong>Driver:</strong> {selectedDispatch.driverName} ({selectedDispatch.driverPhone || '—'})</p>
+                <p><strong>Departure &amp; ETA:</strong> {selectedDispatch.departureTime} → {selectedDispatch.expectedArrivalTime}</p>
+                <p><strong>Site Incharge:</strong> {selectedDispatch.supervisorName}</p>
+                <p><strong>Status:</strong> {selectedDispatch.status}</p>
               </div>
 
               <div className="border border-gray-100 p-3 rounded-xl space-y-1.5">
                 <h4 className="font-bold text-gray-900">Cargo Checklist:</h4>
+                <div className="flex justify-between">
+                  <span>Total Guest Plates (Pax):</span>
+                  <span className="font-bold">{selectedDispatch.totalPax}</span>
+                </div>
                 <div className="flex justify-between">
                   <span>Insulated Thermo Warmers:</span>
                   <span className="font-bold">{selectedDispatch.hotBoxesCount} Units</span>
@@ -509,7 +519,7 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 </div>
                 <div className="flex justify-between">
                   <span>Temperature QA Verified:</span>
-                  <span className="font-bold text-emerald-700">{selectedDispatch.foodTempChecked ? 'Yes (&gt;65°C)' : 'Pending Inspection'}</span>
+                  <span className="font-bold text-emerald-700">{selectedDispatch.foodTempChecked ? 'Yes (>65°C)' : 'Pending Inspection'}</span>
                 </div>
               </div>
             </div>
@@ -617,36 +627,48 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Driver Name & Phone</label>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Name</label>
                   <input
                     type="text"
-                    placeholder="e.g. Yadagiri Goud (+91 98480 32111)"
+                    placeholder="e.g. Yadagiri Goud"
                     value={newDispatch.driverName}
                     onChange={e => setNewDispatch({ ...newDispatch, driverName: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>
-
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Departure & ETA</label>
-                  <div className="flex gap-1.5">
-                    <input
-                      type="text"
-                      placeholder="Dep: 10:00 AM"
-                      value={newDispatch.departureTime}
-                      onChange={e => setNewDispatch({ ...newDispatch, departureTime: e.target.value })}
-                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="ETA: 11:00 AM"
-                      value={newDispatch.expectedArrivalTime}
-                      onChange={e => setNewDispatch({ ...newDispatch, expectedArrivalTime: e.target.value })}
-                      className="w-1/2 px-2 py-2 rounded-xl border border-gray-200 text-xs"
-                    />
-                  </div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Phone</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-digit mobile number"
+                    value={newDispatch.driverPhone}
+                    onChange={e => setNewDispatch({ ...newDispatch, driverPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Departure &amp; ETA</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Dep: 10:00 AM"
+                    value={newDispatch.departureTime}
+                    onChange={e => setNewDispatch({ ...newDispatch, departureTime: e.target.value })}
+                    className="w-1/2 px-3 py-2 rounded-xl border border-gray-200 text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="ETA: 11:00 AM"
+                    value={newDispatch.expectedArrivalTime}
+                    onChange={e => setNewDispatch({ ...newDispatch, expectedArrivalTime: e.target.value })}
+                    className="w-1/2 px-3 py-2 rounded-xl border border-gray-200 text-xs"
+                  />
                 </div>
               </div>
 
@@ -729,7 +751,7 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Venue Name</label>
                   <input
@@ -740,6 +762,32 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                   />
                 </div>
 
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Meal Session</label>
+                  <select
+                    value={editingDispatch.mealType}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, mealType: e.target.value as DispatchOrder['mealType'] })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  >
+                    <option value="Wedding Muhurtham Lunch">Wedding Muhurtham Lunch</option>
+                    <option value="Sangeet Dinner">Sangeet Dinner</option>
+                    <option value="Corporate Lunch">Corporate Lunch</option>
+                    <option value="Reception Dinner">Reception Dinner</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Venue Full Address</label>
+                <input
+                  type="text"
+                  value={editingDispatch.venueAddress}
+                  onChange={e => setEditingDispatch({ ...editingDispatch, venueAddress: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Status</label>
                   <select
@@ -753,9 +801,19 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                     <option value="Handover Done">Handover Done</option>
                   </select>
                 </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Total Pax Count</label>
+                  <input
+                    type="number"
+                    value={editingDispatch.totalPax}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, totalPax: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">Vehicle</label>
                   <input
@@ -767,11 +825,34 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                 </div>
 
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Driver</label>
+                  <label className="font-bold text-gray-700 block mb-1">Site Incharge</label>
+                  <input
+                    type="text"
+                    value={editingDispatch.supervisorName}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, supervisorName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Name</label>
                   <input
                     type="text"
                     value={editingDispatch.driverName}
                     onChange={e => setEditingDispatch({ ...editingDispatch, driverName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Driver Phone</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={editingDispatch.driverPhone}
+                    onChange={e => setEditingDispatch({ ...editingDispatch, driverPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>

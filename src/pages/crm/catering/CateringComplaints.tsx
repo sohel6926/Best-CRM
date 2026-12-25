@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   AlertCircle, CheckCircle2, Clock, MessageSquare, 
   Search, Plus, User, Phone, Eye, ShieldAlert, Sparkles,
@@ -241,108 +242,114 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
         </div>
       </div>
 
-      {/* Complaints List */}
-      <div className="space-y-4">
-        {filteredTickets.map(ticket => (
-          <div
-            key={ticket.id}
-            className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs hover:border-purple-200 transition"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
-                  {ticket.ticketNumber}
-                </span>
-                <span className="text-xs font-extrabold text-gray-900">{ticket.eventName}</span>
-                <span className="text-xs text-gray-400">• {ticket.reportedDate}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  ticket.severity === 'Urgent'
-                    ? 'bg-red-50 text-red-700 border border-red-200'
-                    : ticket.severity === 'Moderate'
-                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                    : 'bg-blue-50 text-blue-700 border border-blue-200'
-                }`}>
-                  {ticket.severity}
-                </span>
-
-                <select
-                  value={ticket.status}
-                  onChange={e => updateTicketStatus(ticket.id, e.target.value as ComplaintTicket['status'])}
-                  className="px-2.5 py-1 rounded-xl text-xs font-bold border border-gray-200 bg-white"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Investigating">Investigating</option>
-                  <option value="Resolved">Resolved</option>
-                  <option value="Closed">Closed</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-3 space-y-2 text-xs">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-gray-800 font-semibold leading-relaxed">
-                  "{ticket.description}"
-                </p>
-                <span className="px-2 py-0.5 bg-gray-100 rounded-md text-[10px] font-bold text-gray-600 shrink-0">
-                  {ticket.category}
-                </span>
-              </div>
-
-              <div className="p-3 bg-purple-50/50 rounded-xl space-y-1">
-                <div className="flex justify-between items-center text-purple-900 font-bold">
-                  <span>Action / Resolution Note:</span>
-                  <span className="text-[10px] font-normal text-gray-500">Incharge: {ticket.assignedSupervisor}</span>
-                </div>
-                <p className="text-purple-800 font-medium">
-                  {ticket.resolutionNotes}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <User className="w-3.5 h-3.5 shrink-0 text-purple-700" />
-                <span className="font-bold text-gray-800">{ticket.clientName}</span>
-                <a
-                  href={`tel:${ticket.clientPhone}`}
-                  className="text-purple-700 font-semibold hover:underline flex items-center gap-0.5 text-[11px]"
-                >
-                  <Phone className="w-3 h-3" />
-                  {ticket.clientPhone}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSelectedTicket(ticket)}
-                  className="px-2.5 py-1 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-xs whitespace-nowrap cursor-pointer"
-                >
-                  View Details
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingTicket(ticket)}
-                  className="p-1 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6]"
-                  title="Edit Complaint"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTicketId(ticket.id)}
-                  className="p-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600"
-                  title="Delete Complaint"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Complaints Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1000px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Ticket &amp; Event</th>
+              <th className="py-3 px-4">Category &amp; Issue</th>
+              <th className="py-3 px-4">Resolution &amp; Incharge</th>
+              <th className="py-3 px-4">Client &amp; Phone</th>
+              <th className="py-3 px-4">Severity &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filteredTickets.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-500">
+                  No complaints match your filter.
+                </td>
+              </tr>
+            ) : (
+              filteredTickets.map(ticket => (
+                <tr key={ticket.id} className="hover:bg-purple-50/30 transition align-top">
+                  <td className="py-3.5 px-4 max-w-[200px]">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
+                      {ticket.ticketNumber}
+                    </span>
+                    <p className="font-extrabold text-gray-900 mt-1">{ticket.eventName}</p>
+                    <p className="text-[11px] text-gray-400 mt-0.5">{ticket.reportedDate}</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[260px]">
+                    <span className="inline-block px-2 py-0.5 bg-gray-100 rounded-md text-[10px] font-bold text-gray-600 mb-1">
+                      {ticket.category}
+                    </span>
+                    <p className="text-gray-800 font-medium leading-relaxed">"{ticket.description}"</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[240px]">
+                    <p className="text-purple-900 font-semibold">{ticket.resolutionNotes || 'Pending action'}</p>
+                    <p className="text-[11px] text-gray-500 mt-1">Incharge: {ticket.assignedSupervisor}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-800 flex items-center gap-1">
+                      <User className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                      <span>{ticket.clientName}</span>
+                    </p>
+                    <a
+                      href={`tel:${ticket.clientPhone}`}
+                      className="text-purple-700 font-semibold hover:underline inline-flex items-center gap-0.5 text-[11px] mt-0.5"
+                    >
+                      <Phone className="w-3 h-3" />
+                      {ticket.clientPhone}
+                    </a>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap space-y-1.5">
+                    <div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        ticket.severity === 'Urgent'
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : ticket.severity === 'Moderate'
+                          ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                          : 'bg-blue-50 text-blue-700 border border-blue-200'
+                      }`}>
+                        {ticket.severity}
+                      </span>
+                    </div>
+                    <select
+                      value={ticket.status}
+                      onChange={e => updateTicketStatus(ticket.id, e.target.value as ComplaintTicket['status'])}
+                      className="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-200 bg-white cursor-pointer"
+                    >
+                      <option value="Open">Open</option>
+                      <option value="Investigating">Investigating</option>
+                      <option value="Resolved">Resolved</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTicket(ticket)}
+                        className="px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-[11px] cursor-pointer"
+                      >
+                        View
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingTicket(ticket)}
+                        className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] cursor-pointer"
+                        title="Edit Complaint"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTicketId(ticket.id)}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                        title="Delete Complaint"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Ticket Details Modal */}

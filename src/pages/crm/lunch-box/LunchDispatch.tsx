@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Truck, CheckCircle2, Clock, MapPin, Phone, 
   Share2, Printer, Search, ShieldCheck, AlertCircle, Package, Plus, Edit3, Trash2, X
@@ -258,100 +259,95 @@ export const LunchDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       </div>
 
       {/* Corridors Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {corridors.map((c) => (
-          <div key={c.id} className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
-                  {c.id} • {c.departureTime} departure
-                </span>
-                <h3 className="font-extrabold text-base text-gray-900 mt-1">{c.corridorName}</h3>
-                <p className="text-xs text-gray-500 font-medium mt-0.5">{c.keyTechHubs}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  c.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' :
-                  c.status === 'In Transit' ? 'bg-blue-100 text-blue-800' :
-                  c.status === 'Bags Sealed' ? 'bg-purple-100 text-purple-800' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {c.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingCorridor(c)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Corridor"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteCorridorId(c.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Corridor"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-gray-500 block text-[11px]">Rider:</span>
-                <span className="font-bold text-gray-800">{c.assignedRider}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Phone:</span>
-                <span className="font-semibold text-gray-700">{c.riderPhone}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Vehicle:</span>
-                <span className="font-semibold text-gray-700">{c.vehicleNumber}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Target Drop:</span>
-                <span className="font-bold text-purple-700">{c.targetDropDeadline}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              <span className="font-extrabold text-gray-900">{c.totalBoxes} Total Dabbas</span>
-              <span className="text-gray-500 font-medium">({c.vegBoxes} Veg • {c.nonVegBoxes} Non-Veg • {c.dietBoxes} Diet)</span>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => toggleSeal(c.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
-                  c.sealVerified 
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                {c.sealVerified ? 'Seal Barcode Verified' : 'Verify Bag Seal'}
-              </button>
-
-              <div className="flex items-center gap-1">
-                {(['Packing', 'Bags Sealed', 'In Transit', 'Delivered'] as const).map(st => (
-                  <button
-                    key={st}
-                    onClick={() => updateStatus(c.id, st)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
-                      c.status === st 
-                        ? 'bg-[#5B21B6] text-white' 
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1000px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Corridor &amp; Hubs</th>
+              <th className="py-3 px-4">Rider &amp; Vehicle</th>
+              <th className="py-3 px-4">Timing</th>
+              <th className="py-3 px-4">Boxes &amp; Bags</th>
+              <th className="py-3 px-4">Seal &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {corridors.map((c) => (
+              <tr key={c.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 max-w-[230px]">
+                  <span className="text-[10px] font-mono font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
+                    {c.id}
+                  </span>
+                  <p className="font-extrabold text-gray-900 mt-1">{c.corridorName}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{c.keyTechHubs}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{c.assignedRider}</p>
+                  <a href={`tel:${c.riderPhone}`} className="text-[11px] text-purple-700 font-mono hover:underline">
+                    {c.riderPhone}
+                  </a>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{c.vehicleNumber}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">Dep: {c.departureTime}</p>
+                  <p className="text-[11px] font-bold text-purple-700 mt-0.5">Drop: {c.targetDropDeadline}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-extrabold text-gray-900">{c.totalBoxes} Dabbas ({c.bagCount} Bags)</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    {c.vegBoxes} Veg • {c.nonVegBoxes} NV • {c.dietBoxes} Diet
+                  </p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap space-y-1.5">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => toggleSeal(c.id)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 transition cursor-pointer ${
+                        c.sealVerified
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      <ShieldCheck className="w-3 h-3" />
+                      {c.sealVerified ? 'Seal Verified' : 'Verify Seal'}
+                    </button>
+                  </div>
+                  <select
+                    value={c.status}
+                    onChange={(e) => updateStatus(c.id, e.target.value as CorridorDispatch['status'])}
+                    className="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-200 bg-white cursor-pointer"
                   >
-                    {st}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
+                    <option value="Packing">Packing</option>
+                    <option value="Bags Sealed">Bags Sealed</option>
+                    <option value="In Transit">In Transit</option>
+                    <option value="Delivered">Delivered</option>
+                  </select>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingCorridor(c)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Corridor"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteCorridorId(c.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Corridor"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../../../components/WhatsAppIcon';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 
 export interface CateringEvent {
   id: string;
@@ -232,120 +233,130 @@ export function CateringEvents({ onNotify }: { onNotify: (msg: string) => void }
         </div>
       </div>
 
-      {/* Events Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {filtered.map((ev) => (
-          <div
-            key={ev.id}
-            className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs hover:border-[#7C3AED] transition space-y-4"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <span className="inline-block max-w-full truncate rounded-full bg-[#EDE9FE] px-2.5 py-0.5 text-[10px] font-bold text-[#5B21B6]">
-                  {ev.eventType} • {/^c[a-z0-9]{20,}$/i.test(ev.id) ? `#${ev.id.slice(-4).toUpperCase()}` : ev.id}
-                </span>
-                <h3 className="mt-1 text-base font-bold text-[#1E1B4B] break-words">{ev.eventName}</h3>
-                <p className="text-xs text-[#64748B] flex items-center gap-1 mt-0.5">
-                  <MapPin className="h-3 w-3 text-red-500 shrink-0" />
-                  <span className="break-words">{ev.venue}</span>
-                </p>
-              </div>
-
-              {/* Status Dropdown */}
-              <select
-                value={ev.status}
-                onChange={(e) => handleUpdateStatus(ev.id, e.target.value as any)}
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase border cursor-pointer focus:outline-none ${
-                  ev.status === 'Confirmed'
-                    ? 'bg-green-50 text-green-800 border-green-200'
-                    : ev.status === 'Cooking'
-                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : ev.status === 'Completed'
-                    ? 'bg-purple-50 text-purple-800 border-purple-200'
-                    : 'bg-blue-50 text-blue-800 border-blue-200'
-                }`}
-              >
-                <option value="Inquiry">● Inquiry</option>
-                <option value="Tasting">● Tasting</option>
-                <option value="Confirmed">● Confirmed</option>
-                <option value="Cooking">● Cooking</option>
-                <option value="Completed">● Completed</option>
-              </select>
-            </div>
-
-            {/* Date, Muhurtham & Plate Metrics */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl bg-[#FAF8FF] p-3 text-xs border border-[#F3EEFF]">
-              <div>
-                <span className="text-[#64748B]">Date & Time:</span>
-                <p className="font-bold text-[#1E1B4B]">{ev.eventDate}</p>
-                {ev.muhurthamTime && <p className="text-[10px] text-[#7C3AED] font-semibold">{ev.muhurthamTime}</p>}
-              </div>
-
-              <div>
-                <span className="text-[#64748B]">Total Guests:</span>
-                <p className="font-extrabold text-[#5B21B6] tabular-nums text-sm">{ev.totalPlates.toLocaleString('en-IN')} Plates</p>
-                <p className="text-[10px] text-gray-500">{ev.meals.length} Meal Session(s)</p>
-              </div>
-
-              <div className="sm:text-right">
-                <span className="text-[#64748B]">Contract Value:</span>
-                <p className="font-extrabold text-[#1E1B4B] tabular-nums text-sm">₹{ev.totalBudget.toLocaleString('en-IN')}</p>
-                <p className="text-[10px] text-green-700 font-semibold">Advance: ₹{ev.advancePaid.toLocaleString('en-IN')}</p>
-              </div>
-            </div>
-
-            {/* Client & Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100 text-xs">
-              <span className="text-gray-600">
-                Client: <strong>{ev.clientName}</strong> ({ev.phone})
-              </span>
-
-              <div className="flex items-center gap-1.5">
-                <a
-                  href={`https://wa.me/${ev.phone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all"
-                  title="WhatsApp"
-                >
-                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
-                  <span>WhatsApp</span>
-                </a>
-
-                {/* Edit Button */}
-                <button
-                  type="button"
-                  onClick={() => setEditingEvent({ ...ev })}
-                  className="inline-flex items-center gap-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 px-2.5 py-1.5 text-xs font-bold transition cursor-pointer"
-                  title="Edit Contract"
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  <span>Edit</span>
-                </button>
-
-                {/* View Details */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(ev)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] hover:from-[#4C1D95] hover:to-[#6D28D9] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  <span>Details</span>
-                </button>
-
-                {/* Delete Button */}
-                <button
-                  type="button"
-                  onClick={() => handleDelete(ev.id, ev.eventName)}
-                  className="p-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                  title="Delete"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Events Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1050px]">
+          <thead>
+            <tr className="bg-[#FAF8FF] text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Event &amp; Type</th>
+              <th className="py-3 px-4">Date &amp; Muhurtham</th>
+              <th className="py-3 px-4">Venue</th>
+              <th className="py-3 px-4">Client &amp; Phone</th>
+              <th className="py-3 px-4">Guests &amp; Budget</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-gray-500">
+                  No events match your search or filter.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((ev) => (
+                <tr key={ev.id} className="hover:bg-[#FAF8FF]/60 transition align-top">
+                  <td className="py-3.5 px-4 max-w-[230px]">
+                    <span className="inline-block rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-bold text-[#5B21B6]">
+                      {ev.eventType} • {/^c[a-z0-9]{20,}$/i.test(ev.id) ? `#${ev.id.slice(-4).toUpperCase()}` : ev.id}
+                    </span>
+                    <p className="mt-1 font-bold text-[#1E1B4B] break-words">{ev.eventName}</p>
+                    {ev.notes && <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{ev.notes}</p>}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-[#1E1B4B]">{ev.eventDate}</p>
+                    {ev.muhurthamTime && (
+                      <p className="text-[10px] text-[#7C3AED] font-semibold mt-0.5">{ev.muhurthamTime}</p>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[200px]">
+                    <p className="text-[#475569] flex items-start gap-1">
+                      <MapPin className="h-3.5 w-3.5 text-red-500 shrink-0 mt-0.5" />
+                      <span className="break-words">{ev.venue}</span>
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-[#1E1B4B]">{ev.clientName}</p>
+                    <a href={`tel:${ev.phone}`} className="text-[11px] text-[#5B21B6] font-mono hover:underline">
+                      {ev.phone}
+                    </a>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-extrabold text-[#5B21B6] tabular-nums">
+                      {ev.totalPlates.toLocaleString('en-IN')} Plates ({ev.meals.length} Meals)
+                    </p>
+                    <p className="font-bold text-[#1E1B4B] tabular-nums">
+                      ₹{ev.totalBudget.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[10px] text-green-700 font-semibold">
+                      Advance: ₹{ev.advancePaid.toLocaleString('en-IN')}
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <select
+                      value={ev.status}
+                      onChange={(e) => handleUpdateStatus(ev.id, e.target.value as any)}
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase border cursor-pointer focus:outline-none ${
+                        ev.status === 'Confirmed'
+                          ? 'bg-green-50 text-green-800 border-green-200'
+                          : ev.status === 'Cooking'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : ev.status === 'Completed'
+                          ? 'bg-purple-50 text-purple-800 border-purple-200'
+                          : 'bg-blue-50 text-blue-800 border-blue-200'
+                      }`}
+                    >
+                      <option value="Inquiry">● Inquiry</option>
+                      <option value="Tasting">● Tasting</option>
+                      <option value="Confirmed">● Confirmed</option>
+                      <option value="Cooking">● Cooking</option>
+                      <option value="Completed">● Completed</option>
+                    </select>
+                  </td>
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <a
+                        href={`https://wa.me/${ev.phone.replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition-all"
+                        title="WhatsApp"
+                      >
+                        <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEvent(ev)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#5B21B6] hover:bg-[#4C1D95] px-2.5 py-1.5 text-[11px] font-bold text-white shadow-xs transition cursor-pointer"
+                        title="View Details"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingEvent({ ...ev })}
+                        className="p-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 transition cursor-pointer"
+                        title="Edit Contract"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(ev.id, ev.eventName)}
+                        className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Event Details Drawer */}

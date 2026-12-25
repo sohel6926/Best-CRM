@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Plane, Globe, ShieldCheck, DollarSign, CheckCircle2, 
   FileText, Plus, Share2, PackageCheck, Printer, Edit3, Trash2, X
@@ -159,65 +160,79 @@ export const KaramExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
         </div>
       </div>
 
-      {/* Orders Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {orders.map((o) => (
-          <div key={o.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {o.id} • {o.destinationCountry}
-                </span>
-                <h4 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{o.nriClientName}</h4>
-                <p className="text-xs text-gray-500 font-medium">{o.destinationCity}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  o.status === 'Delivered to Doorstep' ? 'bg-emerald-100 text-emerald-800' :
-                  o.status === 'In Flight' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
-                }`}>
-                  {o.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingOrder(o)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Order"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteOrderId(o.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Order"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
-              <span className="font-bold text-gray-700 block">Manifest:</span>
-              <p className="text-gray-600">{o.itemsOverview}</p>
-              <div className="flex justify-between items-center pt-1 border-t border-gray-200/60 text-[11px]">
-                <span className="text-gray-500">Weight: <b>{o.totalKg} kg</b></span>
-                <span className="font-mono text-purple-700 font-bold">{o.airwayBillNo}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="font-black text-emerald-700">{o.currency} {o.invoiceValue}</span>
-              <button
-                type="button"
-                onClick={() => onNotify?.(`Export declaration document generated for ${o.nriClientName}!`)}
-                className="px-2.5 py-1 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold text-[11px]"
-              >
-                Customs Pack
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Orders Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Order &amp; Country</th>
+              <th className="py-3 px-4">Client &amp; City</th>
+              <th className="py-3 px-4">Manifest &amp; AWB</th>
+              <th className="py-3 px-4">Value</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {orders.map((o) => (
+              <tr key={o.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {o.id} • {o.destinationCountry}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-extrabold text-[#1E1B4B]">{o.nriClientName}</p>
+                  <p className="text-[11px] text-gray-500">{o.destinationCity}</p>
+                </td>
+                <td className="py-3.5 px-4 max-w-[260px]">
+                  <p className="text-gray-700">{o.itemsOverview}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    <b>{o.totalKg} kg</b> • <span className="font-mono text-purple-700 font-bold">{o.airwayBillNo}</span>
+                  </p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-black text-emerald-700">
+                  {o.currency} {o.invoiceValue}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    o.status === 'Delivered to Doorstep' ? 'bg-emerald-100 text-emerald-800' :
+                    o.status === 'In Flight' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'
+                  }`}>
+                    {o.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => onNotify?.(`Export declaration document generated for ${o.nriClientName}!`)}
+                      className="px-2 py-1 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold text-[11px] cursor-pointer"
+                    >
+                      Customs Pack
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingOrder(o)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Order"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteOrderId(o.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Order"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

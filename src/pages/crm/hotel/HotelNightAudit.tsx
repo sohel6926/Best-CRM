@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Moon, TrendingUp, CheckCircle2, DollarSign, 
   BarChart3, RefreshCw, Printer, ShieldCheck, ArrowRight, Plus, Edit3, Trash2, X
@@ -137,36 +138,50 @@ export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = (
           Automated Night Audit Verification Checklist ({auditDate})
         </h3>
 
-        <div className="space-y-3">
-          {checklist.map((step) => (
-            <div key={step.id} className="p-4 rounded-xl border border-purple-100 bg-purple-50/20 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-              <div>
-                <div className="font-bold text-gray-900 text-xs">{step.title}</div>
-                <div className="text-[11px] text-gray-500">{step.desc}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg border border-emerald-200">
-                  {step.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingItem(step)}
-                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                  title="Edit Step"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteItemId(step.id)}
-                  className="p-1 text-red-500 hover:bg-red-50 rounded"
-                  title="Delete Step"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-xl border border-purple-100">
+          <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[650px]">
+            <thead>
+              <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+                <th className="py-2.5 px-3">Audit Step</th>
+                <th className="py-2.5 px-3">Verification Details</th>
+                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-purple-50 text-xs">
+              {checklist.map((step) => (
+                <tr key={step.id} className="hover:bg-purple-50/30 transition">
+                  <td className="py-3 px-3 font-bold text-gray-900">{step.title}</td>
+                  <td className="py-3 px-3 text-[11px] text-gray-600">{step.desc}</td>
+                  <td className="py-3 px-3 whitespace-nowrap">
+                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-lg border border-emerald-200">
+                      {step.status}
+                    </span>
+                  </td>
+                  <td className="py-3 px-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingItem(step)}
+                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                        title="Edit Step"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteItemId(step.id)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                        title="Delete Step"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </PaginatedTable>
         </div>
       </div>
 

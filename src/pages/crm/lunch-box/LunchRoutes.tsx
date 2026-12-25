@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Truck, MapPin, Users, Phone, CheckCircle2, 
   Send, ExternalLink, Navigation, Clock, ShieldCheck, Plus, Edit3, Trash2, X
@@ -185,77 +186,83 @@ export const LunchRoutes: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
         </div>
       </div>
 
-      {/* Routes Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {routes.map((r) => (
-          <div key={r.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {r.id} • {r.departureTime}
-                </span>
-                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{r.name}</h3>
-                <p className="text-xs text-gray-500 font-medium">{r.corridor}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  r.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
-                  r.status === 'Out for Delivery' ? 'bg-blue-100 text-blue-800' :
-                  r.status === 'Loading Bags' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
-                }`}>
-                  {r.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingRoute(r)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Route"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteRouteId(r.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Route"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-gray-500 block text-[11px]">Assigned Rider:</span>
-                <span className="font-bold text-gray-800">{r.assignedRider}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Rider Phone:</span>
-                <span className="font-semibold text-gray-700">{r.riderPhone}</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Total Boxes:</span>
-                <span className="font-bold text-[#5B21B6]">{r.boxesCount} Dabbas</span>
-              </div>
-              <div>
-                <span className="text-gray-500 block text-[11px]">Drop Stops:</span>
-                <span className="font-semibold text-gray-700">{r.stopsCount} Office Hubs</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-gray-500">Driver Bhatta: <b className="text-emerald-700 font-extrabold">₹{r.payoutBhatta}</b></span>
-              <button
-                type="button"
-                onClick={() => onNotify?.(`Route navigation link dispatched to ${r.assignedRider} (${r.riderPhone})!`)}
-                className="px-3 py-1.5 rounded-xl border border-purple-200 text-[#5B21B6] bg-purple-50 hover:bg-purple-100 font-bold flex items-center gap-1.5"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Send WhatsApp Route</span>
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Routes Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Route &amp; Corridor</th>
+              <th className="py-3 px-4">Rider &amp; Phone</th>
+              <th className="py-3 px-4">Boxes &amp; Stops</th>
+              <th className="py-3 px-4">Bhatta</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {routes.map((r) => (
+              <tr key={r.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 max-w-[230px]">
+                  <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {r.id} • {r.departureTime}
+                  </span>
+                  <p className="font-extrabold text-[#1E1B4B] mt-1">{r.name}</p>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{r.corridor}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{r.assignedRider}</p>
+                  <a href={`tel:${r.riderPhone}`} className="text-[11px] text-[#5B21B6] font-mono hover:underline">
+                    {r.riderPhone}
+                  </a>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-[#5B21B6]">{r.boxesCount} Dabbas</p>
+                  <p className="text-[11px] text-gray-600">{r.stopsCount} Office Hubs</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-extrabold text-emerald-700">
+                  ₹{r.payoutBhatta}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    r.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                    r.status === 'Out for Delivery' ? 'bg-blue-100 text-blue-800' :
+                    r.status === 'Loading Bags' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
+                  }`}>
+                    {r.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onNotify?.(`Route navigation link dispatched to ${r.assignedRider} (${r.riderPhone})!`)}
+                      className="px-2.5 py-1.5 rounded-lg border border-purple-200 text-[#5B21B6] bg-purple-50 hover:bg-purple-100 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Send className="w-3 h-3" />
+                      <span>Route</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingRoute(r)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Route"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteRouteId(r.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Route"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

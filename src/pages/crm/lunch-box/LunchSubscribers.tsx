@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Users, Search, Filter, Plus, Phone, MapPin, 
   CreditCard, Calendar, CheckCircle2, MessageSquare, ExternalLink, Edit3, Trash2, X
@@ -242,89 +243,97 @@ export const LunchSubscribers: React.FC<{ onNotify?: (msg: string) => void }> = 
         </div>
       </div>
 
-      {/* Subscribers Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((s) => (
-          <div key={s.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {s.id}
-                </span>
-                <h4 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{s.name}</h4>
-                <p className="text-xs text-gray-500 font-semibold">{s.company}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  s.status === 'Active' ? 'bg-emerald-100 text-emerald-800' :
-                  s.status === 'Paused' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
-                }`}>
-                  {s.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingSubscriber(s)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition"
-                  title="Edit Subscriber"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteSubscriberId(s.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                  title="Delete Subscriber"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
-              <div className="flex items-start gap-1.5 text-gray-600">
-                <MapPin className="h-3.5 w-3.5 text-gray-400 shrink-0 mt-0.5" />
-                <span className="text-[11px] leading-tight">{s.officeAddress}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px] pt-1 border-t border-gray-200/60">
-                <span className="text-gray-500">Plan:</span>
-                <span className="font-bold text-[#1E1B4B]">{s.plan}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px]">
-                <span className="text-gray-500">Diet / Pref:</span>
-                <span className="font-bold text-purple-700">{s.diet}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px]">
-                <span className="text-gray-500">Auto-Debit:</span>
-                <span className="font-bold text-emerald-700">{s.autoDebit}</span>
-              </div>
-              <div className="flex justify-between items-center text-[11px]">
-                <span className="text-gray-500">Next Renewal:</span>
-                <span className="font-bold text-gray-700">{s.renewalDate}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-xs font-black text-[#5B21B6]">₹{s.pricePerMonth} / mo</span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onNotify?.(`WhatsApp invoice sent to ${s.name} (${s.phone})`)}
-                  className="p-1.5 rounded-lg border border-gray-200 hover:bg-purple-50 text-[#5B21B6] transition"
-                  title="WhatsApp Invoice"
-                >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingSubscriber(s)}
-                  className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold"
-                >
-                  Edit Plan
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Subscribers Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1000px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Subscriber &amp; Phone</th>
+              <th className="py-3 px-4">Company &amp; Address</th>
+              <th className="py-3 px-4">Plan &amp; Diet</th>
+              <th className="py-3 px-4">Monthly &amp; Auto-Debit</th>
+              <th className="py-3 px-4">Renewal &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-500">
+                  No subscribers match your search or filter.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((s) => (
+                <tr key={s.id} className="hover:bg-purple-50/20 transition align-top">
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                      {s.id}
+                    </span>
+                    <p className="font-extrabold text-[#1E1B4B] mt-1">{s.name}</p>
+                    <a href={`tel:${s.phone}`} className="text-[11px] text-[#5B21B6] font-mono hover:underline">
+                      {s.phone}
+                    </a>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[230px]">
+                    <p className="font-bold text-gray-800">{s.company}</p>
+                    <p className="text-[11px] text-gray-500 flex items-start gap-1 mt-0.5">
+                      <MapPin className="h-3 w-3 text-gray-400 shrink-0 mt-0.5" />
+                      <span>{s.officeAddress}</span>
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-[#1E1B4B]">{s.plan}</p>
+                    <p className="text-[11px] font-bold text-purple-700 mt-0.5">{s.diet}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-black text-[#5B21B6]">₹{s.pricePerMonth} / mo</p>
+                    <p className="text-[11px] font-bold text-emerald-700 mt-0.5">{s.autoDebit}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap space-y-1">
+                    <div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                        s.status === 'Active' ? 'bg-emerald-100 text-emerald-800' :
+                        s.status === 'Paused' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
+                      }`}>
+                        {s.status}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-600">Renewal: {s.renewalDate}</p>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onNotify?.(`WhatsApp invoice sent to ${s.name} (${s.phone})`)}
+                        className="p-1.5 rounded-lg border border-gray-200 hover:bg-purple-50 text-[#5B21B6] transition cursor-pointer"
+                        title="WhatsApp Invoice"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingSubscriber(s)}
+                        className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-50 rounded-lg transition cursor-pointer"
+                        title="Edit Subscriber"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteSubscriberId(s.id)}
+                        className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                        title="Delete Subscriber"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

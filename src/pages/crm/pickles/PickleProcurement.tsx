@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   ShoppingBag, Truck, MapPin, DollarSign, CheckCircle2, 
   Plus, Search, AlertCircle, TrendingUp, Droplets, Edit3, Trash2, X
@@ -155,59 +156,62 @@ export const PickleProcurement: React.FC<{ onNotify?: (msg: string) => void }> =
         </button>
       </div>
 
-      {/* Procurement Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {procurements.map((p) => (
-          <div key={p.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
-                  {p.id}
-                </span>
-                <h3 className="font-bold text-gray-900 text-sm mt-1">{p.cropName}</h3>
-                <p className="text-xs text-gray-500">{p.mandiSource}</p>
-              </div>
-              <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                ₹{p.ratePerKg}/kg
-              </span>
-            </div>
-
-            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Weight:</span>
-                <span className="font-bold text-gray-900">{p.procuredWeightKg} kg</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Total Mandi Value:</span>
-                <span className="font-bold text-[#5B21B6]">₹{(p.procuredWeightKg * p.ratePerKg).toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Quality Score:</span>
-                <span className="font-semibold text-emerald-700">{p.firmnessAcidityScore}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
-              <div className="text-gray-500 text-[11px] truncate max-w-[150px]">
-                {p.vendorName}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => handleOpenEdit(p)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setDeleteItemId(p.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Procurement Table */}
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+              <th className="py-3 px-4">ID &amp; Crop</th>
+              <th className="py-3 px-4">Mandi &amp; Vendor</th>
+              <th className="py-3 px-4">Weight &amp; Rate</th>
+              <th className="py-3 px-4">Total Value</th>
+              <th className="py-3 px-4">Quality Score</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-purple-50 text-xs">
+            {procurements.map((p) => (
+              <tr key={p.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                    {p.id}
+                  </span>
+                  <p className="font-bold text-gray-900 mt-1">{p.cropName}</p>
+                </td>
+                <td className="py-3.5 px-4">
+                  <p className="font-medium text-gray-800">{p.mandiSource}</p>
+                  <p className="text-[11px] text-gray-500">{p.vendorName}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-900">{p.procuredWeightKg} kg</p>
+                  <p className="text-[11px] font-bold text-emerald-700">₹{p.ratePerKg}/kg</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-[#5B21B6]">
+                  ₹{(p.procuredWeightKg * p.ratePerKg).toLocaleString()}
+                </td>
+                <td className="py-3.5 px-4 font-semibold text-emerald-700">{p.firmnessAcidityScore}</td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(p)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteItemId(p.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add / Edit Modal */}

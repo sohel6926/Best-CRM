@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   AlertCircle, CheckCircle2, Clock, Search, 
   Plus, User, Phone, Eye, ShieldAlert, Sparkles, Building2, Edit3, Trash2, X
@@ -229,82 +230,94 @@ export const HotelComplaints: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
       </div>
 
-      {/* Tickets List */}
-      <div className="space-y-3">
-        {filteredTickets.map(tkt => (
-          <div
-            key={tkt.id}
-            className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs hover:border-purple-200 transition space-y-3"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
-                  {tkt.roomNumber}
-                </span>
-                <span className="text-xs font-extrabold text-gray-900">{tkt.guestName}</span>
-                <span className="text-xs text-gray-400">• Logged: {tkt.loggedTime}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  tkt.urgency.includes('Immediate')
-                    ? 'bg-red-50 text-red-700 border border-red-200'
-                    : 'bg-amber-50 text-amber-700 border border-amber-200'
-                }`}>
-                  {tkt.urgency}
-                </span>
-
-                <select
-                  value={tkt.status}
-                  onChange={e => updateStatus(tkt.id, e.target.value as HotelGuestTicket['status'])}
-                  className="px-2.5 py-1 rounded-xl text-xs font-bold border border-gray-200 bg-white"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Staff Dispatched">Staff Dispatched</option>
-                  <option value="Resolved">Resolved</option>
-                  <option value="Closed">Closed</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => setEditingTicket(tkt)}
-                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                  title="Edit Ticket"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTicketId(tkt.id)}
-                  className="p-1 text-red-500 hover:bg-red-50 rounded"
-                  title="Delete Ticket"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-start justify-between gap-2 text-xs">
-              <p className="text-gray-800 font-semibold leading-relaxed">
-                "{tkt.issueDetails}"
-              </p>
-              <span className="px-2 py-0.5 bg-gray-100 rounded-md text-[10px] font-bold text-gray-600 shrink-0">
-                {tkt.category}
-              </span>
-            </div>
-
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-600">
-              <div className="flex items-center gap-2">
-                <User className="w-3.5 h-3.5 text-purple-700" />
-                <span>Duty Staff: <strong className="text-gray-900">{tkt.assignedStaff}</strong></span>
-              </div>
-              <div className="flex items-center gap-1 font-semibold text-emerald-700">
-                <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{tkt.resolutionTime}</span>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Tickets Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Room &amp; Guest</th>
+              <th className="py-3 px-4">Category &amp; Issue</th>
+              <th className="py-3 px-4">Duty Staff &amp; SLA</th>
+              <th className="py-3 px-4">Urgency &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filteredTickets.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-gray-500">
+                  No tickets match your filter.
+                </td>
+              </tr>
+            ) : (
+              filteredTickets.map(tkt => (
+                <tr key={tkt.id} className="hover:bg-purple-50/30 transition align-top">
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
+                      {tkt.roomNumber}
+                    </span>
+                    <p className="font-extrabold text-gray-900 mt-1">{tkt.guestName}</p>
+                    <p className="text-[11px] text-gray-400">Logged: {tkt.loggedTime}</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[280px]">
+                    <span className="inline-block px-2 py-0.5 bg-gray-100 rounded-md text-[10px] font-bold text-gray-600 mb-1">
+                      {tkt.category}
+                    </span>
+                    <p className="text-gray-800 font-semibold leading-relaxed">"{tkt.issueDetails}"</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-900">{tkt.assignedStaff}</p>
+                    <p className="text-[11px] font-semibold text-emerald-700 mt-0.5 flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-emerald-600" />
+                      {tkt.resolutionTime}
+                    </p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap space-y-1.5">
+                    <div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        tkt.urgency.includes('Immediate')
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                      }`}>
+                        {tkt.urgency}
+                      </span>
+                    </div>
+                    <select
+                      value={tkt.status}
+                      onChange={e => updateStatus(tkt.id, e.target.value as HotelGuestTicket['status'])}
+                      className="px-2 py-1 rounded-lg text-[11px] font-bold border border-gray-200 bg-white cursor-pointer"
+                    >
+                      <option value="Open">Open</option>
+                      <option value="Staff Dispatched">Staff Dispatched</option>
+                      <option value="Resolved">Resolved</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingTicket(tkt)}
+                        className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-100 cursor-pointer"
+                        title="Edit Ticket"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTicketId(tkt.id)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg border border-red-100 cursor-pointer"
+                        title="Delete Ticket"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

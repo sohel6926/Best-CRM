@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   CreditCard, Send, QrCode, CheckCircle, Clock, 
   AlertCircle, DollarSign, Share2, Printer, Download, Sparkles,
@@ -241,65 +242,79 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         <div className="lg:col-span-2 space-y-3">
           <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm">
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3">Resident Rent Invoices</h3>
-            <div className="space-y-3">
-              {invoices.map(inv => (
-                <div 
-                  key={inv.id}
-                  onClick={() => setSelectedInvoice(inv)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                    selectedInvoice.id === inv.id 
-                      ? 'border-purple-600 bg-purple-50/40 shadow-sm' 
-                      : 'border-purple-100 bg-white hover:border-purple-200'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-purple-900">{inv.invoiceNumber}</span>
+            <div className="overflow-x-auto rounded-xl border border-purple-100">
+              <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[650px]">
+                <thead>
+                  <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+                    <th className="py-2.5 px-3">Invoice</th>
+                    <th className="py-2.5 px-3">Resident &amp; Room</th>
+                    <th className="py-2.5 px-3">Month &amp; Due</th>
+                    <th className="py-2.5 px-3">Total Payable</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-purple-50 text-xs">
+                  {invoices.map(inv => (
+                    <tr
+                      key={inv.id}
+                      onClick={() => setSelectedInvoice(inv)}
+                      className={`cursor-pointer transition ${
+                        selectedInvoice.id === inv.id ? 'bg-purple-50/60' : 'hover:bg-purple-50/30'
+                      }`}
+                    >
+                      <td className="py-3 px-3 font-mono font-bold text-purple-900 whitespace-nowrap">
+                        {inv.invoiceNumber}
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-gray-900">{inv.residentName}</p>
+                        <p className="text-[11px] text-gray-500">{inv.roomBed}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="font-semibold text-gray-800">{inv.billingMonth}</p>
+                        <p className="text-[11px] text-gray-500">Due: {inv.dueDate}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap font-bold text-purple-950">
+                        ₹{inv.totalPayable.toLocaleString()}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                          inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 
+                          inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' :
                           inv.status === 'Pending' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
                         }`}>
                           {inv.status}
                         </span>
-                      </div>
-                      <div className="text-sm font-bold text-gray-900 mt-1">{inv.residentName} ({inv.roomBed})</div>
-                      <div className="text-xs text-gray-500">{inv.billingMonth} • Due Date: {inv.dueDate}</div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="text-base font-bold text-purple-950">₹{inv.totalPayable.toLocaleString()}</div>
-                        <div className="text-[11px] text-gray-500">Rent + Mess + Power Meter</div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingInvoice(inv);
-                          }}
-                          className="p-1.5 border border-purple-200 bg-white hover:bg-purple-100 rounded-lg text-[#5B21B6]"
-                          title="Edit Bill"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDeleteInvoiceId(inv.id);
-                          }}
-                          className="p-1.5 border border-red-200 bg-white hover:bg-red-100 rounded-lg text-red-600"
-                          title="Delete Bill"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingInvoice(inv);
+                            }}
+                            className="p-1.5 border border-purple-200 bg-white hover:bg-purple-100 rounded-lg text-[#5B21B6] cursor-pointer"
+                            title="Edit Bill"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteInvoiceId(inv.id);
+                            }}
+                            className="p-1.5 border border-red-200 bg-white hover:bg-red-100 rounded-lg text-red-600 cursor-pointer"
+                            title="Delete Bill"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </PaginatedTable>
             </div>
           </div>
         </div>

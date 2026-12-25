@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Building2, Store, Phone, MapPin, DollarSign, 
   CheckCircle2, Plus, Search, Share2, ArrowRight, Edit3, Trash2, X
@@ -160,60 +161,69 @@ export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </div>
       </div>
 
-      {/* Stores Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((s) => (
-          <div key={s.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {s.id} • {s.creditTerms}
-                </span>
-                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{s.storeName}</h3>
-                <p className="text-xs text-gray-500 font-medium">{s.cityArea}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setEditingStore(s)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Store"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteStoreId(s.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Store"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Contact Person:</span>
-                <span className="font-bold text-gray-800">{s.contactPerson} ({s.phone})</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Monthly Pouches:</span>
-                <span className="font-bold text-[#5B21B6]">{s.monthlySupplyPouches} units / mo</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Outstanding Due:</span>
-                <span className={`font-black ${s.outstandingBalance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
-                  ₹{s.outstandingBalance.toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Last Payment:</span>
-                <span className="font-medium text-gray-700">{s.lastPaymentDate}</span>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Stores Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Store &amp; Area</th>
+              <th className="py-3 px-4">Contact &amp; Phone</th>
+              <th className="py-3 px-4">Credit Terms</th>
+              <th className="py-3 px-4">Monthly Pouches</th>
+              <th className="py-3 px-4">Outstanding &amp; Last Paid</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.map((s) => (
+              <tr key={s.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4">
+                  <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {s.id} • {s.storeType}
+                  </span>
+                  <p className="font-extrabold text-[#1E1B4B] mt-1">{s.storeName}</p>
+                  <p className="text-[11px] text-gray-500">{s.cityArea}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{s.contactPerson}</p>
+                  <p className="text-[11px] text-gray-600 font-mono">{s.phone}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-[#5B21B6]">
+                  {s.creditTerms}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-[#5B21B6]">
+                  {s.monthlySupplyPouches} units / mo
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className={`font-black ${s.outstandingBalance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                    ₹{s.outstandingBalance.toLocaleString('en-IN')}
+                  </p>
+                  <p className="text-[11px] text-gray-500">Last: {s.lastPaymentDate}</p>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingStore(s)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Store"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteStoreId(s.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Store"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

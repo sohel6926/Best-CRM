@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Calendar, CheckCircle2, Search, Plus, Tag, 
   Utensils, Users, DollarSign, ArrowRight, ShieldCheck, Download, Edit3, Trash2, X
@@ -191,63 +192,81 @@ export const LunchPlans: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
         />
       </div>
 
-      {/* Plans Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map((plan) => (
-          <div key={plan.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {plan.id} • {plan.duration}
-                </span>
-                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{plan.name}</h3>
-                <p className="text-xs text-gray-500 font-medium">{plan.dietType} • {plan.mealTiming}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-black text-[#5B21B6]">₹{plan.price}</span>
-                <button
-                  type="button"
-                  onClick={() => setEditingPlan(plan)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Plan"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletePlanId(plan.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Plan"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
-              <span className="font-bold text-gray-700 block text-[11px]">Included Features:</span>
-              <ul className="space-y-1">
-                {plan.features.map((f, i) => (
-                  <li key={i} className="flex items-center gap-1.5 text-gray-600">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-              <div>
-                <span className="text-gray-400 block text-[10px]">Per Meal Cost</span>
-                <span className="font-extrabold text-gray-900">₹{plan.perMealCost} / meal</span>
-              </div>
-              <div>
-                <span className="text-gray-400 block text-[10px]">Active Subscribers</span>
-                <span className="font-extrabold text-[#5B21B6]">{plan.activeSubscribers} Users</span>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Plans Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Plan &amp; Duration</th>
+              <th className="py-3 px-4">Diet &amp; Meal Timing</th>
+              <th className="py-3 px-4">Price &amp; Per Meal</th>
+              <th className="py-3 px-4">Subscribers</th>
+              <th className="py-3 px-4">Included Features</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-500">
+                  No meal plans match your search.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((plan) => (
+                <tr key={plan.id} className="hover:bg-purple-50/20 transition align-top">
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                      {plan.id} • {plan.duration}
+                    </span>
+                    <p className="font-extrabold text-[#1E1B4B] mt-1">{plan.name}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-800">{plan.dietType}</p>
+                    <p className="text-[11px] text-gray-500 mt-0.5">{plan.mealTiming}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-black text-[#5B21B6]">₹{plan.price}</p>
+                    <p className="text-[11px] text-gray-600 mt-0.5">₹{plan.perMealCost} / meal</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap font-extrabold text-[#5B21B6]">
+                    {plan.activeSubscribers} Users
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[260px]">
+                    <ul className="space-y-0.5">
+                      {plan.features.map((f, i) => (
+                        <li key={i} className="flex items-center gap-1 text-[11px] text-gray-600">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingPlan(plan)}
+                        className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                        title="Edit Plan"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletePlanId(plan.id)}
+                        className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                        title="Delete Plan"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

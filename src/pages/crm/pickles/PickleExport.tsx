@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Plane, Globe, ShieldCheck, DollarSign, CheckCircle2, 
   FileText, Plus, Share2, PackageCheck, Printer, Edit3, Trash2, X
@@ -184,53 +185,68 @@ export const PickleExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
         </div>
       </div>
 
-      {/* Consignments List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {exportBoxes.map((box) => (
-          <div key={box.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3 relative">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
-                  {box.exportInvoiceNo}
-                </span>
-                <h3 className="font-bold text-gray-900 text-sm mt-1">{box.nriCustomer}</h3>
-                <p className="text-xs text-gray-500">{box.destinationCity}, {box.destinationCountry}</p>
-              </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                box.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                box.status === 'Customs Cleared' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
-                'bg-amber-50 text-amber-700 border border-amber-200'
-              }`}>
-                {box.status}
-              </span>
-            </div>
-
-            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
-              <div className="text-gray-500 font-medium">Contents:</div>
-              <div className="font-semibold text-gray-800">{box.jarsSelected}</div>
-            </div>
-
-            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
-              <span className="font-bold text-gray-900 text-sm">{box.currency} {box.invoiceAmount}</span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => handleOpenEdit(box)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
-                  title="Edit Box"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setDeleteItemId(box.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                  title="Delete Box"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Consignments Table */}
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+              <th className="py-3 px-4">Invoice No</th>
+              <th className="py-3 px-4">NRI Customer &amp; Destination</th>
+              <th className="py-3 px-4">Contents</th>
+              <th className="py-3 px-4">Amount</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-purple-50 text-xs">
+            {exportBoxes.map((box) => (
+              <tr key={box.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                    {box.exportInvoiceNo}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-900">{box.nriCustomer}</p>
+                  <p className="text-[11px] text-gray-500">{box.destinationCity}, {box.destinationCountry}</p>
+                </td>
+                <td className="py-3.5 px-4 max-w-[260px] font-medium text-gray-800">{box.jarsSelected}</td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-gray-900">
+                  {box.currency} {box.invoiceAmount}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    box.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                    box.status === 'Customs Cleared' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                    'bg-amber-50 text-amber-700 border border-amber-200'
+                  }`}>
+                    {box.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(box)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                      title="Edit Box"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteItemId(box.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                      title="Delete Box"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Calendar as CalendarIcon, Sparkles, Moon, Sun, 
   CheckCircle2, AlertTriangle, Clock, Flame,
@@ -166,63 +167,69 @@ export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> =
         </div>
       </div>
 
-      {/* Muhurtham Dates Cards */}
-      <div className="space-y-3">
-        {dates.map((m) => (
-          <div key={m.date} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-                  <Moon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-sm text-[#1E1B4B]">{m.date}</h4>
-                  <p className="text-xs text-amber-900 font-medium">{m.tithi}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  m.demandLevel.includes('Extreme') ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {m.demandLevel}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingDate(m)}
-                  className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6]"
-                  title="Edit Muhurtham"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteDateId(m.id)}
-                  className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600"
-                  title="Delete Muhurtham"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl space-y-1.5 text-xs">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Lagnam / Muhurtham Window:</span>
-                <span className="font-extrabold text-[#5B21B6]">{m.muhurthamTime}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Booked Catering Contracts:</span>
-                <span className="font-bold text-gray-800">{m.bookedEvents} Events Confirmed</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Kitchen Slot Availability:</span>
-                <span className={`font-black ${m.availableCapacity === 0 ? 'text-red-600' : 'text-emerald-700'}`}>
-                  {m.availableCapacity === 0 ? 'Fully Booked (House Full)' : `${m.availableCapacity} Slot Available`}
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Muhurtham Dates Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-amber-50/70 text-[11px] font-extrabold text-[#1E1B4B] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Date &amp; Tithi</th>
+              <th className="py-3 px-4">Category</th>
+              <th className="py-3 px-4">Lagnam / Window</th>
+              <th className="py-3 px-4">Demand Level</th>
+              <th className="py-3 px-4">Bookings &amp; Availability</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {dates.map((m) => (
+              <tr key={m.id} className="hover:bg-amber-50/20 transition align-top">
+                <td className="py-3.5 px-4 max-w-[240px]">
+                  <p className="font-extrabold text-[#1E1B4B]">{m.date}</p>
+                  <p className="text-[11px] text-amber-900 font-medium mt-0.5">{m.tithi}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-gray-700">
+                  {m.category}
+                </td>
+                <td className="py-3.5 px-4 max-w-[200px] font-extrabold text-[#5B21B6]">
+                  {m.muhurthamTime}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    m.demandLevel.includes('Extreme') ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {m.demandLevel}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{m.bookedEvents} Events Confirmed</p>
+                  <p className={`text-[11px] font-black mt-0.5 ${m.availableCapacity === 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                    {m.availableCapacity === 0 ? 'Fully Booked (House Full)' : `${m.availableCapacity} Slot Available`}
+                  </p>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditingDate(m)}
+                      className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6] cursor-pointer"
+                      title="Edit Muhurtham"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteDateId(m.id)}
+                      className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600 cursor-pointer"
+                      title="Delete Muhurtham"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Muhurtham Modal */}

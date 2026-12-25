@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   FileText, QrCode, CreditCard, Share2, Printer, 
   CheckCircle2, Clock, Split, Building2, DollarSign, Plus, Edit3, Trash2, X
@@ -166,58 +167,72 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
               Active Guest Bills Awaiting Checkout
             </h3>
 
-            <div className="space-y-3">
-              {folios.map(f => (
-                <div 
-                  key={f.id}
-                  onClick={() => setSelectedFolio(f)}
-                  className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                    selectedFolio.id === f.id 
-                      ? 'border-[#5B21B6] bg-purple-50/40 shadow-xs ring-1 ring-[#5B21B6]' 
-                      : 'border-purple-100 bg-white hover:border-purple-200'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-xs text-[#5B21B6]">{f.folioNumber}</span>
+            <div className="overflow-x-auto rounded-xl border border-purple-100">
+              <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[650px]">
+                <thead>
+                  <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+                    <th className="py-2.5 px-3">Folio &amp; Room</th>
+                    <th className="py-2.5 px-3">Guest &amp; Corporate</th>
+                    <th className="py-2.5 px-3">Balance Pending</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-purple-50 text-xs">
+                  {folios.map(f => (
+                    <tr
+                      key={f.id}
+                      onClick={() => setSelectedFolio(f)}
+                      className={`cursor-pointer transition ${
+                        selectedFolio.id === f.id ? 'bg-purple-50/60' : 'hover:bg-purple-50/30'
+                      }`}
+                    >
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="font-mono font-bold text-[#5B21B6]">{f.folioNumber}</p>
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-900">
                           {f.roomNumber}
                         </span>
-                        <span className="text-sm font-bold text-gray-900">{f.guestName}</span>
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        Corporate: <span className="font-semibold text-gray-800">{f.corporateCompany}</span> (GSTIN: {f.corporateGstin})
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="text-base font-bold text-purple-950">
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-gray-900">{f.guestName}</p>
+                        <p className="text-[11px] text-gray-500">
+                          {f.corporateCompany || 'Direct Guest'} {f.corporateGstin ? `(${f.corporateGstin})` : ''}
+                        </p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap font-bold text-purple-950">
                         ₹{(f.roomTariffTotal + f.restaurantDiningTotal + f.laundryAndCabTotal - f.advanceDepositPaid).toLocaleString()}
-                      </div>
-                      <div className="text-[10px] text-gray-400">Balance Pending</div>
-                      <div className="flex justify-end gap-1.5 mt-2">
-                        <button
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); setEditingFolio(f); }}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                          title="Edit Folio"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => { e.stopPropagation(); setDeleteFolioId(f.id); }}
-                          className="p-1 text-red-500 hover:bg-red-50 rounded"
-                          title="Delete Folio"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          f.paymentStatus === 'Settled & Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {f.paymentStatus}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setEditingFolio(f); }}
+                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                            title="Edit Folio"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setDeleteFolioId(f.id); }}
+                            className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                            title="Delete Folio"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </PaginatedTable>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Car, Star, Heart, Phone, MapPin, 
   Calendar, CheckCircle2, Clock, Plus, Share2, Sparkles, Edit3, Trash2, X
@@ -119,54 +120,76 @@ export const HotelConcierge: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </button>
       </div>
 
-      {/* Requests List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {requests.map(req => (
-          <div key={req.id} className="bg-white rounded-2xl border border-purple-100 shadow-sm p-5 space-y-4 flex flex-col justify-between hover:border-purple-300 transition-all">
-            <div className="space-y-3">
-              <div className="flex justify-between items-start">
-                <div>
+      {/* Requests Table */}
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+              <th className="py-3 px-4">Guest &amp; Room</th>
+              <th className="py-3 px-4">Service Type</th>
+              <th className="py-3 px-4">Details</th>
+              <th className="py-3 px-4">Scheduled</th>
+              <th className="py-3 px-4">Charge</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-purple-50 text-xs">
+            {requests.map(req => (
+              <tr key={req.id} className="hover:bg-purple-50/30 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-900">{req.guestName}</p>
+                  <p className="text-[11px] text-purple-700 font-bold">{req.roomNumber}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-[#5B21B6] border border-purple-100">
                     {req.serviceType}
                   </span>
-                  <h3 className="text-base font-bold text-gray-900 mt-2">{req.guestName}</h3>
-                  <div className="text-xs text-purple-700 font-bold">{req.roomNumber}</div>
-                </div>
-
-                <div className="text-right">
-                  <div className="text-sm font-bold text-purple-950">
-                    {req.charge > 0 ? `₹${req.charge}` : 'Complimentary VIP'}
+                </td>
+                <td className="py-3.5 px-4 max-w-[260px] text-gray-700">"{req.details}"</td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-gray-800">{req.scheduledTime}</td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-purple-950">
+                  {req.charge > 0 ? `₹${req.charge}` : 'Complimentary'}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                    req.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                    'bg-blue-50 text-blue-700 border border-blue-200'
+                  }`}>
+                    {req.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onNotify?.(`Driver dispatch & WhatsApp confirmed for ${req.guestName}`)}
+                      className="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-[11px] font-bold text-[#5B21B6] cursor-pointer"
+                    >
+                      Driver Slip
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingReq(req)}
+                      className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-100 cursor-pointer"
+                      title="Edit Request"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteReqId(req.id)}
+                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg border border-red-100 cursor-pointer"
+                      title="Delete Request"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                </div>
-              </div>
-
-              <div className="p-3 bg-purple-50/40 rounded-xl border border-purple-50 text-xs text-gray-700 leading-relaxed">
-                "{req.details}"
-              </div>
-
-              <div className="text-[11px] text-gray-500 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-purple-600" />
-                <span>Scheduled: <strong>{req.scheduledTime}</strong></span>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-purple-50 flex items-center justify-between">
-              <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                req.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                'bg-blue-50 text-blue-700 border border-blue-200'
-              }`}>
-                {req.status}
-              </span>
-
-              <button 
-                onClick={() => onNotify?.(`Driver dispatch & WhatsApp confirmed for ${req.guestName}`)}
-                className="text-xs font-bold text-[#5B21B6] hover:underline"
-              >
-                Send Driver Slip
-              </button>
-            </div>
-          </div>
-        ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

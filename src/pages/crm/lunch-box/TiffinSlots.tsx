@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { Clock, Plus, Edit3, Trash2, X, Utensils } from 'lucide-react';
 
 interface TiffinSlot {
@@ -111,65 +112,77 @@ export const TiffinSlots: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {slots.map((s) => (
-          <div key={s.id} className="rounded-2xl border border-[#EDE9FE] bg-white p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Utensils className="w-4 h-4 text-[#7C3AED]" />
-                  <h3 className="font-bold text-base text-[#1E1B4B]">{s.slotName}</h3>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{s.timing} (Cutoff: {s.cutoffTime})</span>
-                </div>
-              </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                  s.status === 'Active'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : s.status === 'Cutoff Locked'
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-purple-100 text-[#5B21B6]'
-                }`}
-              >
-                {s.status}
-              </span>
-            </div>
-
-            <p className="text-xs text-gray-700 bg-[#FAF8FF] p-3 rounded-xl border border-[#EDE9FE]">
-              {s.featuredItems}
-            </p>
-
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-              <span className="font-extrabold text-[#1E1B4B]">{s.ordersCount} Tiffins Queued</span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(s);
-                    setForm(s);
-                    setShowModal(true);
-                  }}
-                  className="p-1.5 text-gray-400 hover:text-purple-600 rounded-lg"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSlots(slots.filter((x) => x.id !== s.id));
-                    onNotify?.(`Removed ${s.slotName}`);
-                  }}
-                  className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="bg-white rounded-2xl border border-[#EDE9FE] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[850px]">
+          <thead>
+            <tr className="bg-[#FAF8FF] text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#EDE9FE]">
+              <th className="py-3 px-4">Slot Name</th>
+              <th className="py-3 px-4">Timing &amp; Cutoff</th>
+              <th className="py-3 px-4">Featured Items</th>
+              <th className="py-3 px-4">Orders Queued</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#EDE9FE]/60 text-xs">
+            {slots.map((s) => (
+              <tr key={s.id} className="hover:bg-[#FAF8FF]/60 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-[#1E1B4B]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Utensils className="w-3.5 h-3.5 text-[#7C3AED]" />
+                    {s.slotName}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-semibold text-gray-800">{s.timing}</p>
+                  <p className="text-[11px] text-gray-500">Cutoff: {s.cutoffTime}</p>
+                </td>
+                <td className="py-3.5 px-4 max-w-[280px] text-gray-700">{s.featuredItems}</td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-extrabold text-[#1E1B4B]">
+                  {s.ordersCount} Tiffins
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                      s.status === 'Active'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : s.status === 'Cutoff Locked'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-purple-100 text-[#5B21B6]'
+                    }`}
+                  >
+                    {s.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(s);
+                        setForm(s);
+                        setShowModal(true);
+                      }}
+                      className="p-1.5 text-gray-500 hover:text-purple-600 rounded-lg cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSlots(slots.filter((x) => x.id !== s.id));
+                        onNotify?.(`Removed ${s.slotName}`);
+                      }}
+                      className="p-1.5 text-gray-500 hover:text-rose-600 rounded-lg cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {showModal && (

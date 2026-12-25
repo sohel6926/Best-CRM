@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Truck, Printer, Share2, Search, CheckCircle2, 
   MapPin, Clock, AlertTriangle, ShieldCheck, Plus, Edit3, Trash2, X
@@ -155,61 +156,71 @@ export const PickleShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({
         </button>
       </div>
 
-      {/* Grid of Shipments */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {shipments.map((shp) => (
-          <div key={shp.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
-                  {shp.awbNumber}
-                </span>
-                <h3 className="font-bold text-gray-900 text-sm mt-1">{shp.customerName}</h3>
-                <p className="text-xs text-gray-500">{shp.destinationCity}</p>
-              </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                shp.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                shp.status === 'Out for Delivery' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
-                'bg-blue-50 text-blue-700 border border-blue-200'
-              }`}>
-                {shp.status}
-              </span>
-            </div>
-
-            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
-              <div className="flex justify-between">
-                <span className="text-gray-500">Courier Partner:</span>
-                <span className="font-medium text-gray-800">{shp.courierPartner}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Jars & Weight:</span>
-                <span className="font-bold text-gray-900">{shp.jarsCount} Jars • {shp.parcelWeightKg} kg</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-500">Breakage Cover:</span>
-                <span className="font-semibold text-emerald-700">{shp.glassBreakageInsurance ? 'Protected' : 'Standard'}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
-              <span className="text-gray-400 text-[11px]">{shp.dispatchDate}</span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => handleOpenEdit(shp)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setDeleteItemId(shp.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Shipments Table */}
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+              <th className="py-3 px-4">AWB &amp; Date</th>
+              <th className="py-3 px-4">Customer &amp; City</th>
+              <th className="py-3 px-4">Courier Partner</th>
+              <th className="py-3 px-4">Jars &amp; Weight</th>
+              <th className="py-3 px-4">Breakage Cover</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-purple-50 text-xs">
+            {shipments.map((shp) => (
+              <tr key={shp.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                    {shp.awbNumber}
+                  </span>
+                  <p className="text-[11px] text-gray-400 mt-1">{shp.dispatchDate}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-900">{shp.customerName}</p>
+                  <p className="text-[11px] text-gray-500">{shp.destinationCity}</p>
+                </td>
+                <td className="py-3.5 px-4 font-medium text-gray-800">{shp.courierPartner}</td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-bold text-gray-900">
+                  {shp.jarsCount} Jars • {shp.parcelWeightKg} kg
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-emerald-700">
+                  {shp.glassBreakageInsurance ? 'Protected' : 'Standard'}
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    shp.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                    shp.status === 'Out for Delivery' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                    'bg-blue-50 text-blue-700 border border-blue-200'
+                  }`}>
+                    {shp.status}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEdit(shp)}
+                      className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteItemId(shp.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add / Edit Modal */}

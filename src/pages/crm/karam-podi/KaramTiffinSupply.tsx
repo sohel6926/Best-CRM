@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Coffee, Calendar, CheckCircle2, Clock, 
   Plus, Printer, DollarSign, ArrowRight, Share2, Edit3, Trash2, X
@@ -151,68 +152,71 @@ export const KaramTiffinSupply: React.FC<{ onNotify?: (msg: string) => void }> =
         </div>
       </div>
 
-      {/* Contracts Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {contracts.map((c) => (
-          <div key={c.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {c.id} • {c.deliveryDays}
-                </span>
-                <h3 className="font-extrabold text-base text-[#1E1B4B] mt-1">{c.hotelName}</h3>
-                <p className="text-xs text-gray-500 font-medium">{c.location}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setEditingContract(c)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Contract"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteContractId(c.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Contract"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1.5 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Contact:</span>
-                <span className="font-bold text-gray-800">{c.contactPerson} ({c.phone})</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Podi Blend:</span>
-                <span className="font-bold text-purple-700">{c.weeklyPodiType}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Weekly Volume:</span>
-                <span className="font-bold text-gray-900">{c.weeklyQuantityKg} kg / week</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-500">Rate / Kg:</span>
-                <span className="font-bold text-emerald-700">₹{c.ratePerKg}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <div>
-                <span className="text-gray-400 block text-[10px]">Monthly Billing</span>
-                <span className="font-black text-emerald-700 text-sm">₹{c.monthlyBilling.toLocaleString('en-IN')}</span>
-              </div>
-              <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-[#5B21B6] font-bold text-[11px]">
-                {c.paymentCycle}
-              </span>
-            </div>
-          </div>
-        ))}
+      {/* Contracts Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Hotel &amp; Location</th>
+              <th className="py-3 px-4">Contact &amp; Phone</th>
+              <th className="py-3 px-4">Podi Blend &amp; Delivery</th>
+              <th className="py-3 px-4">Volume &amp; Rate</th>
+              <th className="py-3 px-4">Monthly Billing</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {contracts.map((c) => (
+              <tr key={c.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4">
+                  <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {c.id}
+                  </span>
+                  <p className="font-extrabold text-[#1E1B4B] mt-1">{c.hotelName}</p>
+                  <p className="text-[11px] text-gray-500">{c.location}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-800">{c.contactPerson}</p>
+                  <p className="text-[11px] text-gray-600 font-mono">{c.phone}</p>
+                </td>
+                <td className="py-3.5 px-4">
+                  <p className="font-bold text-purple-700">{c.weeklyPodiType}</p>
+                  <p className="text-[11px] text-gray-500">{c.deliveryDays}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-bold text-gray-900">{c.weeklyQuantityKg} kg / week</p>
+                  <p className="text-[11px] font-bold text-emerald-700">₹{c.ratePerKg} / kg</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <p className="font-black text-emerald-700">₹{c.monthlyBilling.toLocaleString('en-IN')}</p>
+                  <span className="inline-block px-2 py-0.5 rounded bg-purple-50 text-[#5B21B6] font-bold text-[10px] mt-0.5">
+                    {c.paymentCycle}
+                  </span>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingContract(c)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Contract"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteContractId(c.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Contract"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

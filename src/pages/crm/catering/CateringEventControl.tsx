@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import {
   Flame,
   Users,
@@ -119,31 +120,45 @@ export function CateringEventControl({ onNotify }: { onNotify?: (msg: string) =>
       </div>
 
       {tab === 'counters' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {counters.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-[#EDE9FE] bg-white p-4 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-[#5B21B6]">
-                  {c.kitchenSection}
-                </span>
-                <Flame className="w-4 h-4 text-amber-500" />
-              </div>
-              <h3 className="font-bold text-sm text-[#1E1B4B]">{c.counterName}</h3>
-              <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAF8FF] p-3 rounded-xl">
-                <div>Opening: <strong>{c.openingQty}</strong></div>
-                <div>Refill: <strong className="text-emerald-600">+{c.refillQty}</strong></div>
-                <div>Served: <strong>{c.servedQty}</strong></div>
-                <div>Remaining: <strong className="text-[#5B21B6]">{c.remainingQty}</strong></div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRefill(c.id)}
-                className="w-full rounded-xl bg-[#7C3AED] py-2 text-xs font-bold text-white cursor-pointer"
-              >
-                +50 Refill Counter
-              </button>
-            </div>
-          ))}
+        <div className="bg-white rounded-2xl border border-[#EDE9FE] shadow-xs overflow-x-auto">
+          <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr className="bg-[#FAF8FF] text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#EDE9FE]">
+                <th className="py-3 px-4">Counter Name</th>
+                <th className="py-3 px-4">Kitchen Section</th>
+                <th className="py-3 px-4">Opening</th>
+                <th className="py-3 px-4">Refill</th>
+                <th className="py-3 px-4">Served</th>
+                <th className="py-3 px-4">Remaining</th>
+                <th className="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDE9FE]/60 text-xs">
+              {counters.map((c) => (
+                <tr key={c.id} className="hover:bg-[#FAF8FF]/60 transition">
+                  <td className="py-3.5 px-4 font-bold text-[#1E1B4B]">{c.counterName}</td>
+                  <td className="py-3.5 px-4">
+                    <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-[#5B21B6]">
+                      {c.kitchenSection}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 font-bold">{c.openingQty}</td>
+                  <td className="py-3.5 px-4 font-bold text-emerald-600">+{c.refillQty}</td>
+                  <td className="py-3.5 px-4 font-bold">{c.servedQty}</td>
+                  <td className="py-3.5 px-4 font-black text-[#5B21B6]">{c.remainingQty}</td>
+                  <td className="py-3.5 px-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleRefill(c.id)}
+                      className="rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                    >
+                      +50 Refill
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </PaginatedTable>
         </div>
       )}
 
@@ -164,16 +179,25 @@ export function CateringEventControl({ onNotify }: { onNotify?: (msg: string) =>
                 <span>Log Count</span>
               </button>
             </div>
-            <div className="space-y-2 text-xs">
-              {guestLogs.map((g) => (
-                <div key={g.id} className="flex items-center justify-between rounded-xl border border-[#EDE9FE] p-3 bg-[#FAF8FF]/60">
-                  <div>
-                    <div className="font-bold text-[#1E1B4B]">{g.count} Plates • {g.time}</div>
-                    <div className="text-[11px] text-gray-500">{g.reason} ({g.recordedBy})</div>
-                  </div>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                </div>
-              ))}
+            <div className="overflow-x-auto rounded-xl border border-[#EDE9FE]">
+              <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8FF] text-[10px] font-extrabold text-[#5B21B6] uppercase border-b border-[#EDE9FE]">
+                    <th className="py-2.5 px-3">Time</th>
+                    <th className="py-2.5 px-3">Plates</th>
+                    <th className="py-2.5 px-3">Reason &amp; By</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EDE9FE]/50 text-xs">
+                  {guestLogs.map((g) => (
+                    <tr key={g.id}>
+                      <td className="py-2.5 px-3 font-bold text-[#1E1B4B] whitespace-nowrap">{g.time}</td>
+                      <td className="py-2.5 px-3 font-extrabold text-[#5B21B6]">{g.count}</td>
+                      <td className="py-2.5 px-3 text-gray-600">{g.reason} ({g.recordedBy})</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </PaginatedTable>
             </div>
           </div>
 

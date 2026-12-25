@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Smile, Frown, Star, MessageSquare, AlertCircle, 
   CheckCircle2, RefreshCw, ThumbsUp, Send, HeartHandshake, Plus, Edit3, Trash2, X
@@ -177,60 +178,70 @@ export const LunchFeedback: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         </div>
       </div>
 
-      {/* Feedback Feed */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {feedbacks.map((f) => (
-          <div key={f.id} className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {f.id} • {f.timestamp}
-                </span>
-                <h4 className="font-extrabold text-sm text-[#1E1B4B] mt-1">{f.subscriber}</h4>
-                <p className="text-xs text-gray-500">{f.company}</p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="flex items-center gap-0.5 px-2 py-1 bg-amber-50 rounded-lg border border-amber-200">
-                  <span className="text-xs font-black text-amber-700">{f.rating}</span>
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setEditingFeedback(f)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Feedback"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteFeedbackId(f.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Feedback"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
-              <span className="font-bold text-gray-700 block">Item Reviewed: {f.dishReviewed}</span>
-              <p className="text-gray-600 italic">"{f.comment}"</p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-100 text-xs space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-purple-900">Kitchen Response:</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  f.resolutionStatus === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {f.resolutionStatus}
-                </span>
-              </div>
-              <p className="text-purple-800">{f.managerReply}</p>
-            </div>
-          </div>
-        ))}
+      {/* Feedback Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Subscriber &amp; Company</th>
+              <th className="py-3 px-4">Rating</th>
+              <th className="py-3 px-4">Dish &amp; Comment</th>
+              <th className="py-3 px-4">Kitchen Response &amp; Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {feedbacks.map((f) => (
+              <tr key={f.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="text-[10px] font-mono font-bold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {f.id} • {f.timestamp}
+                  </span>
+                  <p className="font-extrabold text-[#1E1B4B] mt-1">{f.subscriber}</p>
+                  <p className="text-[11px] text-gray-500">{f.company}</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <div className="inline-flex items-center gap-0.5 px-2 py-1 bg-amber-50 rounded-lg border border-amber-200">
+                    <span className="text-xs font-black text-amber-700">{f.rating}</span>
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  </div>
+                </td>
+                <td className="py-3.5 px-4 max-w-[260px]">
+                  <p className="font-bold text-gray-700">{f.dishReviewed}</p>
+                  <p className="text-gray-600 italic mt-0.5">"{f.comment}"</p>
+                </td>
+                <td className="py-3.5 px-4 max-w-[260px]">
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold mb-1 ${
+                    f.resolutionStatus === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {f.resolutionStatus}
+                  </span>
+                  <p className="text-purple-800">{f.managerReply}</p>
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingFeedback(f)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Feedback"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteFeedbackId(f.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Feedback"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Modal */}

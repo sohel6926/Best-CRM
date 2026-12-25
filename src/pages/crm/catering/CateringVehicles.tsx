@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Truck, Navigation, Phone, CheckCircle2, 
   Clock, Shield, Plus, Fuel, AlertCircle,
@@ -213,83 +214,97 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
         </div>
       </div>
 
-      {/* Fleet Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {vehicles.map((v) => (
-          <div key={v.id} className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                v.status === 'At Function Venue' ? 'bg-emerald-100 text-emerald-800' :
-                v.status === 'In Transit to Venue' ? 'bg-blue-100 text-blue-800' :
-                v.status === 'Returned to Depot' ? 'bg-gray-100 text-gray-700' :
-                'bg-amber-100 text-amber-800'
-              }`}>
-                {v.status}
-              </span>
-            </div>
-
-            <div>
-              <p className="text-sm font-extrabold text-[#1E1B4B]">{v.model}</p>
-              <p className="text-xs text-[#64748B] mt-0.5">Assigned: {v.assignedEvent}</p>
-            </div>
-
-            <div className="pt-2 border-t border-gray-100 space-y-1 text-xs text-[#475569]">
-              <div className="flex items-center justify-between">
-                <span>Driver:</span>
-                <span className="font-bold text-[#1E1B4B]">{v.driverName}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Phone:</span>
-                <span className="font-mono text-xs">{v.driverPhone}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Departure:</span>
-                <span className="font-bold text-[#5B21B6]">{v.departureTime}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Diesel:</span>
-                <span className="font-bold text-amber-600">{v.dieselFilledLiters} Liters</span>
-              </div>
-              {v.loadSummary && (
-                <div className="flex items-center justify-between gap-2">
-                  <span>Load:</span>
-                  <span className="font-semibold text-[#1E1B4B] text-right">{v.loadSummary}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => sendDriverWhatsApp(v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
-                title="Send Gate-Pass on WhatsApp"
-              >
-                <Share2 className="w-3 h-3" />
-                <span>WhatsApp Pass</span>
-              </button>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => openEditModal(v)}
-                  className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
-                  title="Edit Vehicle"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteId(v.id)}
-                  className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
-                  title="Delete Vehicle"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Fleet Table */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th className="py-3 px-4">Vehicle</th>
+              <th className="py-3 px-4">Assigned Event</th>
+              <th className="py-3 px-4">Driver &amp; Phone</th>
+              <th className="py-3 px-4">Departure</th>
+              <th className="py-3 px-4">Diesel</th>
+              <th className="py-3 px-4">Items / Load</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {vehicles.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-8 text-center text-gray-500">
+                  No vehicles in the fleet yet.
+                </td>
+              </tr>
+            ) : (
+              vehicles.map((v) => (
+                <tr key={v.id} className="hover:bg-purple-50/30 transition align-top">
+                  <td className="py-3.5 px-4">
+                    <span className="text-[11px] font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
+                    <p className="font-bold text-[#1E1B4B] mt-0.5">{v.model}</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[220px] text-[#475569] font-medium">
+                    {v.assignedEvent}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-[#1E1B4B]">{v.driverName}</p>
+                    <a href={`tel:${v.driverPhone}`} className="font-mono text-[11px] text-[#5B21B6] hover:underline">
+                      {v.driverPhone}
+                    </a>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap font-bold text-[#5B21B6]">
+                    {v.departureTime}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap font-bold text-amber-600">
+                    {v.dieselFilledLiters} Liters
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[180px] text-[#475569]">
+                    {v.loadSummary || '—'}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+                      v.status === 'At Function Venue' ? 'bg-emerald-100 text-emerald-800' :
+                      v.status === 'In Transit to Venue' ? 'bg-blue-100 text-blue-800' :
+                      v.status === 'Returned to Depot' ? 'bg-gray-100 text-gray-700' :
+                      'bg-amber-100 text-amber-800'
+                    }`}>
+                      {v.status}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => sendDriverWhatsApp(v)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
+                        title="Send Gate-Pass on WhatsApp"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>Pass</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(v)}
+                        className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
+                        title="Edit Vehicle"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteId(v.id)}
+                        className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
+                        title="Delete Vehicle"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add / Edit Vehicle Modal */}

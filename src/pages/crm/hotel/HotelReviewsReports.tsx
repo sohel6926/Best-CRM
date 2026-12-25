@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Star, MessageSquare, TrendingUp, BarChart3, Globe, 
   CheckCircle2, AlertTriangle, Reply, Send, Download, Plus, Edit3, Trash2, X
@@ -180,61 +181,71 @@ export const HotelReviewsReports: React.FC<{ onNotify?: (msg: string) => void }>
             </div>
           </div>
 
-          {/* Reviews Stream */}
-          <div className="space-y-3">
-            {reviews.map(r => (
-              <div key={r.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-sm text-gray-900">{r.guestName}</span>
-                      <span className="text-[11px] text-gray-400 font-semibold">• {r.roomStayed}</span>
+          {/* Reviews Table */}
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+            <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+              <thead>
+                <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+                  <th className="py-3 px-4">Guest &amp; Stay</th>
+                  <th className="py-3 px-4">Source &amp; Rating</th>
+                  <th className="py-3 px-4">Review Comment</th>
+                  <th className="py-3 px-4">Management Reply</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-xs">
+                {reviews.map(r => (
+                  <tr key={r.id} className="hover:bg-purple-50/20 transition align-top">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <p className="font-extrabold text-gray-900">{r.guestName}</p>
+                      <p className="text-[11px] text-gray-500">{r.roomStayed}</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">{r.date}</p>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <span className="text-[10px] bg-purple-50 text-[#5B21B6] font-bold px-2 py-0.5 rounded-full">
                         {r.source}
                       </span>
-                    </div>
-                    <div className="flex items-center text-amber-500 mt-1">
-                      {[...Array(r.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="text-[11px] text-gray-400 font-medium">{r.date}</span>
-                </div>
-
-                <p className="text-xs text-gray-700 leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100">
-                  "{r.comment}"
-                </p>
-
-                {r.replyText ? (
-                  <div className="ml-4 pl-3 border-l-2 border-[#5B21B6] space-y-1">
-                    <span className="text-[11px] font-extrabold text-[#5B21B6] flex items-center gap-1">
-                      <Reply className="w-3 h-3" />
-                      Hotel Management Response:
-                    </span>
-                    <p className="text-xs text-gray-600">{r.replyText}</p>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 pt-2">
-                    <input
-                      type="text"
-                      placeholder="Write an official response to this guest..."
-                      value={replyInput[r.id] || ''}
-                      onChange={(e) => setReplyInput({ ...replyInput, [r.id]: e.target.value })}
-                      className="flex-1 px-3 py-1.5 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-[#5B21B6]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleSendReply(r.id)}
-                      className="px-3 py-1.5 bg-[#5B21B6] text-white rounded-xl text-xs font-bold hover:bg-[#4C1D95] transition cursor-pointer flex items-center gap-1"
-                    >
-                      <Send className="w-3 h-3" />
-                      Reply
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                      <div className="flex items-center text-amber-500 mt-1.5">
+                        {[...Array(r.rating)].map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-amber-500" />
+                        ))}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 max-w-[280px] text-gray-700 leading-relaxed">
+                      "{r.comment}"
+                    </td>
+                    <td className="py-3.5 px-4 min-w-[260px]">
+                      {r.replyText ? (
+                        <div className="pl-3 border-l-2 border-[#5B21B6] space-y-1">
+                          <span className="text-[11px] font-extrabold text-[#5B21B6] flex items-center gap-1">
+                            <Reply className="w-3 h-3" />
+                            Replied:
+                          </span>
+                          <p className="text-xs text-gray-600">{r.replyText}</p>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Write an official response..."
+                            value={replyInput[r.id] || ''}
+                            onChange={(e) => setReplyInput({ ...replyInput, [r.id]: e.target.value })}
+                            className="flex-1 px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-[#5B21B6]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleSendReply(r.id)}
+                            className="px-2.5 py-1.5 bg-[#5B21B6] text-white rounded-lg text-xs font-bold hover:bg-[#4C1D95] transition cursor-pointer flex items-center gap-1 shrink-0"
+                          >
+                            <Send className="w-3 h-3" />
+                            Reply
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </PaginatedTable>
           </div>
         </div>
       ) : (

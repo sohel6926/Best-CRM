@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Package, Search, Plus, Tag, Flame, ShieldCheck, 
   Layers, ShoppingBag, Edit3, CheckCircle2, Download, Trash2, X
@@ -172,72 +173,73 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
         />
       </div>
 
-      {/* Catalogue Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filtered.map(p => (
-          <div key={p.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs space-y-4 hover:border-purple-300 transition">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-extrabold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
-                  {p.id} • HSN {p.hsn}
-                </span>
-                <h3 className="font-extrabold text-sm text-gray-900 mt-1.5">{p.name}</h3>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-                  p.spiceLevel === 'Fiery Hot' || p.spiceLevel === 'Extra Guntur Spice' 
-                    ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
-                }`}>
-                  <Flame className="w-3 h-3" />
-                  {p.spiceLevel}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setEditingProduct(p)}
-                  className="p-1 text-gray-400 hover:text-purple-700 rounded-lg hover:bg-purple-50"
-                  title="Edit Product"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteProductId(p.id)}
-                  className="p-1 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"
-                  title="Delete Product"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* SKU Matrix Table */}
-            <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-              <div className="text-[11px] font-extrabold text-gray-600 uppercase mb-2 flex justify-between">
-                <span>Pack Size</span>
-                <span>Retail MRP</span>
-                <span>Wholesale</span>
-                <span>In Stock</span>
-              </div>
-              <div className="space-y-1.5">
-                {p.skus.map((sku, idx) => (
-                  <div key={idx} className="flex justify-between items-center text-xs font-semibold border-t border-gray-200/50 pt-1.5 first:border-0 first:pt-0">
-                    <span className="font-bold text-gray-900">{sku.size}</span>
-                    <span className="text-gray-800">₹{sku.mrp}</span>
-                    <span className="text-emerald-700 font-extrabold">₹{sku.wholesaleRate}</span>
-                    <span className="text-[11px] text-gray-500 font-bold bg-white px-2 py-0.5 rounded-md border border-gray-200">
-                      {sku.inStockUnits} pkts
-                    </span>
+      {/* Catalogue Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4">Product &amp; HSN</th>
+              <th className="py-3 px-4">Spice &amp; Shelf Life</th>
+              <th className="py-3 px-4">SKUs (Size • MRP • Wholesale • Stock)</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filtered.map(p => (
+              <tr key={p.id} className="hover:bg-purple-50/20 transition align-top">
+                <td className="py-3.5 px-4 max-w-[230px]">
+                  <span className="text-[10px] font-extrabold text-[#5B21B6] bg-purple-50 px-2 py-0.5 rounded-md">
+                    {p.id} • HSN {p.hsn}
+                  </span>
+                  <p className="font-extrabold text-gray-900 mt-1">{p.name}</p>
+                  <p className="text-[11px] text-gray-500">FSSAI: 10020047000123</p>
+                </td>
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                    p.spiceLevel === 'Fiery Hot' || p.spiceLevel === 'Extra Guntur Spice'
+                      ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    <Flame className="w-3 h-3" />
+                    {p.spiceLevel}
+                  </span>
+                  <p className="text-[11px] text-gray-600 mt-1">Shelf Life: <b>{p.shelfLife}</b></p>
+                </td>
+                <td className="py-3.5 px-4 min-w-[320px]">
+                  <div className="space-y-1">
+                    {p.skus.map((sku, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-3 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100 text-[11px]">
+                        <span className="font-bold text-gray-900">{sku.size}</span>
+                        <span className="text-gray-700">MRP: ₹{sku.mrp}</span>
+                        <span className="text-emerald-700 font-extrabold">Whl: ₹{sku.wholesaleRate}</span>
+                        <span className="text-gray-600 font-bold">{sku.inStockUnits} pkts</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center text-[11px] text-gray-500 pt-1 border-t border-gray-100">
-              <span>Shelf Life: <span className="font-bold text-gray-700">{p.shelfLife}</span></span>
-              <span>FSSAI: <span className="font-bold text-gray-700">10020047000123</span></span>
-            </div>
-          </div>
-        ))}
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingProduct(p)}
+                      className="p-1.5 text-gray-500 hover:text-purple-700 rounded-lg hover:bg-purple-50 cursor-pointer"
+                      title="Edit Product"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteProductId(p.id)}
+                      className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
+                      title="Delete Product"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Modal: New Product */}

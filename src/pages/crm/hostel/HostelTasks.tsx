@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   CheckSquare, Clock, Plus, Search, CheckCircle2, 
   AlertCircle, User, Phone, Share2, Printer, Edit3, Trash2, X
@@ -244,104 +245,116 @@ export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
         </div>
       </div>
 
-      {/* Tasks List */}
-      <div className="space-y-3">
-        {filteredTasks.map(task => (
-          <div
-            key={task.id}
-            className={`bg-white rounded-2xl border p-4.5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
-              task.completed ? 'border-gray-200 bg-gray-50/50 opacity-80' : 'border-purple-200 hover:border-purple-300'
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <button
-                type="button"
-                onClick={() => toggleTask(task.id)}
-                className={`mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center transition border cursor-pointer ${
-                  task.completed
-                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                    : 'border-gray-300 hover:border-purple-600 bg-white'
-                }`}
-              >
-                {task.completed && <CheckCircle2 className="w-4 h-4" />}
-              </button>
-
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className={`text-sm font-extrabold ${task.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
-                    {task.title}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                    task.urgency === 'Urgent'
-                      ? 'bg-red-50 text-red-700 border border-red-200'
-                      : task.urgency === 'High'
-                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    {task.urgency}
-                  </span>
-                </div>
-
-                <p className="text-xs text-gray-600">{task.notes}</p>
-
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-500 pt-1">
-                  <span className="px-2 py-0.5 bg-gray-100 rounded-md font-bold text-gray-700">
-                    {task.category}
-                  </span>
-                  <span className="flex items-center gap-1 font-semibold text-purple-900">
-                    <Clock className="w-3 h-3 text-purple-600" />
-                    Due: {task.dueTime}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <User className="w-3 h-3 text-gray-400" />
-                    {task.assignedStaff}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <a
-                href={`tel:${task.staffPhone}`}
-                className="px-3 py-1.5 rounded-xl border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-50 flex items-center gap-1"
-              >
-                <Phone className="w-3 h-3 text-purple-700" />
-                <span>Call</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const text = `🔔 *HOSTEL TASK REMINDER*\n\n*Task:* ${task.title}\n*Due:* ${task.dueTime}\n*Incharge:* ${task.assignedStaff}\n*Instructions:* ${task.notes}`;
-                  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-                  onNotify?.(`Task reminder pinged to ${task.assignedStaff} via WhatsApp!`);
-                }}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1"
-              >
-                <Share2 className="w-3 h-3" />
-                <span>WhatsApp</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setEditingTask(task)}
-                className="p-1.5 rounded-xl text-blue-600 hover:bg-blue-50 cursor-pointer"
-                title="Edit Task"
-              >
-                <Edit3 className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDeleteTaskId(task.id)}
-                className="p-1.5 rounded-xl text-red-500 hover:bg-red-50 cursor-pointer"
-                title="Delete Task"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+      {/* Tasks Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
+              <th className="py-3 px-4 w-12">Done</th>
+              <th className="py-3 px-4">Task &amp; Notes</th>
+              <th className="py-3 px-4">Category &amp; Urgency</th>
+              <th className="py-3 px-4">Due Time</th>
+              <th className="py-3 px-4">Assigned Staff &amp; Phone</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-xs">
+            {filteredTasks.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-500">
+                  No tasks match your filter.
+                </td>
+              </tr>
+            ) : (
+              filteredTasks.map(task => (
+                <tr key={task.id} className={`transition align-top ${task.completed ? 'bg-gray-50/60 opacity-80' : 'hover:bg-purple-50/30'}`}>
+                  <td className="py-3.5 px-4">
+                    <button
+                      type="button"
+                      onClick={() => toggleTask(task.id)}
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center transition border cursor-pointer ${
+                        task.completed
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'border-gray-300 hover:border-purple-600 bg-white'
+                      }`}
+                    >
+                      {task.completed && <CheckCircle2 className="w-4 h-4" />}
+                    </button>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[280px]">
+                    <p className={`font-extrabold ${task.completed ? 'line-through text-gray-400' : 'text-gray-900'}`}>
+                      {task.title}
+                    </p>
+                    <p className="text-[11px] text-gray-600 mt-0.5">{task.notes}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap space-y-1">
+                    <div>
+                      <span className="px-2 py-0.5 bg-gray-100 rounded-md font-bold text-gray-700 text-[10px]">
+                        {task.category}
+                      </span>
+                    </div>
+                    <div>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                        task.urgency === 'Urgent'
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : task.urgency === 'High'
+                          ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}>
+                        {task.urgency}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap font-bold text-purple-900">
+                    {task.dueTime}
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-800">{task.assignedStaff}</p>
+                    <a
+                      href={`tel:${task.staffPhone}`}
+                      className="text-[11px] text-purple-700 font-semibold hover:underline inline-flex items-center gap-0.5 mt-0.5"
+                    >
+                      <Phone className="w-3 h-3" />
+                      {task.staffPhone}
+                    </a>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const text = `🔔 *HOSTEL TASK REMINDER*\n\n*Task:* ${task.title}\n*Due:* ${task.dueTime}\n*Incharge:* ${task.assignedStaff}\n*Instructions:* ${task.notes}`;
+                          window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                          onNotify?.(`Task reminder pinged to ${task.assignedStaff} via WhatsApp!`);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>WhatsApp</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingTask(task)}
+                        className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 border border-blue-100 cursor-pointer"
+                        title="Edit Task"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTaskId(task.id)}
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 border border-red-100 cursor-pointer"
+                        title="Delete Task"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add Task Modal */}

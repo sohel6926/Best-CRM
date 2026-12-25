@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   FileText, Download, Printer, CheckCircle, Clock, 
   Send, QrCode, AlertCircle, Percent, DollarSign, Share2,
@@ -220,64 +221,81 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
               Active Milestone Invoices ({invoices.length})
             </h3>
 
-            <div className="space-y-3">
-              {invoices.map((inv) => (
-                <div 
-                  key={inv.id}
-                  onClick={() => setSelectedInvoice(inv)}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer ${
-                    selectedInvoice.id === inv.id 
-                      ? 'border-purple-600 bg-purple-50/40 shadow-sm' 
-                      : 'border-purple-100 bg-white hover:border-purple-200'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-purple-900">{inv.invoiceNumber}</span>
+            <div className="overflow-x-auto rounded-xl border border-purple-100">
+              <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[680px]">
+                <thead>
+                  <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+                    <th className="py-2.5 px-3">Invoice</th>
+                    <th className="py-2.5 px-3">Client &amp; Event</th>
+                    <th className="py-2.5 px-3">Stage &amp; Due Date</th>
+                    <th className="py-2.5 px-3">Due Amount</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-purple-50 text-xs">
+                  {invoices.map((inv) => (
+                    <tr
+                      key={inv.id}
+                      onClick={() => setSelectedInvoice(inv)}
+                      className={`cursor-pointer transition ${
+                        selectedInvoice.id === inv.id ? 'bg-purple-50/70' : 'hover:bg-purple-50/30'
+                      }`}
+                    >
+                      <td className="py-3 px-3 font-mono font-bold text-purple-900 whitespace-nowrap">
+                        {inv.invoiceNumber}
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-gray-900">{inv.eventTitle}</p>
+                        <p className="text-[11px] text-gray-500">{inv.clientName} • Event: {inv.eventDate}</p>
+                      </td>
+                      <td className="py-3 px-3">
+                        <p className="font-medium text-gray-800">{inv.stage}</p>
+                        <p className="text-[11px] text-gray-500">Due: {inv.dueDate}</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <p className="font-bold text-purple-950">₹{inv.dueAmount.toLocaleString()}</p>
+                        <p className="text-[10px] text-gray-500">+ {inv.gstRate}% GST</p>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
                         <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                          inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' :
+                          inv.status === 'Overdue' ? 'bg-red-100 text-red-800' :
+                          'bg-amber-100 text-amber-800'
                         }`}>
                           {inv.status}
                         </span>
-                      </div>
-                      <div className="text-sm font-bold text-gray-900 mt-1">{inv.eventTitle}</div>
-                      <div className="text-xs text-gray-500">{inv.stage} • Due: {inv.dueDate}</div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="text-right">
-                        <div className="text-base font-bold text-purple-950">₹{inv.dueAmount.toLocaleString()}</div>
-                        <div className="text-[11px] text-gray-500">+ {inv.gstRate}% GST</div>
-                      </div>
-                      <div className="flex items-center gap-1 border-l pl-2 border-gray-200">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditModal(inv);
-                          }}
-                          className="p-1 rounded-lg text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 transition"
-                          title="Edit Invoice"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDeleteId(inv.id);
-                          }}
-                          className="p-1 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition"
-                          title="Delete Invoice"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(inv);
+                            }}
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 transition cursor-pointer"
+                            title="Edit Invoice"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteId(inv.id);
+                            }}
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            title="Delete Invoice"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </PaginatedTable>
             </div>
           </div>
         </div>

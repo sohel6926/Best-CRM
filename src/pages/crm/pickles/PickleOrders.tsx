@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
+import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   ShoppingCart, Send, CheckCircle2, Clock, 
   Truck, Search, Filter, Share2, DollarSign, Package, Plus, Edit3, Trash2, X
@@ -204,56 +205,80 @@ export const PickleOrders: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
         </select>
       </div>
 
-      {/* Orders List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredOrders.map((ord) => (
-          <div key={ord.id} className="bg-white rounded-2xl p-5 border border-purple-100 shadow-xs space-y-3">
-            <div className="flex justify-between items-start">
-              <div>
-                <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
-                  {ord.orderNumber}
-                </span>
-                <h3 className="font-bold text-gray-900 text-sm mt-1">{ord.customerName}</h3>
-                <p className="text-xs text-gray-500">{ord.destinationCity} • {ord.phone}</p>
-              </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                ord.fulfillmentStatus === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                ord.fulfillmentStatus === 'Dispatched' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
-                ord.fulfillmentStatus === 'Packed & Bubble Wrapped' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
-                'bg-amber-50 text-amber-700 border border-amber-200'
-              }`}>
-                {ord.fulfillmentStatus}
-              </span>
-            </div>
-
-            <div className="bg-gray-50 p-3 rounded-xl text-xs space-y-1">
-              <div className="text-gray-500 font-medium">Items:</div>
-              <div className="font-semibold text-gray-800">{ord.itemsSummary}</div>
-              <div className="text-gray-400 text-[11px] pt-1">{ord.cushionPackaging}</div>
-            </div>
-
-            <div className="flex justify-between items-center text-xs pt-1 border-t border-gray-100">
-              <div>
-                <span className="font-bold text-gray-900 text-sm">₹{ord.totalAmount}</span>
-                <span className="text-[11px] text-gray-500 ml-1.5">({ord.paymentMode})</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => handleOpenEdit(ord)}
-                  className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setDeleteOrderId(ord.id)}
-                  className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      {/* Orders Table */}
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-x-auto">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+          <thead>
+            <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
+              <th className="py-3 px-4">Order &amp; Channel</th>
+              <th className="py-3 px-4">Customer &amp; City</th>
+              <th className="py-3 px-4">Items &amp; Packaging</th>
+              <th className="py-3 px-4">Total &amp; Payment</th>
+              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-purple-50 text-xs">
+            {filteredOrders.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-gray-500">
+                  No orders match your search or channel.
+                </td>
+              </tr>
+            ) : (
+              filteredOrders.map((ord) => (
+                <tr key={ord.id} className="hover:bg-purple-50/20 transition align-top">
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                      {ord.orderNumber}
+                    </span>
+                    <p className="text-[11px] text-gray-500 mt-1">{ord.channel}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-900">{ord.customerName}</p>
+                    <p className="text-[11px] text-gray-500">{ord.destinationCity} • {ord.phone}</p>
+                  </td>
+                  <td className="py-3.5 px-4 max-w-[260px]">
+                    <p className="font-semibold text-gray-800">{ord.itemsSummary}</p>
+                    <p className="text-[11px] text-gray-400 mt-0.5">{ord.cushionPackaging}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <p className="font-bold text-gray-900">₹{ord.totalAmount}</p>
+                    <p className="text-[11px] text-gray-500">{ord.paymentMode}</p>
+                  </td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      ord.fulfillmentStatus === 'Delivered' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                      ord.fulfillmentStatus === 'Dispatched' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                      ord.fulfillmentStatus === 'Packed & Bubble Wrapped' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
+                      'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}>
+                      {ord.fulfillmentStatus}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(ord)}
+                        className="p-1.5 text-gray-500 hover:text-[#5B21B6] hover:bg-purple-100 rounded-lg transition cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteOrderId(ord.id)}
+                        className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </PaginatedTable>
       </div>
 
       {/* Add / Edit Modal */}
