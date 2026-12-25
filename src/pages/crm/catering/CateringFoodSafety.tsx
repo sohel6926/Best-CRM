@@ -73,7 +73,12 @@ const INITIAL_AUDITS: AuditItem[] = [
 
 export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [audits, setAudits] = useSyncedCrmState<AuditItem>('catering-crm', 'food-safety', INITIAL_AUDITS);
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [showAddModal, setShowAddModal] = useState(false);
+
+  const filteredAudits = audits.filter(
+    (a) => categoryFilter === 'All' || a.category === categoryFilter
+  );
   const [editingAudit, setEditingAudit] = useState<AuditItem | null>(null);
   const [viewingAuditId, setViewingAuditId] = useState<string | null>(null);
   const [deleteAuditId, setDeleteAuditId] = useState<string | null>(null);
@@ -243,78 +248,27 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
 
       {/* Audit Checklist */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs space-y-4">
-        <h3 className="font-extrabold text-sm text-[#1E1B4B]">Daily Station-Wise Safety Inspection</h3>
-
-        {/* Mobile Card View */}
-        <div className="lg:hidden space-y-3">
-          {audits.map((a) => (
-            <div key={a.id} className="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block px-2 py-0.5 rounded-md bg-purple-50 text-[#5B21B6] text-[10px] font-bold mb-1">
-                    {a.category}
-                  </span>
-                  <h4 className="font-extrabold text-sm text-[#1E1B4B]">{a.parameter}</h4>
-                </div>
-                <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                  a.status === 'Compliant'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}>
-                  {a.status}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-white border border-gray-100 p-3 text-xs">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Benchmark</span>
-                  <span className="font-bold text-gray-800">{a.benchmark}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Reading</span>
-                  <span className="font-bold text-[#5B21B6]">{a.currentReading}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Checked By</span>
-                  <span className="font-bold text-gray-800">{a.inspector}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-gray-400 block">Time</span>
-                  <span className="font-semibold text-gray-600">{a.lastChecked}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setViewingAuditId(a.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-50 text-[#5B21B6] border border-purple-200 text-[11px] font-bold cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>View</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingAudit(a)}
-                  className="p-1.5 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-lg text-[#5B21B6] cursor-pointer"
-                  title="Edit Audit"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleteAuditId(a.id)}
-                  className="p-1.5 border border-red-200 bg-red-50 hover:bg-red-100 rounded-lg text-red-600 cursor-pointer"
-                  title="Delete Audit"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="font-extrabold text-sm text-[#1E1B4B]">Daily Station-Wise Safety Inspection</h3>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['All', 'Temperature Control', 'Oil & Cooking Quality', 'Water & Hygiene', 'Staff Medical & Pest Control'].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  categoryFilter === cat
+                    ? 'bg-[#5B21B6] text-white shadow-xs'
+                    : 'bg-purple-50 text-[#5B21B6] hover:bg-purple-100'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="hidden lg:block overflow-x-auto">
+        <div className="overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
               <tr>
@@ -329,7 +283,7 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {audits.map((a) => (
+              {filteredAudits.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-50/60 transition">
                   <td className="p-3 font-bold text-[#1E1B4B]">{a.parameter}</td>
                   <td className="p-3 text-gray-600">{a.category}</td>

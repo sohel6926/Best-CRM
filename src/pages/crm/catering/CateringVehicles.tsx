@@ -216,7 +216,12 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
 
       {/* Fleet Table */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Loading at Kitchen', 'In Transit to Venue', 'At Function Venue', 'Returned to Depot']}
+          filterPlaceholder="Filter vehicles, drivers, events..."
+          className="w-full text-left border-collapse min-w-[950px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
               <th className="py-3 px-4">Vehicle</th>

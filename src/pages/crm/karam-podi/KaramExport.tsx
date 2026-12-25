@@ -162,7 +162,12 @@ export const KaramExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
 
       {/* Orders Table */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Delivered to Doorstep', 'In Flight', 'Customs Cleared']}
+          filterPlaceholder="Filter NRI orders..."
+          className="w-full text-left border-collapse min-w-[950px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
               <th className="py-3 px-4">Order &amp; Country</th>

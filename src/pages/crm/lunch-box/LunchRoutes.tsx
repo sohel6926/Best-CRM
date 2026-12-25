@@ -188,7 +188,12 @@ export const LunchRoutes: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
 
       {/* Routes Table */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[950px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Completed', 'Out for Delivery', 'Loading Bags']}
+          filterPlaceholder="Filter routes, riders..."
+          className="w-full text-left border-collapse min-w-[950px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
               <th className="py-3 px-4">Route &amp; Corridor</th>

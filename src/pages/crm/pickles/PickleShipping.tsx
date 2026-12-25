@@ -158,7 +158,12 @@ export const PickleShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({
 
       {/* Shipments Table */}
       <div className="bg-white rounded-2xl border border-purple-100 shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Delivered', 'Out for Delivery', 'In Transit']}
+          filterPlaceholder="Filter AWB, customers..."
+          className="w-full text-left border-collapse min-w-[900px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
               <th className="py-3 px-4">AWB &amp; Date</th>

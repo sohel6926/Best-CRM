@@ -222,7 +222,12 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
             </h3>
 
             <div className="overflow-x-auto rounded-xl border border-purple-100">
-              <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[680px]">
+              <PaginatedTable
+                defaultPageSize={5}
+                filterOptions={['Paid', 'Pending', 'Overdue']}
+                filterPlaceholder="Filter invoices..."
+                className="w-full text-left border-collapse min-w-[680px]"
+              >
                 <thead>
                   <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
                     <th className="py-2.5 px-3">Invoice</th>

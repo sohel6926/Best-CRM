@@ -260,7 +260,12 @@ export const LunchDispatch: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
 
       {/* Corridors Grid */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1000px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Packing', 'Bags Sealed', 'In Transit', 'Delivered']}
+          filterPlaceholder="Filter corridors, riders..."
+          className="w-full text-left border-collapse min-w-[1000px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
               <th className="py-3 px-4">Corridor &amp; Hubs</th>

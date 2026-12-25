@@ -163,7 +163,12 @@ export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({
 
       {/* Stores Table */}
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[900px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['15 Days Credit', '30 Days Credit', 'Cash on Delivery']}
+          filterPlaceholder="Filter retail stores..."
+          className="w-full text-left border-collapse min-w-[900px]"
+        >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
               <th className="py-3 px-4">Store &amp; Area</th>

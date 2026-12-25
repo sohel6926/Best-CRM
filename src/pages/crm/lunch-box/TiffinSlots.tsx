@@ -113,7 +113,12 @@ export const TiffinSlots: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
       </div>
 
       <div className="bg-white rounded-2xl border border-[#EDE9FE] shadow-xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[850px]">
+        <PaginatedTable
+          defaultPageSize={5}
+          filterOptions={['Active', 'Cutoff Locked', 'Scheduled']}
+          filterPlaceholder="Filter slots, items..."
+          className="w-full text-left border-collapse min-w-[850px]"
+        >
           <thead>
             <tr className="bg-[#FAF8FF] text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#EDE9FE]">
               <th className="py-3 px-4">Slot Name</th>
