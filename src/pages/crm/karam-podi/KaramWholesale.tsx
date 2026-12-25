@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Building2, Store, Phone, MapPin, DollarSign, 
@@ -19,7 +20,7 @@ interface RetailStore {
 }
 
 export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [stores, setStores] = useState<RetailStore[]>([
+  const [stores, setStores] = useSyncedCrmState<RetailStore>('karam-podi-crm', 'wholesale', [
     {
       id: 'ret-1',
       storeName: 'Ratnadeep Supermarket (Banjara Hills)',

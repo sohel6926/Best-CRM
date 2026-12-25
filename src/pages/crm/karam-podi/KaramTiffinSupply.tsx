@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Coffee, Calendar, CheckCircle2, Clock, 
@@ -20,7 +21,7 @@ interface TiffinContract {
 }
 
 export const KaramTiffinSupply: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [contracts, setContracts] = useState<TiffinContract[]>([
+  const [contracts, setContracts] = useSyncedCrmState<TiffinContract>('karam-podi-crm', 'tiffin-supply', [
     {
       id: 'tif-1',
       hotelName: 'Sri Balaji Babai Idli Hotel',

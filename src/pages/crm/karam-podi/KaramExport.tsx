@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Plane, Globe, ShieldCheck, DollarSign, CheckCircle2, 
@@ -22,7 +23,7 @@ interface NriOrder {
 }
 
 export const KaramExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [orders, setOrders] = useState<NriOrder[]>([
+  const [orders, setOrders] = useSyncedCrmState<NriOrder>('karam-podi-crm', 'export', [
     {
       id: 'EXP-101',
       exportInvoiceNo: 'EXP-US-2026-081',

@@ -292,8 +292,15 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
             ))}
           </div>
 
-          <div className="text-xs text-gray-500 font-medium">
-            Active Tempo: <span className="text-purple-900 font-bold">{selectedTruck}</span>
+          <div className="flex items-center gap-2 text-xs text-gray-500 font-medium">
+            <span className="shrink-0">Active Tempo:</span>
+            <input
+              type="text"
+              value={selectedTruck}
+              onChange={(e) => setSelectedTruck(e.target.value)}
+              aria-label="Active Tempo and Venue"
+              className="px-2.5 py-1 rounded-lg border border-purple-200 bg-purple-50/40 text-purple-900 font-bold text-xs w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+            />
           </div>
         </div>
 

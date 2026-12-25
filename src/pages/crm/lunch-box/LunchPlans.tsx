@@ -170,12 +170,16 @@ export const LunchPlans: React.FC<{ onNotify?: (msg: string) => void }> = ({ onN
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase">Average Monthly Ticket</span>
-          <p className="text-2xl font-black text-emerald-600 mt-1">₹3,025 / Sub</p>
+          <p className="text-2xl font-black text-emerald-600 mt-1">
+            ₹{plans.length > 0 ? Math.round(plans.reduce((acc, p) => acc + p.price, 0) / plans.length).toLocaleString('en-IN') : 0} / Sub
+          </p>
           <span className="text-[11px] text-gray-500">Includes thermal packaging</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase">Cost Per Meal Average</span>
-          <p className="text-2xl font-black text-blue-600 mt-1">₹132 / Box</p>
+          <p className="text-2xl font-black text-blue-600 mt-1">
+            ₹{plans.length > 0 ? Math.round(plans.reduce((acc, p) => acc + p.perMealCost, 0) / plans.length).toLocaleString('en-IN') : 0} / Box
+          </p>
           <span className="text-[11px] text-blue-700 font-medium">Balanced margin</span>
         </div>
       </div>

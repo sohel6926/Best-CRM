@@ -180,8 +180,10 @@ export const PickleExport: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
         </div>
         <div className="bg-white p-5 rounded-2xl border border-purple-100 shadow-xs">
           <div className="text-xs text-gray-500 font-medium">Export Revenue</div>
-          <div className="text-2xl font-bold text-purple-950 mt-1">$4,850 USD</div>
-          <div className="text-[11px] text-purple-600 font-semibold mt-0.5">Current Season NRI Inflow</div>
+          <div className="text-2xl font-bold text-purple-950 mt-1">
+            {exportBoxes.reduce((acc, b) => acc + b.invoiceAmount, 0).toLocaleString()} (Mixed Currencies)
+          </div>
+          <div className="text-[11px] text-purple-600 font-semibold mt-0.5">Live total across {exportBoxes.length} shipments</div>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Package, Printer, QrCode, Search, Plus, Edit3, Trash2, X, Save, 
   AlertTriangle, CheckCircle2, ArrowRight, DollarSign, Filter
@@ -24,7 +25,7 @@ export const KaramInventory: React.FC<{ onNotify?: (msg: string) => void }> = ({
   const [editingSku, setEditingSku] = useState<PodiSku | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const [skus, setSkus] = useState<PodiSku[]>([
+  const [skus, setSkus] = useSyncedCrmState<PodiSku>('karam-podi-crm', 'inventory', [
     { id: 'sku-1', podiName: 'Kandi Podi (Gunpowder)', packSize: '100g Pouch', stockUnits: 450, minThreshold: 100, mrp: 85, wholesaleRate: 58, barcode: '890601248011', shelfLifeMonths: 9 },
     { id: 'sku-2', podiName: 'Kandi Podi (Gunpowder)', packSize: '250g Zipper Foil', stockUnits: 320, minThreshold: 80, mrp: 195, wholesaleRate: 135, barcode: '890601248012', shelfLifeMonths: 9 },
     { id: 'sku-3', podiName: 'Kandi Podi (Gunpowder)', packSize: '1kg Food-Grade Bucket', stockUnits: 45, minThreshold: 15, mrp: 680, wholesaleRate: 490, barcode: '890601248013', shelfLifeMonths: 9 },

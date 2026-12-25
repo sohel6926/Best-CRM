@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Package, Search, Plus, Tag, Flame, ShieldCheck, 
@@ -26,7 +27,7 @@ export const KaramCatalogue: React.FC<{ onNotify?: (msg: string) => void }> = ({
   const [editingProduct, setEditingProduct] = useState<PodiProduct | null>(null);
   const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
 
-  const [products, setProducts] = useState<PodiProduct[]>([
+  const [products, setProducts] = useSyncedCrmState<PodiProduct>('karam-podi-crm', 'catalogue', [
     {
       id: 'PODI-01',
       name: 'Nalla Karam Podi (Black Sesame & Roasted Garlic)',

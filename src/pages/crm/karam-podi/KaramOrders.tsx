@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   ShoppingCart, Send, CheckCircle2, Clock, 
   Truck, Search, Filter, Share2, DollarSign, Package, Plus, Edit3, Trash2, X
@@ -23,7 +24,7 @@ export const KaramOrders: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
   const [searchTerm, setSearchTerm] = useState('');
   const [filterChannel, setFilterChannel] = useState('All');
 
-  const [orders, setOrders] = useState<D2COrder[]>([
+  const [orders, setOrders] = useSyncedCrmState<D2COrder>('karam-podi-crm', 'orders', [
     {
       id: 'ord-1',
       orderNumber: 'ORD-PODI-9921',

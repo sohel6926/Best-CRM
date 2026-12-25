@@ -151,14 +151,20 @@ export const CateringMuhurtham: React.FC<{ onNotify?: (msg: string) => void }> =
       {/* Demand Highlights */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
-          <span className="text-[11px] font-bold text-gray-500 uppercase">March Peak Muhurthams</span>
-          <p className="text-2xl font-black text-amber-600 mt-1">6 Auspicious Days</p>
-          <span className="text-[11px] text-gray-500">All central base degs fully booked</span>
+          <span className="text-[11px] font-bold text-gray-500 uppercase">Scheduled Muhurthams</span>
+          <p className="text-2xl font-black text-amber-600 mt-1">{dates.length} Auspicious Days</p>
+          <span className="text-[11px] text-gray-500">
+            {dates.filter(d => d.availableCapacity === 0).length} fully booked dates
+          </span>
         </div>
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase">Upcoming Major Festival</span>
-          <p className="text-2xl font-black text-[#5B21B6] mt-1">Ugadi (19 March)</p>
-          <span className="text-[11px] text-emerald-600 font-semibold">Special Shadruchula Ugadi Pachadi</span>
+          <p className="text-2xl font-black text-[#5B21B6] mt-1">
+            {dates.find(d => d.category === 'Major Festival Feast')?.date.split(' ')[0] || dates[0]?.date || 'None'}
+          </p>
+          <span className="text-[11px] text-emerald-600 font-semibold">
+            {dates.find(d => d.category === 'Major Festival Feast')?.tithi || 'Festival feast schedule'}
+          </span>
         </div>
         <div className="p-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase">Peak Surge Surcharge</span>

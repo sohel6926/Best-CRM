@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, Printer, Share2, Search, CheckCircle2, 
   MapPin, Clock, AlertTriangle, ExternalLink, QrCode, Plus, Edit3, Trash2, X
@@ -19,7 +20,7 @@ interface Shipment {
 }
 
 export const KaramShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [shipments, setShipments] = useState<Shipment[]>([
+  const [shipments, setShipments] = useSyncedCrmState<Shipment>('karam-podi-crm', 'shipping', [
     {
       id: 'shp-1',
       awbNumber: 'DEL-882109412',

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { Trophy, TrendingUp, Target, CheckCircle2, AlertCircle, Edit3, X, Save, Plus, Trash2 } from 'lucide-react';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 
@@ -23,7 +24,7 @@ export const KaramTargets: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
   const [wholesaleChainsTarget, setWholesaleChainsTarget] = useState(6);
   const [targetMargin, setTargetMargin] = useState('58%');
 
-  const [months, setMonths] = useState<MonthTarget[]>([
+  const [months, setMonths] = useSyncedCrmState<MonthTarget>('karam-podi-crm', 'targets', [
     { id: 'T-01', month: 'April 2026', volume: '950 kg', targetVol: '1,000 kg', revenue: '₹7.8 L', targetRev: '₹8.0 L', status: 'Met (98%)' },
     { id: 'T-02', month: 'May 2026', volume: '1,050 kg', targetVol: '1,000 kg', revenue: '₹8.5 L', targetRev: '₹8.0 L', status: 'Exceeded (106%)' },
     { id: 'T-03', month: 'June 2026', volume: '1,020 kg', targetVol: '1,100 kg', revenue: '₹8.2 L', targetRev: '₹9.0 L', status: 'Pacing (91%)' },

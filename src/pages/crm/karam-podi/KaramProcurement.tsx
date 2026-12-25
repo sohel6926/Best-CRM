@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   ShoppingBag, Truck, MapPin, DollarSign, CheckCircle2, 
@@ -18,7 +19,7 @@ interface RawSpice {
 }
 
 export const KaramProcurement: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [spices, setSpices] = useState<RawSpice[]>([
+  const [spices, setSpices] = useSyncedCrmState<RawSpice>('karam-podi-crm', 'procurement', [
     { id: 'sp-1', name: 'Guntur Teja S17 Red Chilis (Stemless)', sourcingOrigin: 'Guntur Mirchi Yard, AP', grade: 'Grade A Export', availableStockKg: 420, minThresholdKg: 150, lastPurchaseRatePerKg: 240, primaryVendor: 'Guntur Agro Spice Traders', vendorPhone: '+91 98480 33412' },
     { id: 'sp-2', name: 'Byadgi KDL Chilis (Deep Natural Red Color)', sourcingOrigin: 'Byadgi APMC Yard, Karnataka', grade: 'Special Wrinkled', availableStockKg: 280, minThresholdKg: 100, lastPurchaseRatePerKg: 380, primaryVendor: 'Malaprabha Spices Hub', vendorPhone: '+91 98221 78901' },
     { id: 'sp-3', name: 'Desi Toor Dal (Unpolished Kandulu)', sourcingOrigin: 'Tandur Mandi, Telangana', grade: 'GI Tagged Organic', availableStockKg: 650, minThresholdKg: 200, lastPurchaseRatePerKg: 145, primaryVendor: 'Tandur Dal Mill Cooperative', vendorPhone: '+91 94401 11209' },

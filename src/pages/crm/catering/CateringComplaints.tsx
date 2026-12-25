@@ -188,7 +188,11 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
         <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase">Total Tickets</span>
           <p className="text-2xl font-black text-gray-900 mt-1">{tickets.length}</p>
-          <span className="text-[10px] text-purple-600 font-semibold">94% Resolution Rate</span>
+          <span className="text-[10px] text-purple-600 font-semibold">
+            {tickets.length > 0
+              ? `${Math.round((tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length / tickets.length) * 100)}% Resolution Rate`
+              : '0% Resolution Rate'}
+          </span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-red-100 shadow-2xs">
           <span className="text-[11px] font-bold text-red-600 uppercase">Open / Investigating</span>

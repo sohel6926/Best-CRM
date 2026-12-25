@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Send, MessageSquare, Tag, Users, Sparkles, 
   Clock, CheckCircle2, AlertCircle, Plus, Calendar, Gift, Edit3, Trash2, X
@@ -21,7 +22,7 @@ export const KaramMarketing: React.FC<{ onNotify?: (msg: string) => void }> = ({
   const [editingCampaign, setEditingCampaign] = useState<CampaignItem | null>(null);
   const [deleteCampaignId, setDeleteCampaignId] = useState<string | null>(null);
 
-  const [campaigns, setCampaigns] = useState<CampaignItem[]>([
+  const [campaigns, setCampaigns] = useSyncedCrmState<CampaignItem>('karam-podi-crm', 'marketing', [
     {
       id: 'CMP-01',
       name: 'Weekend Gunpowder Feast Offer',

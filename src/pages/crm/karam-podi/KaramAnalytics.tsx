@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   BarChart3, TrendingUp, PieChart, DollarSign, 
   Sparkles, Award, ShieldCheck, ArrowUpRight, Plus, Edit3, Trash2, X
@@ -15,7 +16,7 @@ interface FlavorShare {
 }
 
 export const KaramAnalytics: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
-  const [flavorShares, setFlavorShares] = useState<FlavorShare[]>([
+  const [flavorShares, setFlavorShares] = useSyncedCrmState<FlavorShare>('karam-podi-crm', 'analytics', [
     { id: 'FL-01', name: 'Kandi Podi (Gunpowder)', share: 38, monthlySalesKg: 420, revenue: 315000, marginPercent: 54 },
     { id: 'FL-02', name: 'Vellulli (Garlic) Karam', share: 27, monthlySalesKg: 300, revenue: 240000, marginPercent: 58 },
     { id: 'FL-03', name: 'Idli / Dosa Karam Podi', share: 20, monthlySalesKg: 220, revenue: 165000, marginPercent: 51 },

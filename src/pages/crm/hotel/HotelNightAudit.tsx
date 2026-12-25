@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { PaginatedTable } from '../../../components/PaginatedTable';
 import { 
   Moon, TrendingUp, CheckCircle2, DollarSign, 
@@ -8,7 +9,7 @@ import {
 export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [auditDate, setAuditDate] = useState('26 Nov 2026 (Day Close)');
   const [auditStatus, setAuditStatus] = useState<'Pending Midnight Run' | 'Audit Completed & Locked'>('Pending Midnight Run');
-  const [checklist, setChecklist] = useState([
+  const [checklist, setChecklist] = useSyncedCrmState('hotel-crm', 'night-audit', [
     { id: 'aud-1', title: 'Room Tariff Auto-Posting', desc: 'Post room charges and 12%/18% GST to 34 active guest room folios', status: 'Verified & Ready' },
     { id: 'aud-2', title: 'In-Room Dining KOT Balancing', desc: 'Match all kitchen orders with room charge slips and restaurant POS drawer', status: 'Balanced (₹32,450)' },
     { id: 'aud-3', title: 'Front Desk Cashier Drawer Reconciliation', desc: 'Cash in drawer matches UPI & Card swipe settlement receipts', status: 'Zero Variance' },

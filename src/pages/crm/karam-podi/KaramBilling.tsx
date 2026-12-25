@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   FileText, CheckCircle2, Search, Plus, Download, 
   Printer, ArrowRight, ShieldCheck, AlertCircle, Building2, Edit3, Trash2, X
@@ -22,7 +23,7 @@ interface KaramInvoice {
 export const KaramBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ onNotify }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const [invoices, setInvoices] = useState<KaramInvoice[]>([
+  const [invoices, setInvoices] = useSyncedCrmState<KaramInvoice>('karam-podi-crm', 'billing', [
     {
       id: 'INV-KP-2026-041',
       clientName: 'Ratnadeep Supermarket (Madhapur Hub)',

@@ -157,14 +157,16 @@ export const HotelReviewsReports: React.FC<{ onNotify?: (msg: string) => void }>
           {/* Reviews Scorecard */}
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="text-4xl font-extrabold text-gray-900">4.7</div>
+              <div className="text-4xl font-extrabold text-gray-900">
+                {reviews.length > 0 ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : '0.0'}
+              </div>
               <div>
                 <div className="flex items-center text-amber-500">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-amber-500" />
                   ))}
                 </div>
-                <div className="text-xs text-gray-500 mt-0.5">Based on 148 verified guest stays</div>
+                <div className="text-xs text-gray-500 mt-0.5">Based on {reviews.length} logged guest reviews</div>
               </div>
             </div>
 
