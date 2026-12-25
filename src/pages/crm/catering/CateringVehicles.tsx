@@ -3,7 +3,7 @@ import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
 import { 
   Truck, Navigation, Phone, CheckCircle2, 
   Clock, Shield, Plus, Fuel, AlertCircle,
-  Edit3, Trash2, X, Save
+  Edit3, Trash2, X, Save, Share2, Printer, Copy
 } from 'lucide-react';
 
 interface VehicleItem {
@@ -59,6 +59,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
   const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
   const [editingVeh, setEditingVeh] = useState<VehicleItem | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [showGatePassModal, setShowGatePassModal] = useState(false);
 
   const [formData, setFormData] = useState<Omit<VehicleItem, 'id'>>({
     vehicleNumber: '',
@@ -132,6 +133,55 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
     onNotify?.(`Vehicle ${v?.vehicleNumber || id} removed from fleet.`);
   };
 
+  const buildVehiclePassText = (v: VehicleItem) => {
+    const lines = [
+      `*VENUE LOADING GATE-PASS*`,
+      `Vehicle: ${v.vehicleNumber} (${v.model})`,
+      `Event: ${v.assignedEvent}`,
+      `Driver: ${v.driverName} (${v.driverPhone})`,
+      `Departure: ${v.departureTime}`,
+      `Diesel: ${v.dieselFilledLiters} Liters`,
+      v.loadSummary ? `Load: ${v.loadSummary}` : '',
+      `Status: ${v.status}`,
+    ].filter(Boolean);
+    return lines.join('\n');
+  };
+
+  const buildAllPassesText = () => {
+    if (vehicles.length === 0) return 'No vehicles scheduled in fleet.';
+    return vehicles.map((v, idx) => `#${idx + 1}\n${buildVehiclePassText(v)}`).join('\n\n----------------\n\n');
+  };
+
+  const sendDriverWhatsApp = (v: VehicleItem) => {
+    const digits = v.driverPhone.replace(/\D/g, '');
+    const waPhone = digits.length === 10 ? `91${digits}` : digits;
+    const text = buildVehiclePassText(v);
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    onNotify?.(`Opened WhatsApp gate-pass for ${v.driverName} (${v.vehicleNumber}).`);
+  };
+
+  const shareAllWhatsApp = () => {
+    const url = `https://wa.me/?text=${encodeURIComponent(buildAllPassesText())}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    onNotify?.('Opened WhatsApp to share all vehicle gate-passes.');
+  };
+
+  const copyAllPasses = async () => {
+    try {
+      await navigator.clipboard?.writeText(buildAllPassesText());
+      onNotify?.('All vehicle gate-passes copied to clipboard!');
+    } catch {
+      onNotify?.('Unable to copy automatically. Use WhatsApp or Print below.');
+    }
+  };
+
+  const printGatePass = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -154,7 +204,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
           </button>
           <button
             type="button"
-            onClick={() => onNotify?.('Dispatched venue loading pass to all drivers via WhatsApp!')}
+            onClick={() => setShowGatePassModal(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#5B21B6] border border-purple-200 text-xs font-bold transition cursor-pointer"
           >
             <Navigation className="h-3.5 w-3.5" />
@@ -209,23 +259,34 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
               )}
             </div>
 
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-1.5">
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => openEditModal(v)}
-                className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
-                title="Edit Vehicle"
+                onClick={() => sendDriverWhatsApp(v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition cursor-pointer"
+                title="Send Gate-Pass on WhatsApp"
               >
-                <Edit3 className="w-3.5 h-3.5" />
+                <Share2 className="w-3 h-3" />
+                <span>WhatsApp Pass</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setDeleteId(v.id)}
-                className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
-                title="Delete Vehicle"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(v)}
+                  className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 text-[#5B21B6] text-xs font-bold transition cursor-pointer"
+                  title="Edit Vehicle"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteId(v.id)}
+                  className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition cursor-pointer"
+                  title="Delete Vehicle"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -381,6 +442,94 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Venue Loading Gate-Pass Modal */}
+      {showGatePassModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="font-extrabold text-base text-gray-900">Venue Loading Gate-Pass</h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Send individual WhatsApp passes to drivers, share the full list, copy, or print.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGatePassModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {vehicles.length === 0 ? (
+                <p className="text-xs text-gray-500 text-center py-6">
+                  No vehicles in the fleet yet. Add a vehicle first to generate a gate-pass.
+                </p>
+              ) : (
+                vehicles.map((v) => (
+                  <div
+                    key={v.id}
+                    className="p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#5B21B6]">
+                        {v.departureTime}
+                      </span>
+                    </div>
+                    <p className="font-bold text-gray-900">{v.model}</p>
+                    <p className="text-gray-600">Event: {v.assignedEvent}</p>
+                    {v.loadSummary && <p className="text-gray-600">Load: {v.loadSummary}</p>}
+                    <div className="pt-2 border-t border-gray-200 flex items-center justify-between gap-2">
+                      <span className="text-gray-700 font-medium">
+                        {v.driverName} ({v.driverPhone})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => sendDriverWhatsApp(v)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition cursor-pointer shrink-0"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>Send Driver</span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={copyAllPasses}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy All</span>
+              </button>
+              <button
+                type="button"
+                onClick={printGatePass}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl text-xs font-bold text-[#5B21B6] cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Pass</span>
+              </button>
+              <button
+                type="button"
+                onClick={shareAllWhatsApp}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share All on WhatsApp</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
