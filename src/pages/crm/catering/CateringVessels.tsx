@@ -276,8 +276,8 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 px-4 py-3 border-b border-purple-100">
           <div className="flex flex-wrap items-center gap-2">
             {['All', 'Heavy Degs / Handis', 'Buffet Chafing Warmers', 'Crockery & Melamine', 'Cutlery & Spoons', 'Beverage Dispensers', 'Tandoor & Bhatti'].map(tab => (
               <button

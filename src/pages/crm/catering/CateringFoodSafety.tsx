@@ -247,8 +247,8 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
       </div>
 
       {/* Audit Checklist */}
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-[#E2E8F0]">
           <h3 className="font-extrabold text-sm text-[#1E1B4B]">Daily Station-Wise Safety Inspection</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {['All', 'Temperature Control', 'Oil & Cooking Quality', 'Water & Hygiene', 'Staff Medical & Pest Control'].map((cat) => (

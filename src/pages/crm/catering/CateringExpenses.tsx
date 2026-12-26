@@ -176,8 +176,10 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
       </div>
 
       {/* Expenses Table */}
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4">
-        <h3 className="font-extrabold text-sm text-[#1E1B4B]">Recent Daily Expense Vouchers</h3>
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E2E8F0]">
+          <h3 className="font-extrabold text-sm text-[#1E1B4B]">Recent Daily Expense Vouchers</h3>
+        </div>
         <div className="overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">
