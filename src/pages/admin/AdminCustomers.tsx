@@ -27,6 +27,13 @@ interface CustomerProfile {
   primaryService: 'Catering Weddings' | 'Hotel Corporate Stays' | 'Daily Lunch Boxes' | 'Podi / Pickles B2B';
 }
 
+const DEMO_CUSTOMERS: CustomerProfile[] = [
+  { id: 'CUST-101', name: 'M. Varma', businessOrFamily: 'Sri Sai Royal Catering', phone: '9849022334', email: 'varma@srisaircatering.in', city: 'Hyderabad', tier: 'VIP Client', totalSpend: 485000, totalOrders: 14, lastActive: '2026-12-22', gstin: '36AABCS1429B1Z5', creditLimit: 250000, creditDays: 15, primaryService: 'Catering Weddings' },
+  { id: 'CUST-102', name: 'Ramesh Reddy', businessOrFamily: 'GreenPark Mens & Womens PG', phone: '9700188992', email: 'ramesh@greenparkpg.in', city: 'Bengaluru', tier: 'Corporate', totalSpend: 215000, totalOrders: 8, lastActive: '2026-12-19', gstin: '29AADCG8821K1Z2', creditLimit: 150000, creditDays: 30, primaryService: 'Hotel Corporate Stays' },
+  { id: 'CUST-103', name: 'Ananya Sharma', businessOrFamily: 'Hitec Corporate Dabba', phone: '9988711223', email: 'ananya@hitecdabba.com', city: 'Hyderabad', tier: 'Frequent', totalSpend: 142000, totalOrders: 22, lastActive: '2026-12-18', creditLimit: 100000, creditDays: 15, primaryService: 'Daily Lunch Boxes' },
+  { id: 'CUST-104', name: 'Smt. Padma Devi', businessOrFamily: 'Avakaya Heritage Exports', phone: '9440155621', email: 'padma@avakayaexports.in', city: 'Guntur', tier: 'VIP Client', totalSpend: 310000, totalOrders: 11, lastActive: '2026-12-15', gstin: '37AABCA9912M1Z8', creditLimit: 200000, creditDays: 30, primaryService: 'Podi / Pickles B2B' },
+];
+
 export const AdminCustomers: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTier, setSelectedTier] = useState('ALL');
@@ -41,12 +48,12 @@ export const AdminCustomers: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+  const [customers, setCustomers] = useState<CustomerProfile[]>(DEMO_CUSTOMERS);
 
   useEffect(() => {
     void apiRequest<{ customers: Array<Record<string, unknown>> }>('/api/admin/customers')
       .then((res) => {
-        if (Array.isArray(res.customers)) {
+        if (Array.isArray(res.customers) && res.customers.length > 0) {
           setCustomers(
             res.customers.map((c) => ({
               id: String(c.id),

@@ -25,6 +25,12 @@ interface QuotationRecord {
   status: 'Draft' | 'Sent' | 'Viewed' | 'Accepted' | 'Declined' | 'Expired';
 }
 
+const DEMO_QUOTES: QuotationRecord[] = [
+  { id: 'QT-2026-01', clientName: 'M. Varma Caterers', phone: '9849022334', businessOrEvent: 'Catering CRM + Mobile App Bundle', dateCreated: '2026-12-18', validUntil: '2026-12-31', itemsOrScope: 'Multi-kitchen Catering Suite (20 Users)', totalGuestsOrUnits: 12, ratePerUnit: 3500, subtotal: 42000, gstAmount: 7560, totalQuoteAmount: 49560, estimatedMarginPercent: 72, version: 1, status: 'Accepted' },
+  { id: 'QT-2026-02', clientName: 'UrbanStay Hostels', phone: '9700144556', businessOrEvent: '350-Bed Hostel CRM Onboarding', dateCreated: '2026-12-20', validUntil: '2027-01-10', itemsOrScope: 'Hostel Rooms, Mess & Biometric Gate-Pass', totalGuestsOrUnits: 12, ratePerUnit: 2000, subtotal: 24000, gstAmount: 4320, totalQuoteAmount: 28320, estimatedMarginPercent: 68, version: 1, status: 'Sent' },
+  { id: 'QT-2026-03', clientName: 'Godavari Pickles Co.', phone: '9988277665', businessOrEvent: 'Pickle & Export CRM Annual', dateCreated: '2026-12-21', validUntil: '2027-01-15', itemsOrScope: 'Jaadi Curing, Wholesale & NRI Export Desk', totalGuestsOrUnits: 12, ratePerUnit: 1500, subtotal: 18000, gstAmount: 3240, totalQuoteAmount: 21240, estimatedMarginPercent: 64, version: 1, status: 'Viewed' },
+];
+
 export const AdminQuotations: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -38,12 +44,12 @@ export const AdminQuotations: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [quotes, setQuotes] = useState<QuotationRecord[]>([]);
+  const [quotes, setQuotes] = useState<QuotationRecord[]>(DEMO_QUOTES);
 
   useEffect(() => {
     void apiRequest<{ quotations: Array<Record<string, unknown>> }>('/api/admin/quotations')
       .then((res) => {
-        if (Array.isArray(res.quotations)) {
+        if (Array.isArray(res.quotations) && res.quotations.length > 0) {
           setQuotes(
             res.quotations.map((q) => ({
               id: String(q.code || q.id),

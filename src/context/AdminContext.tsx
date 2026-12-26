@@ -246,6 +246,206 @@ interface AdminContextType {
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
+function monthIsoDate(monthsAgo: number, day: number): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - monthsAgo);
+  d.setDate(day);
+  return d.toISOString().slice(0, 10);
+}
+
+const DEMO_TRANSACTIONS: SaleTransaction[] = [
+  {
+    id: 'demo-tx-1',
+    invoiceNo: 'INV-2026-101',
+    customerName: 'M. Varma Caterers',
+    businessName: 'Sri Sai Royal Catering',
+    crmName: 'Catering CRM',
+    crmId: 'catering-crm',
+    planName: 'Enterprise',
+    billingCycle: 'yearly',
+    amount: 42000,
+    gstAmount: 7560,
+    totalAmount: 49560,
+    date: monthIsoDate(0, 12),
+    status: 'paid',
+    paymentGateway: 'Razorpay',
+    region: 'Hyderabad, TS',
+  },
+  {
+    id: 'demo-tx-2',
+    invoiceNo: 'INV-2026-102',
+    customerName: 'Ramesh Reddy',
+    businessName: 'GreenPark Mens & Womens PG',
+    crmName: 'Hostel CRM',
+    crmId: 'hostel-crm',
+    planName: 'Professional',
+    billingCycle: 'yearly',
+    amount: 24000,
+    gstAmount: 4320,
+    totalAmount: 28320,
+    date: monthIsoDate(0, 6),
+    status: 'paid',
+    paymentGateway: 'UPI',
+    region: 'Bengaluru, KA',
+  },
+  {
+    id: 'demo-tx-3',
+    invoiceNo: 'INV-2026-103',
+    customerName: 'K. Rajasekhar',
+    businessName: 'Grand Kohinoor Suites',
+    crmName: 'Hotel CRM',
+    crmId: 'hotel-crm',
+    planName: 'Enterprise',
+    billingCycle: 'yearly',
+    amount: 48000,
+    gstAmount: 8640,
+    totalAmount: 56640,
+    date: monthIsoDate(1, 18),
+    status: 'paid',
+    paymentGateway: 'NetBanking',
+    region: 'Pune, MH',
+  },
+  {
+    id: 'demo-tx-4',
+    invoiceNo: 'INV-2026-104',
+    customerName: 'Ananya Foods',
+    businessName: 'Guntur Karam & Spice Co.',
+    crmName: 'Karam-Podi CRM',
+    crmId: 'karam-podi-crm',
+    planName: 'Professional',
+    billingCycle: 'yearly',
+    amount: 28000,
+    gstAmount: 5040,
+    totalAmount: 33040,
+    date: monthIsoDate(2, 14),
+    status: 'paid',
+    paymentGateway: 'UPI',
+    region: 'Vijayawada, AP',
+  },
+  {
+    id: 'demo-tx-5',
+    invoiceNo: 'INV-2026-105',
+    customerName: 'Vikram Tiffins',
+    businessName: 'Hitec Corporate Dabba',
+    crmName: 'Lunch-Box CRM',
+    crmId: 'lunch-box-crm',
+    planName: 'Professional',
+    billingCycle: 'yearly',
+    amount: 32000,
+    gstAmount: 5760,
+    totalAmount: 37760,
+    date: monthIsoDate(3, 10),
+    status: 'paid',
+    paymentGateway: 'Razorpay',
+    region: 'Hyderabad, TS',
+  },
+  {
+    id: 'demo-tx-6',
+    invoiceNo: 'INV-2026-106',
+    customerName: 'Smt. Padma Pickles',
+    businessName: 'Avakaya Heritage Exports',
+    crmName: 'Pickle Sales CRM',
+    crmId: 'pickles-crm',
+    planName: 'Starter',
+    billingCycle: 'yearly',
+    amount: 18000,
+    gstAmount: 3240,
+    totalAmount: 21240,
+    date: monthIsoDate(4, 20),
+    status: 'paid',
+    paymentGateway: 'UPI',
+    region: 'Guntur, AP',
+  },
+  {
+    id: 'demo-tx-7',
+    invoiceNo: 'INV-2026-107',
+    customerName: 'Srinivas Bakery',
+    businessName: 'OvenFresh Canteens',
+    crmName: 'Bakery & Canteens CRM',
+    crmId: 'bakery-canteen-crm',
+    planName: 'Professional',
+    billingCycle: 'monthly',
+    amount: 15000,
+    gstAmount: 2700,
+    totalAmount: 17700,
+    date: monthIsoDate(5, 8),
+    status: 'paid',
+    paymentGateway: 'Razorpay',
+    region: 'Chennai, TN',
+  },
+];
+
+const DEMO_LEADS: LeadItem[] = [
+  {
+    id: 'demo-lead-1',
+    name: 'Suresh Babu',
+    email: 'suresh@royalbanquets.in',
+    phone: '9849011223',
+    businessType: 'Wedding & Event Catering',
+    crmInterest: 'Catering CRM',
+    status: 'new',
+    assignedTo: 'Sales Team',
+    source: 'Website Demo',
+    notes: ['Requested 1,500-plate wedding costing demo'],
+    createdAt: monthIsoDate(0, 14),
+  },
+  {
+    id: 'demo-lead-2',
+    name: 'Priya Menon',
+    email: 'priya@urbanstaypg.com',
+    phone: '9700144556',
+    businessType: '350-Bed Student Hostel',
+    crmInterest: 'Hostel CRM',
+    status: 'contacted',
+    assignedTo: 'Anil',
+    source: 'WhatsApp',
+    notes: ['Needs biometric gate-pass + monthly mess billing'],
+    createdAt: monthIsoDate(0, 11),
+  },
+  {
+    id: 'demo-lead-3',
+    name: 'Karthik Rao',
+    email: 'karthik@godavaripickles.in',
+    phone: '9988277665',
+    businessType: 'Artisanal Pickle Exports',
+    crmInterest: 'Pickle Sales CRM',
+    status: 'converted',
+    assignedTo: 'Meera',
+    source: 'Consultation',
+    notes: ['Interested in NRI export & jaadi curing tracker'],
+    createdAt: monthIsoDate(0, 5),
+  },
+];
+
+const DEMO_TICKETS: SupportTicket[] = [
+  {
+    id: 'demo-tkt-1',
+    ticketNo: 'SUP-2026-01',
+    userName: 'M. Varma Caterers',
+    userEmail: 'varma@srisaircatering.in',
+    crmName: 'Catering CRM',
+    subject: 'Custom WhatsApp Gate-Pass header logo setup',
+    priority: 'high',
+    status: 'open',
+    assignedTo: 'Support Desk',
+    createdAt: monthIsoDate(0, 13),
+    messages: [{ sender: 'user', text: 'Please enable our company GSTIN on printed vessel gate passes.', time: '10:30 AM' }],
+  },
+  {
+    id: 'demo-tkt-2',
+    ticketNo: 'SUP-2026-02',
+    userName: 'GreenPark PG',
+    userEmail: 'admin@greenparkpg.in',
+    crmName: 'Hostel CRM',
+    subject: 'Bulk electricity meter CSV import assistance',
+    priority: 'medium',
+    status: 'in_progress',
+    assignedTo: 'Ravi (Tech)',
+    createdAt: monthIsoDate(0, 9),
+    messages: [{ sender: 'user', text: 'Need help mapping Room 101-210 sub-meter columns.', time: '03:15 PM' }],
+  },
+];
+
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<AdminRole>('super_admin');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => Boolean(getAccessToken()));
@@ -253,9 +453,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [transactions, setTransactions] = useState<SaleTransaction[]>([]);
-  const [leads, setLeads] = useState<LeadItem[]>([]);
-  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [transactions, setTransactions] = useState<SaleTransaction[]>(DEMO_TRANSACTIONS);
+  const [leads, setLeads] = useState<LeadItem[]>(DEMO_LEADS);
+  const [tickets, setTickets] = useState<SupportTicket[]>(DEMO_TICKETS);
   const [rules, setRules] = useState<DynamicPricingRule[]>([]);
   const [priceLogs, setPriceLogs] = useState<PriceHistoryLog[]>([]);
   const [coupons, setCoupons] = useState<CouponItem[]>([]);
@@ -340,25 +540,24 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         })
       );
 
-      setTransactions(
-        (salesRes.sales || []).map((s, idx) => ({
-          id: String(s.id),
-          invoiceNo: String(s.reference || `INV-${1001 + idx}`),
-          customerName: String(s.party || ''),
-          businessName: String(s.party || ''),
-          crmName: String(s.category || 'CRM Subscription'),
-          crmId: 'catering-crm',
-          planName: 'Subscription',
-          billingCycle: 'monthly',
-          amount: Number(s.amount || 0),
-          gstAmount: Math.round(Number(s.amount || 0) * 0.18),
-          totalAmount: Number(s.amount || 0),
-          date: String(s.createdAt || '').slice(0, 10),
-          status: 'paid',
-          paymentGateway: 'UPI',
-          region: 'India',
-        }))
-      );
+      const mappedSales: SaleTransaction[] = (salesRes.sales || []).map((s, idx) => ({
+        id: String(s.id),
+        invoiceNo: String(s.reference || `INV-${1001 + idx}`),
+        customerName: String(s.party || ''),
+        businessName: String(s.party || ''),
+        crmName: String(s.category || 'CRM Subscription'),
+        crmId: 'catering-crm',
+        planName: 'Subscription',
+        billingCycle: 'monthly',
+        amount: Number(s.amount || 0),
+        gstAmount: Math.round(Number(s.amount || 0) * 0.18),
+        totalAmount: Number(s.amount || 0),
+        date: String(s.createdAt || '').slice(0, 10),
+        status: 'paid',
+        paymentGateway: 'UPI',
+        region: 'India',
+      }));
+      setTransactions(mappedSales.length > 0 ? mappedSales : DEMO_TRANSACTIONS);
 
       if (siteConfigRes.config) {
         const cfg = siteConfigRes.config;
@@ -373,45 +572,43 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      setLeads(
-        (leadsRes.leads || []).map((l) => ({
-          id: String(l.id),
-          name: String(l.name || ''),
-          email: String(l.email || ''),
-          phone: String(l.phone || ''),
-          businessType: String(l.businessType || ''),
-          crmInterest: String(l.crmInterest || ''),
-          status: (l.status as LeadItem['status']) || 'new',
-          assignedTo: String(l.assignedTo || ''),
-          source: (l.source as LeadItem['source']) || 'Website Demo',
-          notes: Array.isArray(l.notes)
-            ? l.notes.map((n) => (typeof n === 'string' ? n : String((n as Record<string, unknown>).text || '')))
-            : [],
-          createdAt: String(l.createdAt || '').slice(0, 10),
-        }))
-      );
+      const mappedLeads: LeadItem[] = (leadsRes.leads || []).map((l) => ({
+        id: String(l.id),
+        name: String(l.name || ''),
+        email: String(l.email || ''),
+        phone: String(l.phone || ''),
+        businessType: String(l.businessType || ''),
+        crmInterest: String(l.crmInterest || ''),
+        status: (l.status as LeadItem['status']) || 'new',
+        assignedTo: String(l.assignedTo || ''),
+        source: (l.source as LeadItem['source']) || 'Website Demo',
+        notes: Array.isArray(l.notes)
+          ? l.notes.map((n) => (typeof n === 'string' ? n : String((n as Record<string, unknown>).text || '')))
+          : [],
+        createdAt: String(l.createdAt || '').slice(0, 10),
+      }));
+      setLeads(mappedLeads.length > 0 ? mappedLeads : DEMO_LEADS);
 
-      setTickets(
-        (ticketsRes.tickets || []).map((t) => ({
-          id: String(t.id),
-          ticketNo: String(t.ticketNo || ''),
-          userName: String(t.userName || ''),
-          userEmail: String(t.userEmail || ''),
-          crmName: String(t.crmName || ''),
-          subject: String(t.subject || ''),
-          priority: (t.priority as SupportTicket['priority']) || 'medium',
-          status: (t.status as SupportTicket['status']) || 'open',
-          assignedTo: String(t.assignedTo || ''),
-          createdAt: String(t.createdAt || '').slice(0, 10),
-          messages: Array.isArray(t.messages)
-            ? t.messages.map((m) => ({
-                sender: 'user',
-                text: String((m as Record<string, unknown>).text || ''),
-                time: String((m as Record<string, unknown>).createdAt || ''),
-              }))
-            : [],
-        }))
-      );
+      const mappedTickets: SupportTicket[] = (ticketsRes.tickets || []).map((t) => ({
+        id: String(t.id),
+        ticketNo: String(t.ticketNo || ''),
+        userName: String(t.userName || ''),
+        userEmail: String(t.userEmail || ''),
+        crmName: String(t.crmName || ''),
+        subject: String(t.subject || ''),
+        priority: (t.priority as SupportTicket['priority']) || 'medium',
+        status: (t.status as SupportTicket['status']) || 'open',
+        assignedTo: String(t.assignedTo || ''),
+        createdAt: String(t.createdAt || '').slice(0, 10),
+        messages: Array.isArray(t.messages)
+          ? t.messages.map((m) => ({
+              sender: 'user',
+              text: String((m as Record<string, unknown>).text || ''),
+              time: String((m as Record<string, unknown>).createdAt || ''),
+            }))
+          : [],
+      }));
+      setTickets(mappedTickets.length > 0 ? mappedTickets : DEMO_TICKETS);
 
       setRules(
         (rulesRes.pricingRules || []).map((r) => ({

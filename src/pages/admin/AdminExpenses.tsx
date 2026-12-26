@@ -19,6 +19,13 @@ interface ExpenseRecord {
   approvalStatus: 'Approved' | 'Pending Review';
 }
 
+const DEMO_EXPENSES: ExpenseRecord[] = [
+  { id: 'EXP-101', category: 'Raw Kirana & Mandi', title: 'Sona Masoori Rice & Basmati 250kg Lot', amount: 22500, paidBy: 'Accounts Desk', paymentMethod: 'Bank Transfer', date: '2026-12-20', branch: 'Main Kitchen (Madhapur)', approvalStatus: 'Approved' },
+  { id: 'EXP-102', category: 'Fuel & Logistics', title: 'Tata Ace & Bolero Monthly Diesel Top-Up', amount: 14800, paidBy: 'Fleet Supervisor', paymentMethod: 'UPI Corporate', date: '2026-12-18', branch: 'Main Kitchen (Madhapur)', approvalStatus: 'Approved' },
+  { id: 'EXP-103', category: 'Kitchen Utilities & Gas', title: '12 Commercial 19kg LPG Cylinders Refill', amount: 21600, paidBy: 'Kitchen Store', paymentMethod: 'UPI Corporate', date: '2026-12-15', branch: 'Hitec Hub', approvalStatus: 'Approved' },
+  { id: 'EXP-104', category: 'Packaging & Boxes', title: 'Leakproof Insulated Tiffin Containers (500 pcs)', amount: 11200, paidBy: 'Admin Desk', paymentMethod: 'Cash / Petty Cash', date: '2026-12-12', branch: 'Main Kitchen (Madhapur)', approvalStatus: 'Pending Review' },
+];
+
 export const AdminExpenses: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCat, setSelectedCat] = useState('ALL');
@@ -32,12 +39,12 @@ export const AdminExpenses: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseRecord[]>(DEMO_EXPENSES);
 
   useEffect(() => {
     void apiRequest<{ expenses: Array<Record<string, unknown>> }>('/api/admin/expenses')
       .then((res) => {
-        if (Array.isArray(res.expenses)) {
+        if (Array.isArray(res.expenses) && res.expenses.length > 0) {
           setExpenses(
             res.expenses.map((e) => ({
               id: String(e.id),

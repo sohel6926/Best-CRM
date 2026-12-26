@@ -15,6 +15,13 @@ interface CashbookEntry {
   amount: number;
 }
 
+const DEMO_LEDGER: CashbookEntry[] = [
+  { id: 'TX-801', date: '2026-12-22', description: 'Sri Sai Royal Catering — Annual Enterprise Subscription', account: 'HDFC Corporate A/C', type: 'INFLOW', amount: 49560 },
+  { id: 'TX-802', date: '2026-12-20', description: 'Sona Masoori & Basmati Bulk Mandi Settlement', account: 'HDFC Corporate A/C', type: 'OUTFLOW', amount: 22500 },
+  { id: 'TX-803', date: '2026-12-18', description: 'GreenPark PG — Hostel CRM Renewal', account: 'UPI Corporate', type: 'INFLOW', amount: 28320 },
+  { id: 'TX-804', date: '2026-12-15', description: 'Commercial LPG Cylinder Batch Payment', account: 'UPI Corporate', type: 'OUTFLOW', amount: 21600 },
+];
+
 export const AdminLedger: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState('FY 2026-27 (YTD)');
   const [notification, setNotification] = useState<string | null>(null);
@@ -24,12 +31,12 @@ export const AdminLedger: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [cashbookEntries, setCashbookEntries] = useState<CashbookEntry[]>([]);
+  const [cashbookEntries, setCashbookEntries] = useState<CashbookEntry[]>(DEMO_LEDGER);
 
   useEffect(() => {
     void apiRequest<{ ledgerEntries: Array<Record<string, unknown>> }>('/api/admin/ledger')
       .then((res) => {
-        if (Array.isArray(res.ledgerEntries)) {
+        if (Array.isArray(res.ledgerEntries) && res.ledgerEntries.length > 0) {
           setCashbookEntries(
             res.ledgerEntries.map((l) => ({
               id: String(l.id),

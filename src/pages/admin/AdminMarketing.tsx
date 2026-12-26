@@ -19,6 +19,12 @@ interface AdCampaign {
   status: 'Active' | 'Optimizing' | 'Paused';
 }
 
+const DEMO_CAMPAIGNS: AdCampaign[] = [
+  { id: 'CMP-101', code: 'META-CAT-01', channel: 'Meta (Instagram & Facebook)', campaignName: 'Wedding Catering CRM Launch Ads', monthlyBudget: 35000, actualSpend: 24500, leadsGenerated: 185, conversions: 24, costPerLead: 132, roas: '6.4x', status: 'Active' },
+  { id: 'CMP-102', code: 'GADS-HST-02', channel: 'Google Ads (Local Search)', campaignName: 'Hostel & PG Management Software Search', monthlyBudget: 25000, actualSpend: 19200, leadsGenerated: 112, conversions: 16, costPerLead: 171, roas: '5.1x', status: 'Active' },
+  { id: 'CMP-103', code: 'WA-PICK-03', channel: 'WhatsApp API Broadcast', campaignName: 'Pickle & Karam-Podi Business Owners', monthlyBudget: 12000, actualSpend: 8400, leadsGenerated: 94, conversions: 14, costPerLead: 89, roas: '7.2x', status: 'Optimizing' },
+];
+
 export const AdminMarketing: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'ads' | 'calendar'>('ads');
   const [notification, setNotification] = useState<string | null>(null);
@@ -28,14 +34,16 @@ export const AdminMarketing: React.FC = () => {
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const [campaigns, setCampaigns] = useState<AdCampaign[]>([]);
+  const [campaigns, setCampaigns] = useState<AdCampaign[]>(DEMO_CAMPAIGNS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     void apiRequest<{ campaigns: AdCampaign[] }>('/api/admin/marketing')
       .then((res) => {
-        if (active) setCampaigns(res.campaigns || []);
+        if (active && Array.isArray(res.campaigns) && res.campaigns.length > 0) {
+          setCampaigns(res.campaigns);
+        }
       })
       .catch((err) => {
         if (active) notify(err instanceof Error ? err.message : 'Failed to load campaigns');

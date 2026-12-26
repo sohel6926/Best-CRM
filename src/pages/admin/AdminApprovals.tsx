@@ -32,6 +32,18 @@ interface MonthPeriod {
   gstr1Ready: boolean;
 }
 
+const DEMO_APPROVALS: ApprovalRequest[] = [
+  { id: 'APR-101', type: 'Low Margin Quote', reference: 'QT-2026-089', amount: 185000, requestedBy: 'Sales Manager', backupApprover: 'Founder / Owner', reason: '1,200-pax repeat corporate wedding discount (12% off rack)', status: 'Pending' },
+  { id: 'APR-102', type: 'Emergency PO', reference: 'PO-2026-412', amount: 34200, requestedBy: 'Kitchen Store', backupApprover: 'Finance Head', reason: 'Urgent pure desi ghee & saffron lot for weekend muhurtham', status: 'Pending' },
+  { id: 'APR-103', type: 'Credit Note', reference: 'CN-2026-019', amount: 6500, requestedBy: 'Accounts Desk', backupApprover: 'Owner', reason: '50 plates reduced in final headcount confirmation', status: 'Approved' },
+];
+
+const DEMO_PERIODS: MonthPeriod[] = [
+  { month: 'October 2026', locked: true, gstSales: 412000, gstr1Ready: true },
+  { month: 'November 2026', locked: true, gstSales: 486000, gstr1Ready: true },
+  { month: 'December 2026', locked: false, gstSales: 244260, gstr1Ready: false },
+];
+
 export function AdminApprovals() {
   const { currentRole, canPerformAction, maskAmount } = useRbac();
   const [tab, setTab] = useState<'inbox' | 'closing' | 'split'>('inbox');
@@ -42,7 +54,7 @@ export function AdminApprovals() {
     setTimeout(() => setToast(null), 3200);
   };
 
-  const [requests, setRequests] = useState<ApprovalRequest[]>([]);
+  const [requests, setRequests] = useState<ApprovalRequest[]>(DEMO_APPROVALS);
 
   useEffect(() => {
     void Promise.all([
@@ -50,7 +62,7 @@ export function AdminApprovals() {
       apiRequest<{ periods: Array<Record<string, unknown>> }>('/api/admin/approvals/periods'),
     ])
       .then(([aprRes, perRes]) => {
-        if (Array.isArray(aprRes.approvals)) {
+        if (Array.isArray(aprRes.approvals) && aprRes.approvals.length > 0) {
           setRequests(
             aprRes.approvals.map((a) => ({
               id: String(a.id),
@@ -64,7 +76,7 @@ export function AdminApprovals() {
             }))
           );
         }
-        if (Array.isArray(perRes.periods)) {
+        if (Array.isArray(perRes.periods) && perRes.periods.length > 0) {
           setPeriods(
             perRes.periods.map((p) => ({
               month: String(p.month || ''),
@@ -78,7 +90,7 @@ export function AdminApprovals() {
       .catch(() => {});
   }, []);
 
-  const [periods, setPeriods] = useState<MonthPeriod[]>([]);
+  const [periods, setPeriods] = useState<MonthPeriod[]>(DEMO_PERIODS);
 
   const [splitBillTotal, setSplitBillTotal] = useState(10000);
   const [splitA, setSplitA] = useState(40);

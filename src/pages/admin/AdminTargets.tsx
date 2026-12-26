@@ -46,8 +46,15 @@ function parseNumeric(val: string): number {
   return Number.isFinite(num) ? num : 0;
 }
 
+const DEMO_TARGETS: TargetGoalRecord[] = [
+  { id: 'TGT-101', crmId: 'admin', metric: 'Monthly SaaS Recurring Revenue', targetVal: '500000', achievedVal: '385000', owner: 'Founder Desk', status: 'On Track' },
+  { id: 'TGT-102', crmId: 'catering-crm', metric: 'New Catering CRM Subscribers', targetVal: '25', achievedVal: '28', owner: 'Hyderabad Sales', status: 'Exceeding' },
+  { id: 'TGT-103', crmId: 'hostel-crm', metric: 'Hostel & PG Onboarding', targetVal: '20', achievedVal: '14', owner: 'Bengaluru Team', status: 'On Track' },
+  { id: 'TGT-104', crmId: 'hotel-crm', metric: 'Boutique Hotel Deals', targetVal: '15', achievedVal: '9', owner: 'Pune Desk', status: 'At Risk' },
+];
+
 export function AdminTargets() {
-  const [targets, setTargets] = useState<TargetGoalRecord[]>([]);
+  const [targets, setTargets] = useState<TargetGoalRecord[]>(DEMO_TARGETS);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -69,9 +76,9 @@ export function AdminTargets() {
     setError('');
     try {
       const res = await apiRequest<{ targets: TargetGoalRecord[] }>('/api/admin/targets');
-      setTargets(res.targets || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load targets');
+      setTargets(Array.isArray(res.targets) && res.targets.length > 0 ? res.targets : DEMO_TARGETS);
+    } catch {
+      setTargets(DEMO_TARGETS);
     } finally {
       setLoading(false);
     }
