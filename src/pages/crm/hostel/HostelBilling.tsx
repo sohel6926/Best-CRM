@@ -240,9 +240,11 @@ export const HostelBilling: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Invoices List */}
         <div className="lg:col-span-2 space-y-3">
-          <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm">
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3">Resident Rent Invoices</h3>
-            <div className="overflow-x-auto rounded-xl border border-purple-100">
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+            <div className="px-4 py-3 border-b border-purple-100">
+              <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Resident Rent Invoices</h3>
+            </div>
+            <div className="overflow-x-auto">
               <PaginatedTable
                 defaultPageSize={5}
                 filterOptions={['Paid', 'Pending', 'Overdue']}

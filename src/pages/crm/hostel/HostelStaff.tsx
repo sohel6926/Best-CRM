@@ -179,8 +179,8 @@ export const HostelStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
       </div>
 
       {/* Staff Roster Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex justify-between items-center pb-3 border-b border-purple-50">
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div className="flex justify-between items-center px-4 py-3 border-b border-purple-100">
           <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
             Staff Directory & Duty Shifts ({staff.length})
           </h3>
@@ -203,13 +203,13 @@ export const HostelStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
             <tbody className="divide-y divide-purple-50">
               {staff.map(s => (
                 <tr key={s.id} className="hover:bg-purple-50/30 transition-all">
-                  <td className="py-3.5 px-4 font-bold text-gray-900">{s.name}</td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 bg-purple-50 text-purple-700 font-semibold rounded border border-purple-100 text-[11px]">
+                  <td className="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">{s.name}</td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
+                    <span className="px-2 py-0.5 bg-purple-50 text-purple-700 font-semibold rounded border border-purple-100 text-[11px] whitespace-nowrap inline-block">
                       {s.role}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 text-gray-600 font-mono">{s.phone}</td>
+                  <td className="py-3.5 px-4 text-gray-600 font-mono whitespace-nowrap">{s.phone}</td>
                   <td className="py-3.5 px-4 text-gray-700 font-medium">{s.shiftTiming}</td>
                   <td className="py-3.5 px-4 text-right font-bold text-gray-900">₹{s.monthlySalary.toLocaleString()}</td>
                   <td className="py-3.5 px-4 text-right text-amber-700 font-semibold">
@@ -282,7 +282,7 @@ export const HostelStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-700">Phone</label>
-                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.phone || ''} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="+91 98765 43210" />
+                  <input type="tel" inputMode="numeric" maxLength={10} className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.phone || ''} onChange={e => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile number" />
                 </div>
               </div>
               <div>

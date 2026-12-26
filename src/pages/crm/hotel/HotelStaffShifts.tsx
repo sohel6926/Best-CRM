@@ -301,7 +301,7 @@ export const HotelStaffShifts: React.FC<{ onNotify?: (msg: string) => void }> = 
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-700">Phone</label>
-                  <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.phone || ''} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="+91 98765 43210" />
+                  <input type="tel" inputMode="numeric" maxLength={10} className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.phone || ''} onChange={e => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile number" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">

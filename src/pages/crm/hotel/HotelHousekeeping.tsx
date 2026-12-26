@@ -149,7 +149,7 @@ export const HotelHousekeeping: React.FC<{ onNotify?: (msg: string) => void }> =
       </div>
 
       {/* Room Turnover Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">

@@ -141,8 +141,10 @@ export const LunchReports: React.FC<{ onNotify?: (msg: string) => void }> = ({ o
       </div>
 
       {/* Corridor Breakdown Table */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
-        <h3 className="font-extrabold text-sm text-gray-900">Corridor-wise Delivery & On-Time Performance</h3>
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="font-extrabold text-sm text-gray-900">Corridor-wise Delivery & On-Time Performance</h3>
+        </div>
         <div className="overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">

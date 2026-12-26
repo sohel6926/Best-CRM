@@ -162,12 +162,14 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: In-House Folios */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
-              Active Guest Bills Awaiting Checkout
-            </h3>
+          <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+            <div className="px-4 py-3 border-b border-purple-100">
+              <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+                Active Guest Bills Awaiting Checkout
+              </h3>
+            </div>
 
-            <div className="overflow-x-auto rounded-xl border border-purple-100">
+            <div className="overflow-x-auto">
               <PaginatedTable
                 defaultPageSize={5}
                 filterOptions={['Pending Checkout', 'Settled & Paid']}

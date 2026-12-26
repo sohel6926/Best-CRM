@@ -327,7 +327,7 @@ export const HostelGatePass: React.FC<{ onNotify?: (msg: string) => void }> = ({
               </div>
               <div>
                 <label className="text-xs font-bold text-gray-700">Parent Phone</label>
-                <input className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.parentPhone || ''} onChange={e => setFormData({ ...formData, parentPhone: e.target.value })} placeholder="+91 98765 43210" />
+                <input type="tel" inputMode="numeric" maxLength={10} className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.parentPhone || ''} onChange={e => setFormData({ ...formData, parentPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })} placeholder="10-digit mobile number" />
               </div>
               <div>
                 <label className="text-xs font-bold text-gray-700">Reason</label>

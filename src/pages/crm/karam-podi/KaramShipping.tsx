@@ -165,7 +165,7 @@ export const KaramShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       </div>
 
       {/* Shipments Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <PaginatedTable className="w-full text-left text-xs">
             <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#475569]">

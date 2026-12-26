@@ -134,12 +134,14 @@ export const HotelNightAudit: React.FC<{ onNotify?: (msg: string) => void }> = (
       </div>
 
       {/* Night Audit Verification Checklist */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
-          Automated Night Audit Verification Checklist ({auditDate})
-        </h3>
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-purple-100">
+          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
+            Automated Night Audit Verification Checklist ({auditDate})
+          </h3>
+        </div>
 
-        <div className="overflow-x-auto rounded-xl border border-purple-100">
+        <div className="overflow-x-auto">
           <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[650px]">
             <thead>
               <tr className="bg-purple-50/70 text-[10px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-purple-100">
