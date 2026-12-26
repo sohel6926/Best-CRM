@@ -329,7 +329,7 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
 
       {/* Dispatches Table */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-x-auto">
-        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1050px]">
+        <PaginatedTable defaultPageSize={5} className="w-full text-left border-collapse min-w-[1250px]">
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-purple-900 uppercase tracking-wider border-b border-gray-200">
               <th className="py-3 px-4">Order &amp; Event</th>
@@ -338,7 +338,7 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
               <th className="py-3 px-4">Timing</th>
               <th className="py-3 px-4">Load &amp; Incharge</th>
               <th className="py-3 px-4">Temp &amp; Status</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-xs">
@@ -351,14 +351,14 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
             ) : (
               filteredDispatches.map(order => (
                 <tr key={order.id} className="hover:bg-purple-50/30 transition align-top">
-                  <td className="py-3.5 px-4">
-                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800">
+                  <td className="py-3.5 px-4 min-w-[200px]">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-purple-100 text-purple-800 whitespace-nowrap">
                       {order.orderNumber}
                     </span>
                     <p className="font-extrabold text-gray-900 mt-1">{order.eventName}</p>
                     <p className="text-[11px] text-gray-500">{order.mealType}</p>
                   </td>
-                  <td className="py-3.5 px-4 max-w-[210px]">
+                  <td className="py-3.5 px-4 min-w-[230px]">
                     <p className="font-bold text-gray-800 flex items-start gap-1">
                       <MapPin className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
                       <span>{order.venueName}</span>
@@ -367,19 +367,19 @@ export const CateringDispatch: React.FC<{ onNotify?: (msg: string) => void }> = 
                       <p className="text-[11px] text-gray-500 mt-0.5 pl-4.5">{order.venueAddress}</p>
                     )}
                   </td>
-                  <td className="py-3.5 px-4">
-                    <p className="font-bold text-gray-800 flex items-center gap-1">
+                  <td className="py-3.5 px-4 min-w-[240px]">
+                    <p className="font-bold text-gray-800 flex items-center gap-1 whitespace-nowrap">
                       <Truck className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                       <span>{order.assignedVehicle}</span>
                     </p>
-                    <p className="text-[11px] text-gray-600 mt-0.5">
+                    <p className="text-[11px] text-gray-600 mt-0.5 whitespace-nowrap">
                       {order.driverName}
                       {order.driverPhone && (
                         <>
                           {' • '}
                           <a
                             href={`tel:${order.driverPhone}`}
-                            className="text-purple-700 font-bold hover:underline inline-flex items-center gap-0.5"
+                            className="text-purple-700 font-bold hover:underline inline-flex items-center gap-0.5 whitespace-nowrap"
                           >
                             <Phone className="w-3 h-3" />
                             {order.driverPhone}

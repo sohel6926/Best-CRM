@@ -164,8 +164,8 @@ export const CateringStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
       </div>
 
       {/* Roster Table */}
-      <div className="bg-white rounded-2xl p-6 border border-purple-100 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-purple-50">
+      <div className="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 px-4 py-3 border-b border-purple-100">
           <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">
             Assigned Kitchen & Dining Personnel ({staffList.length})
           </h3>
@@ -184,15 +184,15 @@ export const CateringStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
         </div>
 
         <div className="overflow-x-auto">
-          <PaginatedTable className="w-full text-left text-xs">
+          <PaginatedTable className="w-full text-left text-xs min-w-[900px]">
             <thead className="bg-purple-50/70 text-purple-900 font-semibold border-b border-purple-100">
               <tr>
                 <th className="py-3 px-4">Staff / Karigar Name</th>
-                <th className="py-3 px-4">Designation</th>
-                <th className="py-3 px-4">Phone</th>
-                <th className="py-3 px-4 text-right">Daily Bhatta</th>
-                <th className="py-3 px-4 text-right">Advance Paid</th>
-                <th className="py-3 px-4 text-right">Pending Balance</th>
+                <th className="py-3 px-4 text-center">Designation</th>
+                <th className="py-3 px-4 text-center">Phone</th>
+                <th className="py-3 px-4 text-center">Daily Bhatta</th>
+                <th className="py-3 px-4 text-center">Advance Paid</th>
+                <th className="py-3 px-4 text-center">Pending Balance</th>
                 <th className="py-3 px-4 text-center">Status</th>
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
@@ -202,13 +202,13 @@ export const CateringStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                 const pending = st.dailyBhatta - st.advancePaid;
                 return (
                   <tr key={st.id} className="hover:bg-purple-50/30 transition-all">
-                    <td className="py-3.5 px-4 font-bold text-gray-900">{st.name}</td>
-                    <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 font-semibold rounded-md border border-purple-100">
+                    <td className="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">{st.name}</td>
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                      <span className="px-2.5 py-0.5 bg-purple-50 text-purple-700 font-semibold rounded-md border border-purple-100 whitespace-nowrap inline-block">
                         {st.role}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-gray-600 font-mono">{st.phone}</td>
+                    <td className="py-3.5 px-4 text-gray-600 font-mono whitespace-nowrap text-center">{st.phone}</td>
                     <td className="py-3.5 px-4 text-right font-bold text-gray-900">₹{st.dailyBhatta.toLocaleString()}</td>
                     <td className="py-3.5 px-4 text-right text-amber-700 font-semibold">₹{st.advancePaid.toLocaleString()}</td>
                     <td className="py-3.5 px-4 text-right font-bold text-purple-900">₹{pending.toLocaleString()}</td>

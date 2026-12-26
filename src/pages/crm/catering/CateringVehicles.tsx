@@ -220,7 +220,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
           defaultPageSize={5}
           filterOptions={['Loading at Kitchen', 'In Transit to Venue', 'At Function Venue', 'Returned to Depot']}
           filterPlaceholder="Filter vehicles, drivers, events..."
-          className="w-full text-left border-collapse min-w-[950px]"
+          className="w-full text-left border-collapse min-w-[1050px]"
         >
           <thead>
             <tr className="bg-purple-50/70 text-[11px] font-extrabold text-[#5B21B6] uppercase tracking-wider border-b border-[#E2E8F0]">
@@ -231,7 +231,7 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
               <th className="py-3 px-4">Diesel</th>
               <th className="py-3 px-4">Items / Load</th>
               <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-4 text-right">Actions</th>
+              <th className="py-3 px-4 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-xs">
@@ -244,16 +244,16 @@ export const CateringVehicles: React.FC<{ onNotify?: (msg: string) => void }> = 
             ) : (
               vehicles.map((v) => (
                 <tr key={v.id} className="hover:bg-purple-50/30 transition align-top">
-                  <td className="py-3.5 px-4">
-                    <span className="text-[11px] font-extrabold text-[#5B21B6]">{v.vehicleNumber}</span>
+                  <td className="py-3.5 px-4 min-w-[200px]">
+                    <span className="text-[11px] font-extrabold text-[#5B21B6] whitespace-nowrap inline-block">{v.vehicleNumber}</span>
                     <p className="font-bold text-[#1E1B4B] mt-0.5">{v.model}</p>
                   </td>
-                  <td className="py-3.5 px-4 max-w-[220px] text-[#475569] font-medium">
+                  <td className="py-3.5 px-4 min-w-[200px] text-[#475569] font-medium">
                     {v.assignedEvent}
                   </td>
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <p className="font-bold text-[#1E1B4B]">{v.driverName}</p>
-                    <a href={`tel:${v.driverPhone}`} className="font-mono text-[11px] text-[#5B21B6] hover:underline">
+                    <a href={`tel:${v.driverPhone}`} className="font-mono text-[11px] text-[#5B21B6] hover:underline whitespace-nowrap">
                       {v.driverPhone}
                     </a>
                   </td>

@@ -776,7 +776,11 @@ export const PicklePayroll: React.FC<{
               <thead className="bg-[#FAF8FF] border-b border-[#EDE9FE] text-gray-600 font-bold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="p-3.5">Employee Name</th>
-                  <th className="p-3.5">Base Rate (Monthly / Batch Processing Wage)</th>
+                  <th className="p-3.5 leading-tight whitespace-normal">
+                    Base Rate
+                    <span className="block text-[9px] font-semibold text-gray-500">Monthly / Batch</span>
+                    <span className="block text-[9px] font-semibold text-gray-500">Processing Wage</span>
+                  </th>
                   <th className="p-3.5 text-center">Duty Days</th>
                   <th className="p-3.5 text-center">Overtime</th>
                   <th className="p-3.5 text-center">Advances</th>
