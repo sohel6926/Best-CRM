@@ -23,6 +23,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
   const { users, transactions, leads, tickets, customPlanPrices } = useAdmin();
   const [dateRange, setDateRange] = useState<'today' | '7days' | '30days' | 'year'>('30days');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
+  const [monthlyGoal, setMonthlyGoal] = useState<number>(100000);
 
   // Multiplier for date filtering
   const multiplier = dateRange === 'today' ? 0.08 : dateRange === '7days' ? 0.35 : dateRange === '30days' ? 1.0 : 12.0;
@@ -54,11 +55,12 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
     return { key, label: i === 5 ? `${label} (Now)` : label, collected };
   });
 
-  const maxCollected = Math.max(...monthlySeries.map((m) => m.collected), 0);
-  const chartCeiling = maxCollected > 0 ? Math.ceil((maxCollected * 1.25) / 1000) * 1000 : 50000;
-  const monthlyData = monthlySeries.map((m, idx) => {
-    const target = maxCollected > 0 ? Math.round(chartCeiling * (0.65 + idx * 0.06)) : 0;
-    return { ...m, target };
+  const maxVal = Math.max(...monthlySeries.map((m) => m.collected), monthlyGoal, 1);
+  const chartCeiling = Math.ceil((maxVal * 1.15) / 1000) * 1000;
+  const monthlyData = monthlySeries.map((m) => {
+    const target = monthlyGoal;
+    const diff = m.collected - target;
+    return { ...m, target, diff };
   });
 
   const formatShortInr = (val: number) => {
@@ -233,72 +235,100 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
       {/* Trend Visualizer & Revenue Distribution */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 8 Cols: Revenue Trend Chart */}
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs lg:col-span-8 flex flex-col justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-5 sm:p-6 shadow-xs lg:col-span-8 flex flex-col justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#1E1B4B]">Monthly Revenue vs Target</h2>
+              <h2 className="text-base font-bold text-[#1E1B4B]">Monthly Revenue: Goal vs Achieved</h2>
               <p className="text-xs text-[#64748B]">
-                Money actually collected (Paid) compared against your monthly goal
+                Each month shows your Achieved (Collected) candle, your Goal candle, and the difference.
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="flex items-center gap-1.5 font-semibold text-[#5B21B6]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#5B21B6]" /> Collected (Paid)
+                <span className="h-3 w-3 rounded-xs bg-[#5B21B6]" /> Achieved
               </span>
-              <span className="flex items-center gap-1.5 font-semibold text-[#7C3AED]/60">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#DDD6FE]" /> Monthly Target
+              <span className="flex items-center gap-1.5 font-semibold text-[#64748B]">
+                <span className="h-3 w-3 rounded-xs bg-[#DDD6FE] border border-[#C4B5FD]" /> Goal
               </span>
+              <label className="flex items-center gap-1.5 font-semibold text-[#1E1B4B]">
+                <span>Goal (₹):</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="5000"
+                  value={monthlyGoal}
+                  onChange={(e) => setMonthlyGoal(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-24 px-2 py-1 rounded-lg border border-[#DDD6FE] bg-[#FAF8FF] text-xs font-bold text-[#5B21B6] focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                />
+              </label>
             </div>
           </div>
 
-          {/* Easy-to-read Bar Chart with Y-Axis & Always-Visible Values */}
-          <div className="mt-6 flex gap-3">
-            {/* Y-Axis Labels */}
-            <div className="flex flex-col justify-between text-[10px] font-bold text-[#64748B] pb-6 text-right min-w-[42px]">
-              <span>{formatShortInr(chartCeiling)}</span>
-              <span>{formatShortInr(Math.round(chartCeiling / 2))}</span>
-              <span>₹0</span>
-            </div>
+          {/* Two-Candle Bar Chart with Dedicated Label Row (No Clipping) */}
+          <div className="mt-5 overflow-x-auto">
+            <div className="min-w-[540px] flex gap-3">
+              {/* Y-Axis Scale */}
+              <div className="flex flex-col justify-between text-[10px] font-bold text-[#64748B] pt-7 pb-12 text-right min-w-[46px]">
+                <span>{formatShortInr(chartCeiling)}</span>
+                <span>{formatShortInr(Math.round(chartCeiling / 2))}</span>
+                <span>₹0</span>
+              </div>
 
-            {/* Bars + Gridlines */}
-            <div className="relative flex-1 h-52 flex items-end gap-2 sm:gap-4 border-b border-l border-[#EDE9FE] px-2 pt-6">
-              <div className="pointer-events-none absolute inset-x-0 top-6 border-t border-dashed border-[#F3EEFF]" />
-              <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#F3EEFF]" />
+              {/* Columns */}
+              <div className="relative flex-1 grid grid-cols-6 gap-2 sm:gap-3">
+                {monthlyData.map((bar) => {
+                  const paidPct = Math.min(100, Math.round((bar.collected / chartCeiling) * 100));
+                  const targetPct = Math.min(100, Math.round((bar.target / chartCeiling) * 100));
+                  const isSelected = activeBar?.key === bar.key;
+                  const diffPositive = bar.diff >= 0;
 
-              {monthlyData.map((bar) => {
-                const paidPct = Math.min(100, Math.round((bar.collected / chartCeiling) * 100));
-                const targetPct = Math.min(100, Math.round((bar.target / chartCeiling) * 100));
-                const isSelected = activeBar?.key === bar.key;
-                return (
-                  <button
-                    key={bar.key}
-                    type="button"
-                    onClick={() => setSelectedMonthKey(bar.key)}
-                    className={`relative z-10 flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer rounded-lg px-1 transition ${
-                      isSelected ? 'bg-[#FAF8FF]' : 'hover:bg-[#FAF8FF]/60'
-                    }`}
-                  >
-                    <span className="text-[10px] font-extrabold text-[#5B21B6] whitespace-nowrap">
-                      {formatShortInr(bar.collected)}
-                    </span>
-                    <div className="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
-                      <div
-                        style={{ height: `${Math.max(paidPct, bar.collected > 0 ? 6 : 2)}%` }}
-                        className="flex-1 rounded-t-md bg-gradient-to-t from-[#4C1D95] to-[#7C3AED] transition-all"
-                        title={`Collected: ₹${bar.collected.toLocaleString('en-IN')}`}
-                      />
-                      <div
-                        style={{ height: `${Math.max(targetPct, 2)}%` }}
-                        className="flex-1 rounded-t-md bg-[#DDD6FE] transition-all"
-                        title={`Target: ₹${bar.target.toLocaleString('en-IN')}`}
-                      />
-                    </div>
-                    <span className={`text-[11px] font-bold whitespace-nowrap ${isSelected ? 'text-[#5B21B6]' : 'text-[#64748B]'}`}>
-                      {bar.label}
-                    </span>
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={bar.key}
+                      type="button"
+                      onClick={() => setSelectedMonthKey(bar.key)}
+                      className={`flex flex-col items-center cursor-pointer rounded-xl p-1.5 transition ${
+                        isSelected ? 'bg-[#FAF8FF] ring-1 ring-[#DDD6FE]' : 'hover:bg-[#FAF8FF]/60'
+                      }`}
+                    >
+                      {/* Both Candle Values Clearly Above Bars */}
+                      <div className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold whitespace-nowrap mb-1.5">
+                        <span className="text-[#5B21B6]">{formatShortInr(bar.collected)}</span>
+                        <span className="text-gray-300">/</span>
+                        <span className="text-[#64748B]">{formatShortInr(bar.target)}</span>
+                      </div>
+
+                      {/* Fixed-Height Bar Area */}
+                      <div className="w-full h-40 border-b border-[#EDE9FE] flex items-end justify-center gap-1.5 px-1">
+                        <div
+                          style={{ height: `${Math.max(paidPct, bar.collected > 0 ? 6 : 3)}%` }}
+                          className="w-4 sm:w-5 rounded-t-md bg-gradient-to-t from-[#4C1D95] to-[#7C3AED] transition-all"
+                          title={`Achieved: ₹${bar.collected.toLocaleString('en-IN')}`}
+                        />
+                        <div
+                          style={{ height: `${Math.max(targetPct, bar.target > 0 ? 6 : 3)}%` }}
+                          className="w-4 sm:w-5 rounded-t-md bg-[#DDD6FE] border border-b-0 border-[#C4B5FD] transition-all"
+                          title={`Goal: ₹${bar.target.toLocaleString('en-IN')}`}
+                        />
+                      </div>
+
+                      {/* Month & Difference */}
+                      <span className={`mt-1.5 text-[11px] font-extrabold whitespace-nowrap ${isSelected ? 'text-[#5B21B6]' : 'text-[#1E1B4B]'}`}>
+                        {bar.label}
+                      </span>
+                      <span
+                        className={`mt-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${
+                          diffPositive
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        {diffPositive ? '+' : '-'}{formatShortInr(Math.abs(bar.diff))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -306,17 +336,13 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
           <div className="mt-4 rounded-xl bg-[#FAF8FF] border border-[#EDE9FE] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div>
               <span className="font-extrabold text-[#1E1B4B]">{activeBar?.label}: </span>
-              {maxCollected === 0 ? (
-                <span className="text-[#64748B]">
-                  No paid invoices recorded yet — add a sale or subscription to see live monthly bars.
+              <span className="text-[#475569]">
+                Achieved <strong className="text-[#5B21B6]">₹{activeBar.collected.toLocaleString('en-IN')}</strong> vs Goal{' '}
+                <strong>₹{activeBar.target.toLocaleString('en-IN')}</strong>{' '}
+                <span className={activeBar.diff >= 0 ? 'text-emerald-700 font-bold' : 'text-amber-700 font-bold'}>
+                  ({activeBar.diff >= 0 ? `+₹${activeBar.diff.toLocaleString('en-IN')} ahead` : `₹${Math.abs(activeBar.diff).toLocaleString('en-IN')} short`})
                 </span>
-              ) : (
-                <span className="text-[#475569]">
-                  Collected <strong className="text-[#5B21B6]">₹{activeBar.collected.toLocaleString('en-IN')}</strong> out of{' '}
-                  <strong>₹{activeBar.target.toLocaleString('en-IN')}</strong> target (
-                  {activeBar.target > 0 ? Math.round((activeBar.collected / activeBar.target) * 100) : 0}% achieved)
-                </span>
-              )}
+              </span>
             </div>
             <div className="flex items-center gap-4 shrink-0 text-[#64748B]">
               <span>Avg Bill: <strong className="text-[#1E1B4B]">₹{avgOrderValue.toLocaleString('en-IN')}</strong></span>
