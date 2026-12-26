@@ -222,9 +222,9 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
+    <div className="h-dvh overflow-hidden bg-[#F8FAFC] flex flex-col font-sans text-[#1E293B]">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white px-4 py-3 shadow-xs sm:px-6">
+      <header className="shrink-0 z-40 border-b border-[#E2E8F0] bg-white px-4 py-3 shadow-xs sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
@@ -366,14 +366,14 @@ export function AdminLayout() {
       </div>
 
       {/* Admin Shell: Sidebar + Content Area */}
-      <div className="flex flex-1">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-[#E2E8F0] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+          className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-[#E2E8F0] bg-white overflow-y-auto overscroll-contain transition-transform duration-200 lg:static lg:h-full lg:translate-x-0 ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="flex h-full flex-col justify-between p-4">
+          <div className="flex min-h-full flex-col justify-between p-4">
             <div className="space-y-6">
               <div className="flex items-center justify-between lg:hidden border-b pb-3">
                 <span className="font-bold text-sm text-[#1E1B4B]">Admin Menu</span>
@@ -482,7 +482,8 @@ export function AdminLayout() {
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 h-full overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
+          <div className="max-w-7xl mx-auto w-full">
           {(practiceMode || offlineMode) && (
             <div className="mb-4 flex flex-wrap gap-2">
               {practiceMode && (
@@ -562,6 +563,7 @@ export function AdminLayout() {
               </div>
             </div>
           )}
+          </div>
         </main>
       </div>
     </div>
