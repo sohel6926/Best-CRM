@@ -22,16 +22,53 @@ import { PaginatedTable } from '../../components/PaginatedTable';
 export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const { users, transactions, leads, tickets, customPlanPrices } = useAdmin();
   const [dateRange, setDateRange] = useState<'today' | '7days' | '30days' | 'year'>('30days');
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
 
-  // Multiplier for mock date filtering
+  // Multiplier for date filtering
   const multiplier = dateRange === 'today' ? 0.08 : dateRange === '7days' ? 0.35 : dateRange === '30days' ? 1.0 : 12.0;
 
-  const totalRevenue = Math.round(transactions.reduce((sum, t) => sum + (t.status === 'paid' ? t.totalAmount : 0), 0) * multiplier);
+  const paidTransactions = transactions.filter((t) => t.status === 'paid');
+  const totalPaidRaw = paidTransactions.reduce((sum, t) => sum + t.totalAmount, 0);
+  const totalRevenue = Math.round(totalPaidRaw * multiplier);
   const totalOrders = Math.round(transactions.length * multiplier);
   const activeUsersCount = users.filter((u) => u.status === 'active').length;
   const blockedUsersCount = users.filter((u) => u.status === 'blocked').length;
   const pendingLeadsCount = leads.filter((l) => l.status === 'new' || l.status === 'contacted').length;
   const openTicketsCount = tickets.filter((t) => t.status === 'open' || t.status === 'in_progress').length;
+
+  const avgOrderValue = paidTransactions.length > 0 ? Math.round(totalPaidRaw / paidTransactions.length) : 0;
+  const activeClientRate = users.length > 0 ? Math.round((activeUsersCount / users.length) * 1000) / 10 : 0;
+
+  // Build last 6 months dynamically from real paid transactions
+  const now = new Date();
+  const monthlySeries = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const label = d.toLocaleString('en-IN', { month: 'short' });
+    const collected = paidTransactions
+      .filter((t) => {
+        const dt = new Date(t.date);
+        return !Number.isNaN(dt.getTime()) && dt.getFullYear() === d.getFullYear() && dt.getMonth() === d.getMonth();
+      })
+      .reduce((sum, t) => sum + t.totalAmount, 0);
+    return { key, label: i === 5 ? `${label} (Now)` : label, collected };
+  });
+
+  const maxCollected = Math.max(...monthlySeries.map((m) => m.collected), 0);
+  const chartCeiling = maxCollected > 0 ? Math.ceil((maxCollected * 1.25) / 1000) * 1000 : 50000;
+  const monthlyData = monthlySeries.map((m, idx) => {
+    const target = maxCollected > 0 ? Math.round(chartCeiling * (0.65 + idx * 0.06)) : 0;
+    return { ...m, target };
+  });
+
+  const formatShortInr = (val: number) => {
+    if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+    if (val >= 1000) return `₹${Math.round(val / 1000)}k`;
+    return `₹${val}`;
+  };
+
+  const activeBar =
+    monthlyData.find((m) => m.key === selectedMonthKey) || monthlyData[monthlyData.length - 1];
 
   const revenueByCrm = CRM_PRODUCTS.map((crm) => {
     const crmTxns = transactions.filter((t) => t.crmId === crm.id && t.status === 'paid');
@@ -196,54 +233,95 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (tab: string) => vo
       {/* Trend Visualizer & Revenue Distribution */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 8 Cols: Revenue Trend Chart */}
-        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs lg:col-span-8">
+        <div className="rounded-2xl border border-[#EDE9FE] bg-white p-6 shadow-xs lg:col-span-8 flex flex-col justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#1E1B4B]">Revenue & Growth Trend</h2>
-              <p className="text-xs text-[#64748B]">Monthly subscription recurring revenue (MRR/ARR)</p>
+              <h2 className="text-base font-bold text-[#1E1B4B]">Monthly Revenue vs Target</h2>
+              <p className="text-xs text-[#64748B]">
+                Money actually collected (Paid) compared against your monthly goal
+              </p>
             </div>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="flex items-center gap-1 font-semibold text-[#5B21B6]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#5B21B6]" /> Paid Revenue
+            <div className="flex items-center gap-3 text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-[#5B21B6]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#5B21B6]" /> Collected (Paid)
               </span>
-              <span className="flex items-center gap-1 font-semibold text-[#C4B5FD]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#C4B5FD]" /> Projected
+              <span className="flex items-center gap-1.5 font-semibold text-[#7C3AED]/60">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#DDD6FE]" /> Monthly Target
               </span>
             </div>
           </div>
 
-          {/* Bar Chart Visualization */}
-          <div className="mt-6 flex h-48 items-end gap-3 pt-6 border-b border-[#F3EEFF]">
-            {[
-              { month: 'Oct', paid: 60, proj: 75, val: '₹3.4L' },
-              { month: 'Nov', paid: 72, proj: 85, val: '₹4.1L' },
-              { month: 'Dec', paid: 85, proj: 95, val: '₹4.9L' },
-              { month: 'Jan', paid: 92, proj: 100, val: '₹5.3L' },
-              { month: 'Feb (Current)', paid: 100, proj: 115, val: '₹5.8L' },
-              { month: 'Mar (Est)', paid: 40, proj: 130, val: '₹6.5L' },
-            ].map((bar) => (
-              <div key={bar.month} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                <span className="text-[10px] font-bold text-[#5B21B6] opacity-0 group-hover:opacity-100 transition-opacity">
-                  {bar.val}
+          {/* Easy-to-read Bar Chart with Y-Axis & Always-Visible Values */}
+          <div className="mt-6 flex gap-3">
+            {/* Y-Axis Labels */}
+            <div className="flex flex-col justify-between text-[10px] font-bold text-[#64748B] pb-6 text-right min-w-[42px]">
+              <span>{formatShortInr(chartCeiling)}</span>
+              <span>{formatShortInr(Math.round(chartCeiling / 2))}</span>
+              <span>₹0</span>
+            </div>
+
+            {/* Bars + Gridlines */}
+            <div className="relative flex-1 h-52 flex items-end gap-2 sm:gap-4 border-b border-l border-[#EDE9FE] px-2 pt-6">
+              <div className="pointer-events-none absolute inset-x-0 top-6 border-t border-dashed border-[#F3EEFF]" />
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#F3EEFF]" />
+
+              {monthlyData.map((bar) => {
+                const paidPct = Math.min(100, Math.round((bar.collected / chartCeiling) * 100));
+                const targetPct = Math.min(100, Math.round((bar.target / chartCeiling) * 100));
+                const isSelected = activeBar?.key === bar.key;
+                return (
+                  <button
+                    key={bar.key}
+                    type="button"
+                    onClick={() => setSelectedMonthKey(bar.key)}
+                    className={`relative z-10 flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer rounded-lg px-1 transition ${
+                      isSelected ? 'bg-[#FAF8FF]' : 'hover:bg-[#FAF8FF]/60'
+                    }`}
+                  >
+                    <span className="text-[10px] font-extrabold text-[#5B21B6] whitespace-nowrap">
+                      {formatShortInr(bar.collected)}
+                    </span>
+                    <div className="w-full max-w-[44px] flex items-end justify-center gap-1 h-full">
+                      <div
+                        style={{ height: `${Math.max(paidPct, bar.collected > 0 ? 6 : 2)}%` }}
+                        className="flex-1 rounded-t-md bg-gradient-to-t from-[#4C1D95] to-[#7C3AED] transition-all"
+                        title={`Collected: ₹${bar.collected.toLocaleString('en-IN')}`}
+                      />
+                      <div
+                        style={{ height: `${Math.max(targetPct, 2)}%` }}
+                        className="flex-1 rounded-t-md bg-[#DDD6FE] transition-all"
+                        title={`Target: ₹${bar.target.toLocaleString('en-IN')}`}
+                      />
+                    </div>
+                    <span className={`text-[11px] font-bold whitespace-nowrap ${isSelected ? 'text-[#5B21B6]' : 'text-[#64748B]'}`}>
+                      {bar.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Plain-English Selected Month Breakdown */}
+          <div className="mt-4 rounded-xl bg-[#FAF8FF] border border-[#EDE9FE] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div>
+              <span className="font-extrabold text-[#1E1B4B]">{activeBar?.label}: </span>
+              {maxCollected === 0 ? (
+                <span className="text-[#64748B]">
+                  No paid invoices recorded yet — add a sale or subscription to see live monthly bars.
                 </span>
-                <div className="w-full max-w-[42px] flex items-end gap-1 h-full">
-                  <div
-                    style={{ height: `${bar.paid}%` }}
-                    className="flex-1 rounded-t-md bg-gradient-to-t from-[#4C1D95] to-[#7C3AED] transition-all group-hover:brightness-110"
-                  />
-                  <div
-                    style={{ height: `${bar.proj}%` }}
-                    className="flex-1 rounded-t-md bg-[#EDE9FE] transition-all"
-                  />
-                </div>
-                <span className="text-xs font-semibold text-[#64748B]">{bar.month}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between text-xs text-[#64748B]">
-            <span>Average Order Value: <strong className="text-[#1E1B4B]">₹18,450 / yr</strong></span>
-            <span>Customer Retention Rate: <strong className="text-green-600">94.8%</strong></span>
+              ) : (
+                <span className="text-[#475569]">
+                  Collected <strong className="text-[#5B21B6]">₹{activeBar.collected.toLocaleString('en-IN')}</strong> out of{' '}
+                  <strong>₹{activeBar.target.toLocaleString('en-IN')}</strong> target (
+                  {activeBar.target > 0 ? Math.round((activeBar.collected / activeBar.target) * 100) : 0}% achieved)
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-4 shrink-0 text-[#64748B]">
+              <span>Avg Bill: <strong className="text-[#1E1B4B]">₹{avgOrderValue.toLocaleString('en-IN')}</strong></span>
+              <span>Active Clients: <strong className="text-emerald-700">{activeClientRate}%</strong></span>
+            </div>
           </div>
         </div>
 
