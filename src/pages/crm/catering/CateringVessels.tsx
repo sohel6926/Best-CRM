@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSyncedCrmState } from '../../../hooks/useSyncedCrmState';
-import { 
-  Truck, CheckSquare, Square, AlertCircle, Plus, 
+import {
+  Truck, CheckSquare, Square, AlertCircle, Plus,
   RotateCcw, ShieldCheck, Printer, ClipboardCheck, ArrowRight,
   Edit3, Trash2, X, Save, Eye, ArrowLeft
 } from 'lucide-react';
@@ -106,7 +106,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
 
   const updateReturned = (id: string, delta: number) => {
     let feedback = '';
-    setVessels(prev => 
+    setVessels(prev =>
       prev.map(it => {
         if (it.id !== id) return it;
         const newReturned = Math.min(it.dispatchedQty, Math.max(0, it.returnedQty + delta));
@@ -125,8 +125,8 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
   const totalMissing = vessels.reduce((acc, c) => acc + c.damagedOrMissing, 0);
   const totalDamageLossValue = vessels.reduce((acc, c) => acc + (c.damagedOrMissing * c.unitReplacementCost), 0);
 
-  const filtered = activeFilter === 'All' 
-    ? vessels 
+  const filtered = activeFilter === 'All'
+    ? vessels
     : vessels.filter(v => v.type === activeFilter);
 
   const viewingVessel = viewingVesselId ? vessels.find(v => v.id === viewingVesselId) || null : null;
@@ -233,13 +233,13 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
         </div>
 
         <div className="flex gap-2">
-          <button 
+          <button
             onClick={openAddModal}
             className="px-4 py-2 bg-[#5B21B6] hover:bg-[#4C1D95] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Vessel / Deg
           </button>
-          <button 
+          <button
             onClick={() => { window.print(); onNotify?.("Truck Loading Gate-Pass Printed!"); }}
             className="px-4 py-2 bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
           >
@@ -283,9 +283,8 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                  activeFilter === tab ? 'bg-purple-700 text-white shadow-xs' : 'bg-purple-50 text-purple-900 hover:bg-purple-100'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${activeFilter === tab ? 'bg-purple-700 text-white shadow-xs' : 'bg-purple-50 text-purple-900 hover:bg-purple-100'
+                  }`}
               >
                 {tab}
               </button>
@@ -342,7 +341,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                   </td>
                   <td className="py-3.5 px-4 text-center">
                     <div className="inline-flex items-center gap-1.5">
-                      <button 
+                      <button
                         type="button"
                         disabled={v.returnedQty <= 0}
                         onClick={() => updateReturned(v.id, -1)}
@@ -354,7 +353,7 @@ export const CateringVessels: React.FC<{ onNotify?: (msg: string) => void }> = (
                       <span className="text-[11px] font-bold text-gray-700 tabular-nums min-w-[34px]">
                         {v.returnedQty}/{v.dispatchedQty}
                       </span>
-                      <button 
+                      <button
                         type="button"
                         disabled={v.returnedQty >= v.dispatchedQty}
                         onClick={() => updateReturned(v.id, 1)}

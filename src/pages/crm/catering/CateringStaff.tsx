@@ -340,17 +340,29 @@ export const CateringStaff: React.FC<{ onNotify?: (msg: string) => void }> = ({ 
                 </div>
               </div>
 
-              <div>
-                <label className="font-bold text-gray-700 block mb-1">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={e => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
-                >
-                  <option value="Confirmed">Confirmed</option>
-                  <option value="Pending Attendance">Pending Attendance</option>
-                  <option value="Paid & Cleared">Paid & Cleared</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  >
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Pending Attendance">Pending Attendance</option>
+                    <option value="Paid & Cleared">Paid & Cleared</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Assigned Event</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Srikanth Wedding"
+                    value={formData.assignedEvent}
+                    onChange={e => setFormData({ ...formData, assignedEvent: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
               </div>
             </div>
 

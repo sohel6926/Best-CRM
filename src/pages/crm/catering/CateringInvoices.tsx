@@ -477,6 +477,31 @@ export const CateringInvoices: React.FC<{ onNotify?: (msg: string) => void }> = 
                   />
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Event Date</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dec 12, 2026"
+                    value={formData.eventDate}
+                    onChange={e => setFormData({ ...formData, eventDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">GST Rate (%)</label>
+                  <select
+                    value={formData.gstRate}
+                    onChange={e => setFormData({ ...formData, gstRate: Number(e.target.value), gstApplicable: Number(e.target.value) > 0 })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#5B21B6]"
+                  >
+                    <option value={5}>5% GST (Standard)</option>
+                    <option value={18}>18% GST (With ITC)</option>
+                    <option value={0}>0% (No GST)</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">

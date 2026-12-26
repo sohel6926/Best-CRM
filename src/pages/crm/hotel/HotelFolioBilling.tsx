@@ -359,6 +359,30 @@ export const HotelFolioBilling: React.FC<{ onNotify?: (msg: string) => void }> =
                   <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.advanceDepositPaid} onChange={e => setFormData({ ...formData, advanceDepositPaid: Number(e.target.value) || 0 })} />
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Dining POS (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.restaurantDiningTotal || 0} onChange={e => setFormData({ ...formData, restaurantDiningTotal: Number(e.target.value) || 0 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Laundry &amp; Cab (₹)</label>
+                  <input type="number" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.laundryAndCabTotal || 0} onChange={e => setFormData({ ...formData, laundryAndCabTotal: Number(e.target.value) || 0 })} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Nights Stayed</label>
+                  <input type="number" min="1" className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.nightsStayed || 1} onChange={e => setFormData({ ...formData, nightsStayed: Number(e.target.value) || 1 })} />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">GST Rate (%)</label>
+                  <select className="w-full mt-1 border rounded-lg p-2 text-xs" value={formData.gstRate || 12} onChange={e => setFormData({ ...formData, gstRate: Number(e.target.value) })}>
+                    <option value={12}>12% GST</option>
+                    <option value={18}>18% GST</option>
+                    <option value={0}>0% GST</option>
+                  </select>
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 border rounded-xl text-xs font-bold text-gray-600">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-purple-700 text-white rounded-xl text-xs font-bold">Create Folio</button>

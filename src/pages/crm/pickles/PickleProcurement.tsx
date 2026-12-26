@@ -299,6 +299,30 @@ export const PickleProcurement: React.FC<{ onNotify?: (msg: string) => void }> =
                   />
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Vendor Phone</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="10-digit mobile"
+                    value={formData.vendorPhone}
+                    onChange={e => setFormData({ ...formData, vendorPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Purchase Date</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dec 25, 2026"
+                    value={formData.purchaseDate}
+                    onChange={e => setFormData({ ...formData, purchaseDate: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

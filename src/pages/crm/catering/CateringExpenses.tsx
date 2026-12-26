@@ -79,6 +79,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
     amount: 1000,
     paymentMode: 'Cash Petty' as ExpenseItem['paymentMode'],
     recordedBy: 'Supervisor',
+    timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
   });
 
   const handleAddExpense = (e: React.FormEvent) => {
@@ -94,7 +95,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
       amount: Number(newExpense.amount) || 0,
       paymentMode: newExpense.paymentMode,
       recordedBy: newExpense.recordedBy || 'Manager',
-      timestamp: 'Just now',
+      timestamp: newExpense.timestamp || 'Just now',
     };
 
     setExpenses(prev => [created, ...prev]);
@@ -107,6 +108,7 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
       amount: 1000,
       paymentMode: 'Cash Petty',
       recordedBy: 'Supervisor',
+      timestamp: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
     });
     onNotify?.(`Petty cash voucher for ₹${created.amount} logged!`);
   };
@@ -328,6 +330,29 @@ export const CateringExpenses: React.FC<{ onNotify?: (msg: string) => void }> = 
                     placeholder="e.g. Srikanth Wedding"
                     value={newExpense.eventLinked}
                     onChange={e => setNewExpense({ ...newExpense, eventLinked: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Recorded By</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Accounts Staff"
+                    value={newExpense.recordedBy}
+                    onChange={e => setNewExpense({ ...newExpense, recordedBy: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Timestamp</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Today 10:30 AM"
+                    value={newExpense.timestamp}
+                    onChange={e => setNewExpense({ ...newExpense, timestamp: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   />
                 </div>

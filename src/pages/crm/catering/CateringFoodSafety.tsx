@@ -89,6 +89,7 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
     benchmark: '',
     currentReading: '',
     inspector: 'Safety Supervisor',
+    lastChecked: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
     status: 'Compliant' as AuditItem['status'],
   });
 
@@ -103,7 +104,7 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
       benchmark: newAudit.benchmark || 'FSSAI Pass Benchmark',
       currentReading: newAudit.currentReading || 'Pass Verified',
       inspector: newAudit.inspector || 'Duty Officer',
-      lastChecked: 'Just now',
+      lastChecked: newAudit.lastChecked || 'Just now',
       status: newAudit.status,
     };
 
@@ -115,6 +116,7 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
       benchmark: '',
       currentReading: '',
       inspector: 'Safety Supervisor',
+      lastChecked: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
       status: 'Compliant',
     });
     onNotify?.(`Safety inspection logged for "${created.parameter}"!`);
@@ -399,11 +401,12 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Inspector</label>
+                  <label className="font-bold text-gray-700 block mb-1">Checked By (Inspector)</label>
                   <input
                     type="text"
+                    required
                     value={newAudit.inspector}
                     onChange={e => setNewAudit({ ...newAudit, inspector: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
@@ -411,16 +414,28 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
                 </div>
 
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Status</label>
-                  <select
-                    value={newAudit.status}
-                    onChange={e => setNewAudit({ ...newAudit, status: e.target.value as AuditItem['status'] })}
+                  <label className="font-bold text-gray-700 block mb-1">Timestamp</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Today 08:30 AM"
+                    value={newAudit.lastChecked}
+                    onChange={e => setNewAudit({ ...newAudit, lastChecked: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
-                  >
-                    <option value="Compliant">Compliant</option>
-                    <option value="Action Needed">Action Needed</option>
-                  </select>
+                  />
                 </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Status</label>
+                <select
+                  value={newAudit.status}
+                  onChange={e => setNewAudit({ ...newAudit, status: e.target.value as AuditItem['status'] })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                >
+                  <option value="Compliant">Compliant</option>
+                  <option value="Action Needed">Action Needed</option>
+                </select>
               </div>
             </div>
 
@@ -507,9 +522,9 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Inspector</label>
+                  <label className="font-bold text-gray-700 block mb-1">Checked By (Inspector)</label>
                   <input
                     type="text"
                     value={editingAudit.inspector}
@@ -519,16 +534,26 @@ export const CateringFoodSafety: React.FC<{ onNotify?: (msg: string) => void }> 
                 </div>
 
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">Status</label>
-                  <select
-                    value={editingAudit.status}
-                    onChange={e => setEditingAudit({ ...editingAudit, status: e.target.value as AuditItem['status'] })}
+                  <label className="font-bold text-gray-700 block mb-1">Timestamp</label>
+                  <input
+                    type="text"
+                    value={editingAudit.lastChecked}
+                    onChange={e => setEditingAudit({ ...editingAudit, lastChecked: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Status</label>
+                <select
+                  value={editingAudit.status}
+                  onChange={e => setEditingAudit({ ...editingAudit, status: e.target.value as AuditItem['status'] })}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200"
                   >
-                    <option value="Compliant">Compliant</option>
-                    <option value="Action Needed">Action Needed</option>
-                  </select>
-                </div>
+                  <option value="Compliant">Compliant</option>
+                  <option value="Action Needed">Action Needed</option>
+                </select>
               </div>
             </div>
 

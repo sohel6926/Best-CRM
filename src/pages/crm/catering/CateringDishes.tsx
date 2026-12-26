@@ -116,8 +116,11 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
     regionalName: '',
     category: 'Curry & Gravy',
     per100paxYield: '',
-    spiceLevel: 'Medium' as DishRecipe['spiceLevel'],
+    prepTimeMinutes: 45,
+    cookingTimeMinutes: 45,
+    keyIngredientsText: '',
     secretTechnique: '',
+    spiceLevel: 'Medium' as DishRecipe['spiceLevel'],
     costPerPlateEstimate: 80,
   });
 
@@ -125,16 +128,21 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
     e.preventDefault();
     if (!newDish.name.trim()) return;
 
+    const ingredientsList = newDish.keyIngredientsText
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+
     const dish: DishRecipe = {
       id: `DISH-${String(recipes.length + 1).padStart(2, '0')}`,
       name: newDish.name,
       regionalName: newDish.regionalName || newDish.name,
       category: newDish.category as DishRecipe['category'],
       per100paxYield: newDish.per100paxYield || '10 kg raw base per 100 pax',
-      prepTimeMinutes: 45,
-      cookingTimeMinutes: 45,
+      prepTimeMinutes: Number(newDish.prepTimeMinutes) || 45,
+      cookingTimeMinutes: Number(newDish.cookingTimeMinutes) || 45,
       spiceLevel: newDish.spiceLevel,
-      keyIngredients: ['Standard catering masala', 'Fresh produce', 'Cooking oil'],
+      keyIngredients: ingredientsList.length > 0 ? ingredientsList : ['Standard catering masala', 'Fresh produce', 'Cooking oil'],
       secretTechnique: newDish.secretTechnique || 'Follow head chef SOP standards.',
       costPerPlateEstimate: Number(newDish.costPerPlateEstimate) || 75,
     };
@@ -476,6 +484,50 @@ export const CateringDishes: React.FC<{ onNotify?: (msg: string) => void }> = ({
                   placeholder="e.g. 12 kg Raw Fish + 1.5 kg Tamarind Pulp"
                   value={newDish.per100paxYield}
                   onChange={e => setNewDish({ ...newDish, per100paxYield: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Prep (Mins)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newDish.prepTimeMinutes}
+                    onChange={e => setNewDish({ ...newDish, prepTimeMinutes: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Cook (Mins)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newDish.cookingTimeMinutes}
+                    onChange={e => setNewDish({ ...newDish, cookingTimeMinutes: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Cost/Plate (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={newDish.costPerPlateEstimate}
+                    onChange={e => setNewDish({ ...newDish, costPerPlateEstimate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Key Ingredients (comma-separated)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Basmati Rice, Pure Ghee, Saffron, Cardamom"
+                  value={newDish.keyIngredientsText}
+                  onChange={e => setNewDish({ ...newDish, keyIngredientsText: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-gray-200"
                 />
               </div>

@@ -98,6 +98,8 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
     severity: 'Moderate' as ComplaintTicket['severity'],
     description: '',
     assignedSupervisor: 'Floor Incharge',
+    resolutionNotes: '',
+    reportedDate: new Date().toISOString().split('T')[0],
   });
 
   const handleCreateTicket = (e: React.FormEvent) => {
@@ -115,8 +117,8 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
       description: newTicket.description || 'Reported on site.',
       status: 'Open',
       assignedSupervisor: newTicket.assignedSupervisor,
-      resolutionNotes: 'Pending review by event captain.',
-      reportedDate: new Date().toISOString().split('T')[0],
+      resolutionNotes: newTicket.resolutionNotes || 'Pending review by event captain.',
+      reportedDate: newTicket.reportedDate || new Date().toISOString().split('T')[0],
     };
 
     setTickets(prev => [tkt, ...prev]);
@@ -525,11 +527,44 @@ export const CateringComplaints: React.FC<{ onNotify?: (msg: string) => void }> 
               <div>
                 <label className="font-bold text-gray-700 block mb-1">Problem Description</label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   required
                   placeholder="Explain exact issue and kitchen station affected..."
                   value={newTicket.description}
                   onChange={e => setNewTicket({ ...newTicket, description: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Incharge Supervisor</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Kalyan (Floor Manager)"
+                    value={newTicket.assignedSupervisor}
+                    onChange={e => setNewTicket({ ...newTicket, assignedSupervisor: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Reported Date</label>
+                  <input
+                    type="date"
+                    value={newTicket.reportedDate || new Date().toISOString().split('T')[0]}
+                    onChange={e => setNewTicket({ ...newTicket, reportedDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">Action / Resolution Note</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Fresh hot batch dispatched within 12 mins"
+                  value={newTicket.resolutionNotes}
+                  onChange={e => setNewTicket({ ...newTicket, resolutionNotes: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-gray-200"
                 />
               </div>

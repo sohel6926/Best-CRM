@@ -306,6 +306,38 @@ export const PickleShipping: React.FC<{ onNotify?: (msg: string) => void }> = ({
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700">Parcel Weight (kg)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    value={formData.parcelWeightKg}
+                    onChange={e => setFormData({ ...formData, parcelWeightKg: Number(e.target.value) })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700">Dispatch Date</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dec 25, 2026"
+                    value={formData.dispatchDate}
+                    onChange={e => setFormData({ ...formData, dispatchDate: e.target.value })}
+                    className="w-full mt-1 p-2 border rounded-xl"
+                  />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 font-bold text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.glassBreakageInsurance)}
+                  onChange={e => setFormData({ ...formData, glassBreakageInsurance: e.target.checked })}
+                  className="accent-[#5B21B6]"
+                />
+                <span>Glass Breakage Protection Included</span>
+              </label>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

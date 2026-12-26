@@ -311,6 +311,30 @@ export const KaramWholesale: React.FC<{ onNotify?: (msg: string) => void }> = ({
                   </select>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Store Type</label>
+                  <select
+                    value={formData.storeType}
+                    onChange={(e) => setFormData({ ...formData, storeType: e.target.value as any })}
+                    className="w-full border rounded-lg p-2 bg-white"
+                  >
+                    <option value="Supermarket Chain">Supermarket Chain</option>
+                    <option value="Traditional Kirana">Traditional Kirana</option>
+                    <option value="Gourmet Food Store">Gourmet Food Store</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Last Payment Date</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dec 15, 2026"
+                    value={formData.lastPaymentDate}
+                    onChange={(e) => setFormData({ ...formData, lastPaymentDate: e.target.value })}
+                    className="w-full border rounded-lg p-2 font-medium"
+                  />
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"

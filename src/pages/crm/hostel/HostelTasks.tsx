@@ -440,6 +440,19 @@ export const HostelTasks: React.FC<{ onNotify?: (msg: string) => void }> = ({ on
               </div>
 
               <div>
+                <label className="font-bold text-gray-700 block mb-1">Staff Phone</label>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="10-digit mobile number"
+                  value={newTask.staffPhone}
+                  onChange={e => setNewTask({ ...newTask, staffPhone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                  className="w-full px-3 py-2 rounded-xl border border-gray-200"
+                />
+              </div>
+
+              <div>
                 <label className="font-bold text-gray-700 block mb-1">Specific Instructions</label>
                 <textarea
                   rows={2}
