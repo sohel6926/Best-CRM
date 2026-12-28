@@ -60,6 +60,9 @@ function EnforceTenDigitPhones() {
       if (/search|filter|email|driver|vehicle|hub|address|emergency|alt/.test(combined) && !/mobile|phone/.test(labelText)) {
         return false;
       }
+      if (/customer|name|&|\//.test(labelText)) {
+        return false;
+      }
       if (placeholder.includes('search')) return false;
       return /\b(phone|mobile|whatsapp)\b|10-digit/.test(combined);
     };

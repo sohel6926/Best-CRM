@@ -110,9 +110,13 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
   const [source, setSource] = useState<'Direct Web' | 'Walk-In' | 'MakeMyTrip' | 'Booking.com' | 'Corporate'>('Direct Web');
   const [advance, setAdvance] = useState(3500);
 
-  const handleCreateBooking = (e: React.FormEvent) => {
+  const handleCreateBooking = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!guestName || !phone) return;
+
+    const formData = new FormData(e.currentTarget);
+    const finalCheckIn = String(formData.get('checkIn') || checkIn || todayIso);
+    const finalCheckOut = String(formData.get('checkOut') || checkOut || twoDaysIso);
 
     const rateMap: Record<string, number> = {
       'Deluxe King': 4800,
@@ -126,8 +130,8 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
       guestName,
       phone,
       roomType,
-      checkInDate: checkIn || todayIso,
-      checkOutDate: checkOut || twoDaysIso,
+      checkInDate: finalCheckIn,
+      checkOutDate: finalCheckOut,
       source,
       totalAmount: (rateMap[roomType] || 4800) * 2,
       advancePaid: advance,
@@ -369,6 +373,7 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
                   <label className="block text-xs font-bold text-gray-700 mb-1">Check-In Date</label>
                   <input
                     type="date"
+                    name="checkIn"
                     required
                     value={checkIn}
                     onChange={(e) => setCheckIn(e.target.value)}
@@ -379,6 +384,7 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
                   <label className="block text-xs font-bold text-gray-700 mb-1">Check-Out Date</label>
                   <input
                     type="date"
+                    name="checkOut"
                     required
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
