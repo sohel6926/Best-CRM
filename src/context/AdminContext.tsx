@@ -195,7 +195,7 @@ interface AdminContextType {
   logoutAdmin: () => Promise<void>;
   refreshAllData: () => Promise<void>;
   users: AdminUser[];
-  addUser: (u: Omit<AdminUser, 'id' | 'joinedDate' | 'activityHistory'>) => void;
+  addUser: (u: Omit<AdminUser, 'id' | 'joinedDate' | 'activityHistory'> & { password?: string }) => void;
   updateUser: (id: string, updatedFields: Partial<AdminUser>) => void;
   grantCrmSubscription: (
     userId: string,
@@ -448,7 +448,10 @@ const DEMO_TICKETS: SupportTicket[] = [
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<AdminRole>('super_admin');
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => Boolean(getAccessToken()));
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname.startsWith('/admin') && Boolean(getAccessToken());
+  });
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -515,6 +518,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               };
             });
 
+          const totalPaid = rawSubs
+            .filter((s) => String(s.tenantId || '') === tenantId)
+            .reduce((sum, s) => {
+              const d = (s.data as Record<string, unknown>) || {};
+              return sum + Number(d.amountPaid || 0);
+            }, 0);
+
           return {
             id: String(u.id),
             tenantId,
@@ -528,7 +538,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             status: (u.status as AdminUser['status']) || 'active',
             joinedDate: String(u.createdAt || '').slice(0, 10),
             expiresDate: userSubs[0]?.endDate || '',
-            amountPaid: 0,
+            amountPaid: totalPaid,
             region: String(u.region || ''),
             jobRole: String(u.jobRole || 'Owner'),
             allowedModules: Array.isArray(u.allowedModules)
@@ -690,7 +700,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
       void refreshAllData();
     }
   }, [isAuthenticated, refreshAllData]);
@@ -745,9 +755,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setAuditLogs((prev) => [item, ...prev]);
   };
 
-  const addUser = (u: Omit<AdminUser, 'id' | 'joinedDate' | 'activityHistory'>) => {
+  const addUser = (u: Omit<AdminUser, 'id' | 'joinedDate' | 'activityHistory'> & { password?: string }) => {
+    const { password, ...userFields } = u;
     const newUser: AdminUser = {
-      ...u,
+      ...userFields,
       id: `usr-${Date.now().toString().slice(-4)}`,
       joinedDate: new Date().toISOString().split('T')[0],
       activityHistory: [{ date: 'Just now', action: 'Account registered' }],
@@ -755,11 +766,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setUsers((prev) => [newUser, ...prev]);
     void apiRequest<{ user: AdminUser }>('/api/admin/users', {
       method: 'POST',
-      body: JSON.stringify(u),
+      body: JSON.stringify({ ...userFields, ...(password ? { password } : {}) }),
     })
       .then((res) => {
         if (res.user?.id) {
-          setUsers((prev) => prev.map((item) => (item.id === newUser.id ? { ...newUser, id: res.user.id } : item)));
+          setUsers((prev) =>
+            prev.map((item) =>
+              item.id === newUser.id ? { ...newUser, id: res.user.id, tenantId: res.user.tenantId } : item
+            )
+          );
         }
       })
       .catch(() => {});

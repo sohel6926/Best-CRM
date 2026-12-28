@@ -159,7 +159,7 @@ export function AdminClientCrms() {
       {/* Table */}
       <div className="rounded-2xl border border-[#EDE9FE] bg-white shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <PaginatedTable defaultPageSize={12} className="w-full">
+          <PaginatedTable defaultPageSize={10} className="w-full">
             <thead>
               <tr className="border-b border-[#EDE9FE] bg-[#FAF8FF] text-left text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                 <th className="px-4 py-3">Code</th>
@@ -182,7 +182,16 @@ export function AdminClientCrms() {
                   const crmName = CRM_PRODUCTS.find((c) => c.id === rec.crmId)?.name || rec.crmId;
                   const summary = Object.entries(rec.data || {})
                     .slice(0, 4)
-                    .map(([k, v]) => `${k}: ${String(v)}`)
+                    .map(([k, v]) => {
+                      const formatted = Array.isArray(v)
+                        ? `${v.length} items`
+                        : typeof v === 'object' && v !== null
+                        ? Object.entries(v as Record<string, unknown>)
+                            .map(([subK, subV]) => `${subK}: ${String(subV)}`)
+                            .join(', ')
+                        : String(v);
+                      return `${k}: ${formatted}`;
+                    })
                     .join(' • ');
                   return (
                     <tr key={rec.id} className="hover:bg-[#FAF8FF]">

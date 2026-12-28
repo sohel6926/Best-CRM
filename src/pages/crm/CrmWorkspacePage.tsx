@@ -95,6 +95,7 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     customerUser,
     purchasedPlans,
     setCustomerSession,
+    logoutCustomer,
   } = useApp();
 
   const [statusNotification, setStatusNotification] = useState<string | null>(null);
@@ -419,6 +420,13 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
             >
               <span>Back to My Console</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => void logoutCustomer()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100 cursor-pointer"
+            >
+              <span>Sign Out & Switch Account</span>
+            </button>
           </div>
         </div>
       </div>

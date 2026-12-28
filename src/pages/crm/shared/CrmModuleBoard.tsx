@@ -394,7 +394,9 @@ export const CrmModuleBoard: React.FC<{
             </div>
             <form onSubmit={handleSave} className="space-y-3">
               {config.fields.map((f) => {
-                const isPhoneField = /phone|mobile/i.test(`${f.key} ${f.label}`);
+                const isPhoneField =
+                  /^(phone|mobile|whatsapp|contactPhone)$/i.test(f.key) ||
+                  (/phone|mobile/i.test(f.label) && !/customer|name|&|\//i.test(f.label));
                 return (
                   <div key={f.key}>
                     <label className="font-bold text-gray-700">{f.label}</label>

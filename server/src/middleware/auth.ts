@@ -120,6 +120,22 @@ export function requirePermission(action: PermissionAction) {
   };
 }
 
+export function requireSuperAdmin() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    if (req.user.jobRole !== 'Super Admin') {
+      res.status(403).json({
+        error: 'Super Admin privileges required for this endpoint',
+      });
+      return;
+    }
+    next();
+  };
+}
+
 export function isPrivilegedFinanceRole(role: JobRole): boolean {
   return PRIVILEGED_FINANCE_ROLES.includes(role);
 }

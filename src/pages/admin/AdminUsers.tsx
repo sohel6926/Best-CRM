@@ -34,6 +34,7 @@ export function AdminUsers() {
   // New user form state
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('Welcome@123');
   const [newPhone, setNewPhone] = useState('');
   const [newBiz, setNewBiz] = useState('');
   const [newCrm, setNewCrm] = useState(CRM_PRODUCTS[0].id);
@@ -53,11 +54,12 @@ export function AdminUsers() {
 
   const handleCreateUser = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName || !newEmail || !newBiz) return;
+    if (!newName || !newEmail || !newBiz || newPassword.length < 6) return;
     const amount = newPlan === 'starter' ? 999 : newPlan === 'professional' ? 2499 : 4999;
     addUser({
       name: newName,
       email: newEmail,
+      password: newPassword,
       phone: newPhone || '+91 98000 00000',
       businessName: newBiz,
       crmId: newCrm,
@@ -71,6 +73,7 @@ export function AdminUsers() {
     setAddModalOpen(false);
     setNewName('');
     setNewEmail('');
+    setNewPassword('Welcome@123');
     setNewBiz('');
   };
 
@@ -467,6 +470,19 @@ export function AdminUsers() {
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder="name@business.com"
+                  className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B] focus:border-[#7C3AED] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-[#475569]">Login Password *</label>
+                <input
+                  type="text"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Min 6 characters"
                   className="mt-1 w-full rounded-xl border border-[#EDE9FE] bg-[#FAF8FF] p-2.5 text-xs text-[#1E1B4B] focus:border-[#7C3AED] focus:bg-white focus:outline-none"
                 />
               </div>

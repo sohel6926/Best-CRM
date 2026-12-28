@@ -98,12 +98,15 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
     }
   ]);
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const twoDaysIso = new Date(Date.now() + 2 * 86400 * 1000).toISOString().slice(0, 10);
+
   // Modal Form State
   const [guestName, setGuestName] = useState('');
   const [phone, setPhone] = useState('');
   const [roomType, setRoomType] = useState<'Deluxe King' | 'Executive Suite' | 'Standard Queen' | 'Family Suite'>('Deluxe King');
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const [checkIn, setCheckIn] = useState(todayIso);
+  const [checkOut, setCheckOut] = useState(twoDaysIso);
   const [source, setSource] = useState<'Direct Web' | 'Walk-In' | 'MakeMyTrip' | 'Booking.com' | 'Corporate'>('Direct Web');
   const [advance, setAdvance] = useState(3500);
 
@@ -123,8 +126,8 @@ export const HotelReservations: React.FC<{ onNotify?: (msg: string) => void }> =
       guestName,
       phone,
       roomType,
-      checkInDate: checkIn || '2026-12-01',
-      checkOutDate: checkOut || '2026-12-03',
+      checkInDate: checkIn || todayIso,
+      checkOutDate: checkOut || twoDaysIso,
       source,
       totalAmount: (rateMap[roomType] || 4800) * 2,
       advancePaid: advance,

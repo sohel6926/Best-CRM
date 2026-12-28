@@ -5,12 +5,14 @@ import { prisma } from '../../config/prisma.js';
 import {
   authenticate,
   requirePermission,
+  requireSuperAdmin,
   auditLogAction,
   isPrivilegedFinanceRole,
 } from '../../middleware/auth.js';
 
 export const adminRouter = Router();
 adminRouter.use(authenticate);
+adminRouter.use(requireSuperAdmin());
 
 // --- Dashboard Overview ---
 adminRouter.get('/overview', requirePermission('View'), async (req: Request, res: Response) => {
@@ -455,9 +457,11 @@ adminRouter.post('/users', requirePermission('Create'), async (req: Request, res
     crmId: z.string().default('catering-crm'),
     planId: z.enum(['starter', 'professional', 'enterprise']).default('professional'),
     billingCycle: z.enum(['monthly', 'quarterly', 'yearly']).default('yearly'),
+    amountPaid: z.number().nonnegative().optional(),
     jobRole: z.string().default('Owner'),
     allowedModules: z.array(z.string()).optional(),
     region: z.string().optional(),
+    tenantId: z.string().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -472,10 +476,28 @@ adminRouter.post('/users', requirePermission('Create'), async (req: Request, res
     return;
   }
 
+  // Create an isolated tenant per business Owner account unless a specific tenantId is provided
+  let targetTenantId = parsed.data.tenantId || req.user!.tenantId;
+  if (!parsed.data.tenantId && parsed.data.jobRole === 'Owner') {
+    const slugBase = parsed.data.businessName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const slug = `${slugBase || 'biz'}-${Date.now().toString(36)}`;
+    const newTenant = await prisma.tenant.create({
+      data: {
+        name: parsed.data.businessName,
+        slug,
+        planId: parsed.data.planId,
+      },
+    });
+    targetTenantId = newTenant.id;
+  }
+
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
   const user = await prisma.user.create({
     data: {
-      tenantId: req.user!.tenantId,
+      tenantId: targetTenantId,
       name: parsed.data.name,
       email,
       phone: parsed.data.phone,
@@ -511,13 +533,25 @@ adminRouter.post('/users', requirePermission('Create'), async (req: Request, res
   const endDate = new Date(startDate);
   if (parsed.data.billingCycle === 'yearly') {
     endDate.setFullYear(endDate.getFullYear() + 1);
+  } else if (parsed.data.billingCycle === 'quarterly') {
+    endDate.setMonth(endDate.getMonth() + 3);
   } else {
     endDate.setMonth(endDate.getMonth() + 1);
   }
 
+  const defaultBaseAmount =
+    parsed.data.planId === 'starter' ? 999 : parsed.data.planId === 'professional' ? 2499 : 4999;
+  const computedAmount =
+    parsed.data.amountPaid ??
+    (parsed.data.billingCycle === 'yearly'
+      ? defaultBaseAmount * 10
+      : parsed.data.billingCycle === 'quarterly'
+      ? defaultBaseAmount * 3
+      : defaultBaseAmount);
+
   await prisma.crmEntityRecord.create({
     data: {
-      tenantId: req.user!.tenantId,
+      tenantId: targetTenantId,
       crmId: parsed.data.crmId,
       moduleKey: 'subscription',
       code: `SUB-${Date.now().toString().slice(-5)}`,
@@ -525,6 +559,7 @@ adminRouter.post('/users', requirePermission('Create'), async (req: Request, res
       data: {
         planId: parsed.data.planId,
         billingCycle: parsed.data.billingCycle,
+        amountPaid: computedAmount,
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
       },
