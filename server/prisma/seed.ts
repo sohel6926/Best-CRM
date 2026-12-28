@@ -60,6 +60,137 @@ async function main() {
     },
   });
 
+  const oneYearLater = new Date(Date.now() + 365 * 86400 * 1000).toISOString();
+
+  // Seed dedicated backend accounts & active subscriptions for all 7 CRM panels
+  const crmAccounts = [
+    {
+      crmId: 'catering-crm',
+      slug: 'demo-catering-crm',
+      tenantName: 'Sri Sai Royal Catering',
+      userName: 'Catering Demo Owner',
+      email: 'catering@bestcrm.in',
+      password: 'Catering@123',
+      phone: '9876543201',
+    },
+    {
+      crmId: 'hotel-crm',
+      slug: 'demo-hotel-crm',
+      tenantName: 'Grand Deccan Residency',
+      userName: 'Hotel Demo Owner',
+      email: 'hotel@bestcrm.in',
+      password: 'Hotel@123',
+      phone: '9876543202',
+    },
+    {
+      crmId: 'hostel-crm',
+      slug: 'demo-hostel-crm',
+      tenantName: 'Sri Balaji Executive Hostel',
+      userName: 'Hostel Demo Owner',
+      email: 'hostel@bestcrm.in',
+      password: 'Hostel@123',
+      phone: '9876543203',
+    },
+    {
+      crmId: 'lunch-box-crm',
+      slug: 'demo-tiffin-crm',
+      tenantName: 'Annapurna Daily Tiffins',
+      userName: 'Tiffin Demo Owner',
+      email: 'tiffin@bestcrm.in',
+      password: 'Tiffin@123',
+      phone: '9876543204',
+    },
+    {
+      crmId: 'cloud-kitchen-crm',
+      slug: 'demo-cloud-kitchen-crm',
+      tenantName: 'Biryani & Bowls Cloud Kitchen',
+      userName: 'Cloud Kitchen Demo Owner',
+      email: 'cloudkitchen@bestcrm.in',
+      password: 'Kitchen@123',
+      phone: '9876543205',
+    },
+    {
+      crmId: 'pickles-sales-crm',
+      slug: 'demo-pickles-crm',
+      tenantName: 'Godavari Homemade Pickles',
+      userName: 'Pickles Demo Owner',
+      email: 'pickles@bestcrm.in',
+      password: 'Pickles@123',
+      phone: '9876543206',
+    },
+    {
+      crmId: 'bakery-canteen-crm',
+      slug: 'demo-bakery-crm',
+      tenantName: 'Royal Oven Bakery & Canteen',
+      userName: 'Bakery Demo Owner',
+      email: 'bakery@bestcrm.in',
+      password: 'Bakery@123',
+      phone: '9876543207',
+    },
+  ];
+
+  for (const acc of crmAccounts) {
+    const crmTenant = await prisma.tenant.upsert({
+      where: { slug: acc.slug },
+      update: {},
+      create: {
+        name: acc.tenantName,
+        slug: acc.slug,
+        planId: 'professional',
+      },
+    });
+
+    const hash = await bcrypt.hash(acc.password, 12);
+    await prisma.user.upsert({
+      where: { email: acc.email },
+      update: {},
+      create: {
+        tenantId: crmTenant.id,
+        name: acc.userName,
+        email: acc.email,
+        phone: acc.phone,
+        passwordHash: hash,
+        jobRole: 'Owner',
+        businessName: acc.tenantName,
+        crmId: acc.crmId,
+        planId: 'professional',
+        billingCycle: 'annual',
+        status: 'active',
+        region: 'Hyderabad',
+      },
+    });
+
+    // Ensure active subscription record exists for both the dedicated tenant and defaultTenant (demo.customer@bestcrm.in)
+    for (const tId of [crmTenant.id, defaultTenant.id]) {
+      const existingSub = await prisma.crmEntityRecord.findFirst({
+        where: {
+          tenantId: tId,
+          crmId: acc.crmId,
+          moduleKey: 'subscription',
+          status: 'Active',
+          archivedAt: null,
+        },
+      });
+      if (!existingSub) {
+        await prisma.crmEntityRecord.create({
+          data: {
+            tenantId: tId,
+            crmId: acc.crmId,
+            moduleKey: 'subscription',
+            code: `SUB-${acc.crmId.toUpperCase()}`,
+            status: 'Active',
+            data: {
+              planId: 'professional',
+              billingCycle: 'annual',
+              startDate: new Date().toISOString(),
+              endDate: oneYearLater,
+            },
+          },
+        });
+      }
+    }
+  }
+
   const existingBranches = await prisma.branch.count({
     where: { tenantId: defaultTenant.id },
   });

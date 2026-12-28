@@ -174,17 +174,31 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
     }
   };
 
+  const CRM_DEMO_CREDENTIALS: Record<string, { email: string; password: string }> = {
+    'catering-crm': { email: 'catering@bestcrm.in', password: 'Catering@123' },
+    'hotel-crm': { email: 'hotel@bestcrm.in', password: 'Hotel@123' },
+    'hostel-crm': { email: 'hostel@bestcrm.in', password: 'Hostel@123' },
+    'lunch-box-crm': { email: 'tiffin@bestcrm.in', password: 'Tiffin@123' },
+    'cloud-kitchen-crm': { email: 'cloudkitchen@bestcrm.in', password: 'Kitchen@123' },
+    'pickles-sales-crm': { email: 'pickles@bestcrm.in', password: 'Pickles@123' },
+    'bakery-canteen-crm': { email: 'bakery@bestcrm.in', password: 'Bakery@123' },
+  };
+
   const handleDemoCrmLogin = async () => {
     setLoginError('');
     setLoginLoading(true);
-    const demoUser: CustomerUser = {
-      id: 'demo-customer-001',
-      tenantId: 'shelvi-codtech',
-      name: 'Demo Customer',
+    const creds = CRM_DEMO_CREDENTIALS[selectedCrmId] || {
       email: 'demo.customer@bestcrm.in',
+      password: 'Customer@123',
+    };
+    const demoUser: CustomerUser = {
+      id: `demo-${selectedCrmId}`,
+      tenantId: `demo-${selectedCrmId}`,
+      name: `${currentCrm.name} Demo Owner`,
+      email: creds.email,
       phone: '9876543211',
       jobRole: 'Owner',
-      businessName: 'Shelvi Demo Catering',
+      businessName: currentCrm.name,
       crmId: selectedCrmId,
       planId: 'professional',
       billingCycle: 'monthly',
@@ -199,14 +213,27 @@ export function CrmWorkspacePage({ fixedCrmId }: { fixedCrmId?: string } = {}) {
       }>('/api/auth/login', {
         method: 'POST',
         skipAuth: true,
-        body: JSON.stringify({
-          email: 'demo.customer@bestcrm.in',
-          password: 'Customer@123',
-        }),
+        body: JSON.stringify(creds),
       });
       setCustomerSession(res.accessToken, res.refreshToken, res.user);
     } catch {
-      setCustomerSession('demo-test-session', undefined, demoUser);
+      try {
+        const res = await apiRequest<{
+          accessToken: string;
+          refreshToken?: string;
+          user: CustomerUser;
+        }>('/api/auth/login', {
+          method: 'POST',
+          skipAuth: true,
+          body: JSON.stringify({
+            email: 'demo.customer@bestcrm.in',
+            password: 'Customer@123',
+          }),
+        });
+        setCustomerSession(res.accessToken, res.refreshToken, res.user);
+      } catch {
+        setCustomerSession('demo-test-session', undefined, demoUser);
+      }
     } finally {
       setLoginLoading(false);
     }

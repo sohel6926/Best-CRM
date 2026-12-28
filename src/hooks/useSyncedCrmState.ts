@@ -15,19 +15,45 @@ function getRowKey<T extends object>(item: T, fallbackIndex: number): string {
   );
 }
 
+function getStorageKey(crmId: string, moduleKey: string): string {
+  return `bestcrm_crm_${crmId}_${moduleKey}`;
+}
+
+function readLocalRows<T>(crmId: string, moduleKey: string, fallback: T[]): T[] {
+  try {
+    if (typeof window === 'undefined') return fallback;
+    const raw = window.localStorage.getItem(getStorageKey(crmId, moduleKey));
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalRows<T>(crmId: string, moduleKey: string, rows: T[]) {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(getStorageKey(crmId, moduleKey), JSON.stringify(rows));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
  * Drop-in replacement for useState<T[]> in CRM module pages.
  * Hydrates from /api/crm/:crmId/:moduleKey on mount and persists
- * creates, edits, and deletions to PostgreSQL (CrmEntityRecord).
+ * creates, edits, and deletions to PostgreSQL (CrmEntityRecord),
+ * with localStorage persistence as offline/demo fallback.
  */
 export function useSyncedCrmState<T extends object>(
   crmId: string,
   moduleKey: string,
   initialRows: T[]
 ): [T[], (value: SetStateAction<T[]>) => void] {
-  const [rows, setRowsInternal] = useState<T[]>(initialRows);
+  const [rows, setRowsInternal] = useState<T[]>(() => readLocalRows(crmId, moduleKey, initialRows));
   const serverIdsRef = useRef<Map<string, string>>(new Map());
-  const rowsRef = useRef<T[]>(initialRows);
+  const rowsRef = useRef<T[]>(rows);
   rowsRef.current = rows;
 
   useEffect(() => {
@@ -53,9 +79,10 @@ export function useSyncedCrmState<T extends object>(
         });
         serverIdsRef.current = map;
         setRowsInternal(hydrated);
+        writeLocalRows(crmId, moduleKey, hydrated);
       })
       .catch(() => {
-        // Keep local preview rows if backend is offline
+        // Keep localStorage / preview rows if backend is offline
       });
     return () => {
       active = false;
@@ -66,6 +93,7 @@ export function useSyncedCrmState<T extends object>(
     const prev = rowsRef.current;
     const next = typeof value === 'function' ? (value as (p: T[]) => T[])(prev) : value;
     setRowsInternal(next);
+    writeLocalRows(crmId, moduleKey, next);
 
     const prevMap = new Map(prev.map((item, idx) => [getRowKey(item, idx), item]));
     const nextMap = new Map(next.map((item, idx) => [getRowKey(item, idx), item]));
